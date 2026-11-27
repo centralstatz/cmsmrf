@@ -5,5 +5,4 @@
 ^LICENSE\.md$
 ^_pkgdown\.yml$
 ^docs$
-^tools$
 ^\.DS_Store$
