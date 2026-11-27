@@ -1,0 +1,9 @@
+^\.github$
+^\.gitignore$
+^\.Rbuildignore$
+^AGENTS\.md$
+^LICENSE\.md$
+^_pkgdown\.yml$
+^docs$
+^tools$
+^\.DS_Store$

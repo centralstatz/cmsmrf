@@ -1,0 +1,23 @@
+Package: cmsmrf
+Title: CMS Healthcare Price Transparency Machine-Readable Files
+Version: 0.0.0.9000
+Authors@R: c(
+    person("Alex", "Zajichek", email = "alex@centralstatz.com", role = c("aut", "cre")),
+    person("CentralStatz Statistical & Data Sciences LLC", role = "cph")
+    )
+Description: A developing R package for understanding, exploring, inspecting,
+    validating, and parsing healthcare price transparency machine-readable
+    files specified by the Centers for Medicare & Medicaid Services (CMS).
+    Its intended functionality and data representations will be derived from
+    authoritative CMS specifications. The initial release will focus on
+    Hospital Price Transparency files; these capabilities are not yet
+    implemented.
+License: Apache License (>= 2)
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/centralstatz/cmsmrf
+BugReports: https://github.com/centralstatz/cmsmrf/issues
+Config/roxygen2/version: 8.1.1

@@ -1,0 +1,12 @@
+url: https://centralstatz.github.io/cmsmrf/
+title: cmsmrf
+home:
+  sidebar: false
+template:
+  bootstrap: 5
+  bslib:
+    bg: "#0B1428"
+    fg: "#E9F0FA"
+    primary: "#75B7FF"
+    border-color: "#30415E"
+    navbar-bg: "#101D34"
