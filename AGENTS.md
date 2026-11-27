@@ -130,6 +130,44 @@ Distinguish documented facts, empirical observations, interpretations, recommend
 
 Assessments inform architecture; they do not constitute approval to implement their recommendations.
 
+### Assessment documents
+
+Assessment documents record substantive investigations that establish domain
+understanding, evaluate evidence, investigate technical questions, or inform
+later project decisions. Their findings may inform architecture, development
+planning, or dependency choices, but recommendations are not approved
+implementation decisions.
+
+Assessments are point-in-time records of the evidence, circumstances,
+understanding, and conclusions available when conducted. Preserve completed
+assessments rather than continually updating them as the external environment
+changes. When material changes warrant renewed investigation, write a new dated
+assessment and reference earlier work where useful. Correct factual errors or
+other defects when necessary, while making the correction apparent rather than
+silently replacing the original point-in-time perspective.
+
+Store every assessment in `dev/assessments/` with a concise, descriptive,
+lowercase, hyphen-separated filename of the form
+`YYYYMMDD-descriptive-name.md`. The date is the assessment date, not a source's
+publication date. Begin each document with a descriptive title and, at
+minimum, the assessment date (`YYYY-MM-DD`), current package development
+version, target package release where applicable, and scope.
+
+Organize each assessment to explain its objective, scope and boundaries,
+research approach, findings and evidence, implications for `cmsmrf`, unresolved
+questions and limitations, and sources. Adapt the organization to the subject
+instead of imposing a rigid template. Prioritize authoritative primary sources
+and give direct, traceable references. Record artifact versions, publication or
+revision dates, retrieval dates, and other provenance where relevant.
+Distinguish documented facts, empirical observations, interpretations,
+hypotheses, and recommendations; state uncertainty, conflicting evidence,
+access limitations, and information that could not be independently verified.
+
+Keep assessments distinct from living project documentation. The current
+approved architecture and development plan belong in their living documents,
+which are updated in place and retain history through Git. Do not create
+redundant historical copies of those documents in `dev/assessments/`.
+
 ### Architecture and planning
 
 Establish and obtain approval of the target architecture before substantive functional implementation.
