@@ -2,17 +2,21 @@
 
 ## 1. Package purpose and scope
 
-`cmsmrf` is an R package for understanding, exploring, inspecting,
-validating, and parsing healthcare price transparency machine-readable
-files (MRFs) specified by the Centers for Medicare & Medicaid Services
-(CMS).
+`cmsmrf` is an R package for downstream consumers who need to
+understand, inspect, parse, and explore healthcare price transparency
+machine-readable files (MRFs) published under Centers for Medicare &
+Medicaid Services (CMS) requirements. Its intended users include
+analysts, researchers, data scientists, and developers building
+analytical workflows; it is not primarily a reporting-entity authoring
+tool.
 
-The package provides a programmatic bridge between what CMS specifies
-and what healthcare entities disclose. Its purpose is to make CMS
-specifications and their published implementations accessible,
-understandable, and usable within the R ecosystem while preserving their
-underlying information, structures, relationships, requirements, and
-limitations.
+The specification drives the package, but interpretable and analyzable
+data is the goal. Derive data structures and processing logic from
+authoritative CMS reference specifications so published pricing
+information becomes easier to access, understand, and analyze. Parsing
+into source-faithful structured data is the central intended capability.
+Inspection and exploration should help users recognize characteristics
+and limitations that matter for downstream interpretation.
 
 The permanent package scope encompasses CMS healthcare price
 transparency MRF specifications, including Hospital Price Transparency
@@ -23,31 +27,35 @@ The permanent package scope must be distinguished from the approved
 implementation scope of a particular release. Do not implement
 functionality outside the currently approved scope.
 
-The package provides reusable infrastructure for working with CMS
-specifications and MRFs. Downstream healthcare pricing analysis,
-economic interpretation, cost modeling, decision-support applications,
-and organization-specific operational ingestion workflows are outside
-its scope.
+Prioritize analytical usability, source fidelity, interpretability,
+transparency, reproducibility, maintainability, and simplicity. The
+package may support broader pricing projects, but price benchmarking,
+healthcare economic modeling, decision support, identity resolution,
+operational MRF collection, and organization-specific workflows are
+outside its scope.
 
 ## 2. Architectural principles
 
 ### Specification-first development
 
-Authoritative CMS specifications are the basis for package
-functionality. Derive expected structures, field definitions,
-requirements, validation rules, and relational data models from
-applicable CMS specifications rather than inferring them from individual
-published MRFs.
+Authoritative CMS specifications are the basis for understanding
+expected MRF information and for deriving package data structures and
+processing logic. Do not infer expected structures solely from
+individual published MRFs. Implement specification details insofar as
+they help users understand, extract, preserve, or interpret published
+information, or recognize issues affecting those activities; not every
+regulatory or technical rule requires executable package functionality.
 
 Distinguish between:
 
 - Original authoritative CMS specification artifacts.
-- Package-defined programmatic representations of those specifications.
-- Package-defined relational models derived from those specifications.
+- Package-defined representations and relational models derived from
+  relevant specifications.
 - Published MRF implementations of those specifications.
 
 Define expected structures independently of observed implementations so
-that published files can be assessed against those structures.
+that published files can be assessed where useful to downstream
+consumption.
 
 Make package-defined mappings, interpretations, and modeling decisions
 explicit and traceable to their specification basis. Do not represent
@@ -55,39 +63,48 @@ package-defined decisions as CMS requirements when they are not.
 
 ### Source fidelity
 
-Preserve disclosed information and structural relationships faithfully.
-Do not silently discard, repair, normalize, consolidate, or reinterpret
-source information.
+Preserve the distinctions, context, and relationships necessary to
+understand and analyze disclosed information faithfully. A useful
+structured representation may differ from the physical file layout. Do
+not silently discard, repair, normalize, consolidate, or reinterpret
+source information in ways that change its meaning.
 
 Communicate information loss, unsupported structures, nonconforming
 values, and processing failures explicitly through appropriate
 diagnostics. Distinguish source nonconformance from package limitations
 and extraction failures.
 
-Do not introduce downstream analytical assumptions into specification
-representations or source-faithful relational models.
+Do not introduce unsupported analytical assumptions into source-faithful
+representations. In particular, do not equate a source record or
+repeated billing code with a unique interchangeable real-world service,
+treat missing values as zero, turn unlike pricing methodologies into
+comparable dollar amounts without a defensible basis, or invent
+relationships between records.
 
 ### Transparency and interpretability
 
-Make relevant specification structures, definitions, requirements,
-relationships, mappings, assumptions, limitations, and processing
-diagnostics accessible to users.
+Make relevant specification structures, meanings, relationships,
+mappings, assumptions, limitations, and processing diagnostics
+accessible to users in proportion to their analytical value.
 
-Users should be able to investigate what CMS specifies, what a published
-file contains, how the file conforms to the specification, and how its
-information is represented by the package.
+Users should be able to investigate what a published file contains, how
+its information is represented by the package, and which relevant
+expectations are drawn from CMS specifications.
 
-Distinguish technical specification conformance from legal or regulatory
-compliance. Do not imply that successful package validation establishes
-regulatory compliance.
+Distinguish processability, specification-informed structural
+assessment, analytical usability, extraction integrity, and legal or
+regulatory compliance. Inspection or limited validation should address
+downstream interpretation and extraction; do not build a comprehensive
+conformance rules engine or claim that package results certify
+regulatory compliance. Where feasible, preserve useful information
+despite irrelevant specification deviations and communicate
+consequential limitations.
 
 ### Separation of concerns
 
 Maintain appropriate conceptual separation between specification
-acquisition and management, specification representation and
-exploration, relational model definition, file identification and
-inspection, validation and diagnostics, parsing and extraction, and
-output and storage.
+reference, file inspection, parsing and extraction, source-faithful
+representation, exploration, diagnostics, and output or storage.
 
 Keep logical data models independent of particular storage technologies
 where practical. Avoid coupling reusable package functionality to a
@@ -99,9 +116,11 @@ implementation structure.
 
 ### Extensibility
 
-Design the package so that additional CMS specification families,
-versions, disclosure types, and file formats can be accommodated as
-requirements evolve.
+Favor stable information concepts across formats and versions where the
+evidence supports them, without forcing equivalence or committing to
+comprehensive historical support. Adapt to new CMS requirements
+deliberately when they materially affect the package’s purpose or
+functionality.
 
 Do not implement speculative functionality or introduce elaborate
 abstractions solely in anticipation of future requirements. Establish
@@ -109,17 +128,25 @@ abstractions in response to evidence and demonstrated needs.
 
 ### Reproducibility and provenance
 
-Explicitly identify the applicable CMS specification and its version or
-other authoritative revision identifier. Preserve relevant source
-provenance and make processing decisions reproducible.
+Establish an explicit CMS reference specification or snapshot for
+development and document its version, source, and straightforward
+revision provenance where useful. Derive relevant functionality and
+tests from it; communicate the package’s supported scope. Reassess
+material CMS changes and update the reference and package deliberately
+when appropriate. Do not automatically adopt new specifications at
+runtime or assume every change requires a package update.
 
 Distinguish specifications published by CMS, specifications recognized
 by the package, and specifications supported by implemented package
 functionality.
 
 Do not silently change the interpretation of an existing MRF because a
-newer specification becomes available. Make specification selection and
-compatibility behavior explicit.
+newer specification becomes available. Make compatibility behavior clear
+and establish support for other versions through evidence and testing,
+not an unconditional promise. Avoid specification registries, automatic
+synchronization, artifact-level revision systems, and parallel engines
+for every historical version unless a concrete analytical need warrants
+them.
 
 ## 3. R package development standards
 
@@ -356,8 +383,9 @@ checks, and other relevant validation mechanisms.
 
 For specification-related functionality, use authoritative specification
 artifacts and appropriate test fixtures to assess correctness.
-Distinguish specification conformance, extraction completeness, and
-relational integrity where relevant.
+Distinguish processing success, specification-informed structural
+issues, extraction completeness, relational integrity, and analytical
+limitations where relevant.
 
 Test meaningful behavior, including relevant edge cases and failure
 conditions. Do not introduce artificial functionality or meaningless
