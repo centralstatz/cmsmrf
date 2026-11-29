@@ -16,7 +16,7 @@ This is the living roadmap for realizing the [approved v0.0.1 architecture](arch
 
 The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. The specification-reference function, detailed relational model, example MRFs, inspection, extraction, persistent database, and user workflow described by the architecture have **not** been implemented. These completed prerequisites are not future implementation stages.
 
-The stages below cover the complete anticipated path to release readiness. They are high-level undertakings, not detailed implementation plans. Every implementation stage is **Pending**. A stage becomes **In progress** when its approved detailed plan begins, and **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
+The stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. They are high-level undertakings, not detailed implementation or release plans. Every stage is **Pending**. A stage becomes **In progress** when its approved detailed plan begins, and **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
 
 ## Progressive development workflow
 
@@ -24,9 +24,21 @@ The stages below cover the complete anticipated path to release readiness. They 
 2. Elaborate only the first pending stage into appropriate implementation increments, then review and approve that stage plan.
 3. Implement and verify those increments in sequence. Resolve consequential findings and limitations as they arise.
 4. Verify the stage as a whole against its completion criteria, then update this living plan to reflect what was actually realized.
-5. Only after that stage is complete and verified, elaborate the next stage. Repeat through integrated release verification.
+5. Only after that stage is complete and verified, elaborate the next stage. Repeat through integrated release verification, separately authorized release execution, and the post-release development transition.
 
 The overall trajectory is planned upfront; detailed work is planned progressively from actual model decisions, selected technologies, interfaces, performance evidence, and limitations. Future stage increments are intentionally absent. Update stage descriptions, dependencies, or the remaining sequence when findings justify it. Identify consequential changes to the approved architecture, release scope, or development direction for collaborative review before adopting them. Keep this document a current roadmap rather than a detailed activity log; Git preserves its history.
+
+Approval of this high-level plan does not authorize CRAN submission, Git commits or pushes, tagging, or GitHub publication. Stage 7 will require its own detailed plan and review, with authorization for externally visible release actions when reached.
+
+## Version lifecycle
+
+| Lifecycle state | Package version |
+| --- | --- |
+| Initial package development (current) | `0.0.0.9000` |
+| Initial CRAN and matching GitHub release (target) | `0.0.1` |
+| Development after that release | `0.0.1.9000` |
+
+The release tag and GitHub release must identify the actual CRAN-accepted `0.0.1` source, while the later development commit advances `DESCRIPTION` to `0.0.1.9000` without altering that tag. The neighboring `readmit` package's `dev/release-procedure.md` supplies the established lifecycle convention: verify a development candidate; prepare and check the exact release-version source; submit and confirm it with CRAN; address actual review feedback; publish the matching GitHub tag and release only after acceptance; then derive and commit the next development version. Its release-specific commands, version increments, and package materials are not automatically applicable to `cmsmrf`.
 
 ## Proposed stages
 
@@ -77,17 +89,28 @@ The overall trajectory is planned upfront; detailed work is planned progressivel
 
 ### Stage 6 — Integrated verification and release readiness
 
-- **Objective:** Establish that the complete package meets the approved v0.0.1 architecture and is ready for a separate release decision.
-- **Scope:** Verify the full workflow, model invariance, reference consistency, examples, fidelity, diagnostics, failure semantics, persistence, documentation, dependency choices, installation, standard package checks, and pkgdown output. Recheck practical performance and resource limits on representative and realistically large files. Resolve release-blocking findings, reconcile any remaining documentation or scope discrepancies, and prepare versioning only when implementation and review warrant it.
+- **Objective:** Establish that the complete development-version package meets the approved v0.0.1 architecture and is ready for release preparation and a separate authorization decision.
+- **Scope:** Verify the full workflow, model invariance, reference consistency, examples, fidelity, diagnostics, failure semantics, persistence, documentation, dependency choices, installation, standard package checks, and pkgdown output. Recheck practical performance and resource limits on representative and realistically large files. Review CRAN-oriented package requirements, metadata, release-facing documentation, and applicable check findings. Resolve release-blocking findings and reconcile remaining documentation or scope discrepancies while retaining the development version; exact release-version preparation and checks belong to Stage 7.
 - **Dependencies:** All earlier stages complete and verified.
-- **Expected deliverables:** An integrated verification record, resolved release-blocking issues or explicitly accepted limitations, and a release-ready package for review.
-- **Completion criteria:** Evidence shows the implemented package satisfies the approved initial release scope, builds, installs, loads, and passes applicable R package checks; documentation and website reflect the package; dependencies and limitations have been reviewed. Release readiness does not authorize a tag, publication, distribution, or CRAN submission. Advancing from development version `0.0.0.9000` requires the separate approved release decision.
+- **Expected deliverables:** An integrated verification record, resolved release-blocking issues or explicitly accepted limitations, and a reviewed development-version candidate for Stage 7.
+- **Completion criteria:** Evidence shows the implemented package satisfies the approved initial release scope, builds, installs, loads, and passes applicable R package checks; documentation and website reflect the package; dependencies, CRAN-oriented requirements, and limitations have been reviewed. The verified candidate remains at `0.0.0.9000`. Its readiness does not itself authorize a version change, CRAN submission, GitHub publication, or any other release action.
+- **Status:** Pending.
+
+### Stage 7 — Package release and post-release development transition
+
+- **Objective:** Publish the verified initial package to CRAN, publish its matching GitHub release, and return the repository to development.
+- **Scope:** Adapt the established `readmit` release procedure to the realized `cmsmrf` package when this stage is elaborated. With appropriate review and authorization, prepare and commit the `0.0.1` release-version source and notes, verify that exact source against applicable CRAN requirements, submit and confirm the CRAN submission, and address any review feedback with renewed verification and approval as needed. Confirm successful CRAN publication before creating the corresponding `v0.0.1` Git tag and GitHub release at the accepted source commit. Reconcile public release-status wording and the website where needed, then advance, review, commit, and synchronize the development repository at `0.0.1.9000` with consistent metadata and development notes.
+- **Dependencies:** Stage 6 completed and its development-version candidate reviewed; Stage 7 detailed plan and consequential external actions separately approved. CRAN review and acceptance depend on an external process with no presumed timeline.
+- **Expected deliverables:** A package-specific release procedure established when this stage is elaborated; a verified and CRAN-published `0.0.1` package; matching `v0.0.1` Git tag and GitHub release; accurate public release status; and a synchronized `0.0.1.9000` development state. Any temporary submission record is resolved according to the established procedure.
+- **Completion criteria:** CRAN has published the accepted `0.0.1` source; the GitHub release and tag identify that same version and source commit, after acceptance; the intended public documentation and website state are verified; and the post-release version, notes, commit, and synchronization are complete. Submission or email confirmation alone does not satisfy this stage. If CRAN requires a different accepted version, revisit the target and post-release versions through collaborative review before treating the stage as complete.
 - **Status:** Pending.
 
 ## Scope and open decisions
 
-The roadmap covers the approved JSON v3 reference, model, inspection, source-aware extraction, one persistent DuckDB output, database-resident summaries and diagnostics, bundled examples, public workflow, documentation, and verification. Tests and documentation begin with their relevant capabilities and culminate in integrated review. The output model remains invariant to source-file count. SQL and ordinary R tools provide initial exploration; no specialized analytical exploration interface is planned.
+The roadmap covers the approved JSON v3 reference, model, inspection, source-aware extraction, one persistent DuckDB output, database-resident summaries and diagnostics, bundled examples, public workflow, documentation, integrated verification, and the complete initial release lifecycle. Tests and documentation begin with their relevant capabilities and culminate in integrated review. The output model remains invariant to source-file count. SQL and ordinary R tools provide initial exploration; no specialized analytical exploration interface is planned.
 
 The processing mechanism, supporting dependencies, exact relations and fields, public function names and signatures, transaction policy, unknown-field and version-mismatch behavior, diagnostic granularity, example contents, optional hashing, and measured resource limits remain for the appropriate stages. Stage 1 establishes the model sufficiently for feasibility work; Stage 2 may reveal refinements before broad implementation. Later stages should use observed results rather than speculative framework layers.
+
+The exact `cmsmrf` release procedure, CRAN submission and review response, release-candidate identity, and any needed website or metadata updates depend on the completed package and applicable requirements when Stage 7 begins. The `readmit` convention normally advances a rejected submission to a patch version; because this plan explicitly targets publication of `0.0.1`, any CRAN-driven version change would require collaborative review rather than a silent change to this roadmap. No next-release scope is established by the `0.0.1.9000` transition.
 
 CSV tall/wide, Transparency in Coverage, other CMS families, broad historical versions, runtime specification syncing, MRF discovery and downloading, compliance certification, operational warehousing, alternate public database formats, generic adapters, real-world identity resolution, price normalization and benchmarking, economic modeling, dashboards, and dedicated analytical exploration functions are outside v0.0.1. These deferred possibilities do not add work to the present roadmap.
