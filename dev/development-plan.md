@@ -1,0 +1,93 @@
+# cmsmrf v0.0.1 Development Plan
+
+- Target package version: 0.0.1
+- Current package development version: 0.0.0.9000
+- Plan status: **Proposed, pending review**
+- Created: 2026-11-29
+- Last updated: 2026-11-29
+- Governing architecture: [dev/architecture.md](architecture.md)
+- Architecture status: **Approved**
+- Target specification family: CMS Hospital Price Transparency (HPT)
+- Target physical input format: JSON only
+
+## Purpose and current state
+
+This is the living roadmap for realizing the [approved v0.0.1 architecture](architecture.md). That document governs product scope and technical commitments; this plan sets the sequence of development. The [CMS specification ecosystem assessment](assessments/20261127-cms-specification-ecosystem.md) and [HPT structure assessment](assessments/20261127-hpt-specification-structure.md) provide the completed evidence base. They are point-in-time records, while this plan is maintained in place.
+
+The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. The specification-reference function, detailed relational model, example MRFs, inspection, extraction, persistent database, and user workflow described by the architecture have **not** been implemented. These completed prerequisites are not future implementation stages.
+
+The stages below cover the complete anticipated path to release readiness. They are high-level undertakings, not detailed implementation plans. Every implementation stage is **Pending**. A stage becomes **In progress** when its approved detailed plan begins, and **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
+
+## Progressive development workflow
+
+1. Collaboratively review and approve this complete high-level plan.
+2. Elaborate only the first pending stage into appropriate implementation increments, then review and approve that stage plan.
+3. Implement and verify those increments in sequence. Resolve consequential findings and limitations as they arise.
+4. Verify the stage as a whole against its completion criteria, then update this living plan to reflect what was actually realized.
+5. Only after that stage is complete and verified, elaborate the next stage. Repeat through integrated release verification.
+
+The overall trajectory is planned upfront; detailed work is planned progressively from actual model decisions, selected technologies, interfaces, performance evidence, and limitations. Future stage increments are intentionally absent. Update stage descriptions, dependencies, or the remaining sequence when findings justify it. Identify consequential changes to the approved architecture, release scope, or development direction for collaborative review before adopting them. Keep this document a current roadmap rather than a detailed activity log; Git preserves its history.
+
+## Proposed stages
+
+### Stage 1 — Specification reference, relational contract, and representative sources
+
+- **Objective:** Establish the specification basis and a sufficiently precise, source-faithful model before processing choices are evaluated.
+- **Scope:** Define the package-maintained static CMS HPT JSON v3 reference and programmatic access to it. Develop and document the detailed relational contract from the selected schema and dictionary: relation grains; source fields, types, meanings, and missingness; primary and foreign keys; file-scoped, source-relative integer identifiers; optional relations; metadata and diagnostic structures; and pricing interpretation. Author small, fictional, specification-conforming JSON examples and internal fixtures for representative nesting, repeated records, and irregular inputs. Verify the examples against the selected CMS reference without creating a compliance engine.
+- **Dependencies:** Approved architecture and completed assessments.
+- **Expected deliverables:** A documented and testable reference definition; the detailed model contract; independently authored bundled example sources and distinct internal fixtures suitable for later extraction work.
+- **Completion criteria:** The reference identity and provenance agree with the approved architecture; the documented model covers relevant v3 source relationships without invented real-world identities, specifies the same structure for one or many source files (including empty optional relations), and is checked against the selected CMS artifacts; the examples are demonstrably conforming and usable as representative sources. Processing-specific adjustments, if evidence requires them, remain possible in later stages and must be reflected in the contract.
+- **Status:** Pending.
+
+### Stage 2 — JSON processing and DuckDB materialization feasibility
+
+- **Objective:** Resolve the main technical uncertainty before committing to broad extraction implementation.
+- **Scope:** Evaluate candidate ways to process nested HPT JSON and materialize the Stage 1 model in DuckDB, including DuckDB JSON facilities, incremental reading, batched writes, internal Parquet, or combinations where warranted. Use representative structures and realistically large sources without committing large MRFs. Compare source-order and relationship fidelity, diagnostic collection, memory, speed, temporary disk, dependency burden, complexity, and maintainability. Reconcile any findings that affect the detailed model before implementation proceeds.
+- **Dependencies:** Stage 1 model and representative sources provide a meaningful extraction target.
+- **Expected deliverables:** A documented, evidence-based processing and materialization approach, its measured constraints, and any justified model refinements or dependency decisions.
+- **Completion criteria:** The selected approach has demonstrated correct representative extraction and a credible path for realistically large files with reasonable resource use; material limitations and tradeoffs are explicit; the model contract remains consistent with the approved architecture. A consequential architectural departure is raised for review rather than silently incorporated.
+- **Status:** Pending.
+
+### Stage 3 — End-to-end inspection and persistent extraction foundation
+
+- **Objective:** Establish a working path from supported JSON source files to an independently queryable DuckDB database.
+- **Scope:** Implement useful source inspection and a core source-aware extraction path using the chosen processing approach. Create the defined database structure for both single-file and multiple-file operations, including empty optional relations, file identifiers, core source relations, processing metadata, per-file outcomes, and a diagnostic recording path. Preserve source positions and explicit relationships. Collect inspection facts during extraction where practical, and provide basic, suppressible processing feedback.
+- **Dependencies:** Stage 2 approach and the current detailed model contract.
+- **Expected deliverables:** Working inspection and database creation capabilities for representative sources; a persistent database that can be reopened with ordinary DuckDB and DBI tools; focused tests of keys, relationships, input-count invariance, and baseline processing outcomes.
+- **Completion criteria:** Representative single-file and multiple-file inputs produce the same defined tables, columns, keys, and relationships; generated databases remain queryable after the R session and source context are gone; core source records, file outcomes, and reported findings are traceable; tests establish this end-to-end behavior. Remaining field coverage and failure policies are explicit for Stage 4.
+- **Status:** Pending.
+
+### Stage 4 — Complete fidelity, diagnostics, and operational behavior
+
+- **Objective:** Complete the approved extraction scope and make processing outcomes trustworthy under varied source conditions.
+- **Scope:** Cover the remaining v3 source fields, repeated and optional structures, modifier and other file context, and distinct pricing representations without changing their meaning. Complete database-resident provenance, inventories, counts, summaries, and consequential diagnostics. Establish behavior for unsupported versions, unexpected or unknown content, malformed or partly usable files, multi-file failures, transactions, and partial success. Refine readable, suppressible feedback and processing efficiency. Test realistic resource use and document practical limits.
+- **Dependencies:** Verified Stage 3 database path and established processing approach.
+- **Expected deliverables:** Source-faithful extraction across the approved JSON v3 model; robust database and file-level outcome semantics; meaningful diagnostics and feedback; tests of fidelity, failure handling, and realistic resource use.
+- **Completion criteria:** Relevant source information and relationships are preserved or consequential omissions are reported; failed sources cannot appear complete; each attempted file has an interpretable outcome; database metadata and diagnostics remain useful after the session ends. Tests cover repeated records, pricing forms, missing and optional data, empty relations, source isolation, ambiguous links, and failure cases; measured resource behavior and limitations are recorded.
+- **Status:** Pending.
+
+### Stage 5 — Public workflow, documentation, and package integration
+
+- **Objective:** Make the implemented capabilities understandable and usable as a coherent R package.
+- **Scope:** Finalize a minimal public interface for the specification reference, bundled example access, source inspection, parsing to DuckDB, and processing outcomes. Document functions, the relational model, pricing distinctions and limitations, metadata and diagnostics, and independent DuckDB/DBI access with grain-aware SQL examples. Show the ordinary workflow from readable fictional JSON through inspection and extraction to queries, using the same extraction path as external files. Align README, DESCRIPTION, and pkgdown with realized functionality, including reconciliation of the foundation's broad validation wording.
+- **Dependencies:** Verified Stage 4 behavior and observed interface needs; documentation is also developed alongside earlier stages.
+- **Expected deliverables:** Deliberate, documented public APIs; a usable example workflow and model guide; aligned package metadata and website content.
+- **Completion criteria:** A new user can locate and inspect bundled sources, create and reopen an example DuckDB database through ordinary package operations, interpret its model and processing results, and reconcile selected source values with extracted records. Public documentation describes implemented behavior and limits accurately; examples and website presentation are coherent.
+- **Status:** Pending.
+
+### Stage 6 — Integrated verification and release readiness
+
+- **Objective:** Establish that the complete package meets the approved v0.0.1 architecture and is ready for a separate release decision.
+- **Scope:** Verify the full workflow, model invariance, reference consistency, examples, fidelity, diagnostics, failure semantics, persistence, documentation, dependency choices, installation, standard package checks, and pkgdown output. Recheck practical performance and resource limits on representative and realistically large files. Resolve release-blocking findings, reconcile any remaining documentation or scope discrepancies, and prepare versioning only when implementation and review warrant it.
+- **Dependencies:** All earlier stages complete and verified.
+- **Expected deliverables:** An integrated verification record, resolved release-blocking issues or explicitly accepted limitations, and a release-ready package for review.
+- **Completion criteria:** Evidence shows the implemented package satisfies the approved initial release scope, builds, installs, loads, and passes applicable R package checks; documentation and website reflect the package; dependencies and limitations have been reviewed. Release readiness does not authorize a tag, publication, distribution, or CRAN submission. Advancing from development version `0.0.0.9000` requires the separate approved release decision.
+- **Status:** Pending.
+
+## Scope and open decisions
+
+The roadmap covers the approved JSON v3 reference, model, inspection, source-aware extraction, one persistent DuckDB output, database-resident summaries and diagnostics, bundled examples, public workflow, documentation, and verification. Tests and documentation begin with their relevant capabilities and culminate in integrated review. The output model remains invariant to source-file count. SQL and ordinary R tools provide initial exploration; no specialized analytical exploration interface is planned.
+
+The processing mechanism, supporting dependencies, exact relations and fields, public function names and signatures, transaction policy, unknown-field and version-mismatch behavior, diagnostic granularity, example contents, optional hashing, and measured resource limits remain for the appropriate stages. Stage 1 establishes the model sufficiently for feasibility work; Stage 2 may reveal refinements before broad implementation. Later stages should use observed results rather than speculative framework layers.
+
+CSV tall/wide, Transparency in Coverage, other CMS families, broad historical versions, runtime specification syncing, MRF discovery and downloading, compliance certification, operational warehousing, alternate public database formats, generic adapters, real-world identity resolution, price normalization and benchmarking, economic modeling, dashboards, and dedicated analytical exploration functions are outside v0.0.1. These deferred possibilities do not add work to the present roadmap.
