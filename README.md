@@ -12,11 +12,16 @@ Medicaid Services (CMS) requirements.
 
 <!-- badges: start -->
 
+[![CRAN
+Status](https://www.r-pkg.org/badges/version/cmsmrf)](https://cran.r-project.org/package=cmsmrf)
+![CRAN_Download_Counter](http://cranlogs.r-pkg.org/badges/grand-total/cmsmrf)
 [![R CMD
 check](https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml)
 [![License: Apache
 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE.md)
+[![Codecov test
+coverage](https://codecov.io/gh/centralstatz/readmit/graph/badge.svg)](https://app.codecov.io/gh/centralstatz/readmit)
 <!-- badges: end -->
 
 ## Installation

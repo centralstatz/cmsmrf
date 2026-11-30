@@ -9,9 +9,12 @@ output: github_document
 `cmsmrf` is an R package in early development at [CentralStatz Statistical & Data Sciences LLC](https://centralstatz.com/). It is intended for analysts, researchers, data scientists, and developers who need to understand and use healthcare price transparency machine-readable files (MRFs) published under Centers for Medicare & Medicaid Services (CMS) requirements.
 
 <!-- badges: start -->
+[![CRAN Status](https://www.r-pkg.org/badges/version/cmsmrf)](https://cran.r-project.org/package=cmsmrf)
+![CRAN\_Download\_Counter](http://cranlogs.r-pkg.org/badges/grand-total/cmsmrf)
 [![R CMD check](https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml)
 [![pkgdown](https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE.md)
+[![Codecov test coverage](https://codecov.io/gh/centralstatz/readmit/graph/badge.svg)](https://app.codecov.io/gh/centralstatz/readmit)
 <!-- badges: end -->
 
 ## Installation
