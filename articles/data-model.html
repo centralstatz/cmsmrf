@@ -70,14 +70,13 @@
 <div class="section level2">
 <h2 id="scope-and-source">Scope and source<a class="anchor" aria-label="anchor" href="#scope-and-source"></a>
 </h2>
-<p>This vignette is the <strong>authoritative relational
-contract</strong> for the source-derived portion of the planned
-<code>cmsmrf</code> Hospital Price Transparency (HPT) JSON v3 database.
-It describes information disclosed in a source MRF and the relationships
-supported by its JSON structure. The database and extraction functions
-have not been implemented. Package-generated processing metadata,
-per-file outcomes, and diagnostics will extend this same vignette in a
-later increment.</p>
+<p>This vignette is the <strong>authoritative logical relational
+contract</strong> for the planned <code>cmsmrf</code> Hospital Price
+Transparency (HPT) JSON v3 database. It defines 16 relations: 12
+describing information disclosed in source MRFs and four containing
+package-generated creation context, attempted-file outcomes,
+materialized row counts, and processing findings. The database and
+extraction functions have not been implemented.</p>
 <p>The source reference is the CMS <a href="https://raw.githubusercontent.com/CMSgov/hospital-price-transparency/6855f04377ec6e87f88798cd618a27a826eebd2a/Machine-readable%20file/documentation/JSON/schemas/V3.0.0_Hospital_price_transparency_schema.json" class="external-link">JSON
 schema V3.0.0</a> and <a href="https://raw.githubusercontent.com/CMSgov/hospital-price-transparency/6855f04377ec6e87f88798cd618a27a826eebd2a/Machine-readable%20file/documentation/JSON/README.md" class="external-link">JSON
 data dictionary v3.0</a>, both at CMS repository commit
@@ -88,17 +87,60 @@ meanings and additional conditions. Neither specifies the relational
 tables below. Table names, column names, keys, and positional
 location/address pairing are <strong>package modeling
 decisions</strong>.</p>
-<p>Paths use <code>[]</code> for one JSON array element. In each column
-table, <em>Source</em> is relative to the relation’s stated source path
-unless a full path is shown. “Generated” identifies a package-assigned
-technical key, not a CMS field. “CMS-required” and “conditional”
-describe source expectations, not future physical <code>NOT NULL</code>
-constraints. Dictionary-only fields are named explicitly because the
-pinned schema does not enumerate them.</p>
+<p>Paths use <code>[]</code> for one JSON array element. In each
+source-derived column table, <em>Source</em> is relative to the
+relation’s stated source path unless a full path is shown. “Generated”
+identifies a package-assigned technical key, not a CMS field.
+“CMS-required” and “conditional” describe source expectations, not
+future physical <code>NOT NULL</code> constraints. Dictionary-only
+fields are named explicitly because the pinned schema does not enumerate
+them.</p>
 </div>
 <div class="section level2">
 <h2 id="relation-overview">Relation overview<a class="anchor" aria-label="anchor" href="#relation-overview"></a>
 </h2>
+<p>The four package-generated relations describe the database and
+processing outcome:</p>
+<table class="table">
+<colgroup>
+<col width="33%">
+<col width="33%">
+<col width="33%">
+</colgroup>
+<thead><tr class="header">
+<th>Relation</th>
+<th>Grain</th>
+<th>Relationship</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>database_metadata</code></td>
+<td>One row per completed database</td>
+<td>Standalone database-wide context</td>
+</tr>
+<tr class="even">
+<td><code>source_file</code></td>
+<td>One row per attempted input</td>
+<td>Parent of <code>mrf_file</code>, <code>file_summary</code>, and
+<code>diagnostic</code>
+</td>
+</tr>
+<tr class="odd">
+<td><code>file_summary</code></td>
+<td>One row per successful input and source-derived relation</td>
+<td>
+<code>file_id</code> references <code>source_file</code>
+</td>
+</tr>
+<tr class="even">
+<td><code>diagnostic</code></td>
+<td>One row per recorded finding</td>
+<td>
+<code>file_id</code> references <code>source_file</code>
+</td>
+</tr>
+</tbody>
+</table>
 <p>The 12 source-derived relations retain the grains of the disclosed
 JSON:</p>
 <table class="table">
@@ -144,6 +186,20 @@ JSON:</p>
 </tr>
 </tbody>
 </table>
+<p><code>source_file</code> establishes attempted-file identity. A
+<code>source_file</code> row has zero or one corresponding materialized
+<code>mrf_file</code> row. <code>mrf_file.file_id</code> is both its PK
+and an FK to <code>source_file.file_id</code>; its existing children
+keep their parent FKs. <code>charge_modifier.modifier_id</code> has a
+separate, conditional reference to <code>modifier</code> only when its
+code identifies exactly one root definition. The other processing
+relations do not create direct links to source-derived records. The
+complete hierarchy is shown below; column definitions and precise
+relationship conditions follow.</p>
+<div class="float">
+<img src="data-model.svg" alt="Logical relational model: four package-generated relations and twelve source-derived relations."><div class="figcaption">Logical relational model: four package-generated
+relations and twelve source-derived relations.</div>
+</div>
 <p>The root arrays <code>location_name[]</code> and
 <code>hospital_address[]</code> feed <strong>one</strong>
 <code>file_location</code> relation by position. This follows the
@@ -158,38 +214,379 @@ payer charge. Labels and repeated values are not substitute keys.</p>
 <h2 id="relational-conventions">Relational conventions<a class="anchor" aria-label="anchor" href="#relational-conventions"></a>
 </h2>
 <p>All relation and column names are lowercase <code>snake_case</code>.
-Every source-derived relation has <code>file_id</code>, including for a
-single input file. <code>file_id</code> is a compact positive
-<code>INTEGER</code> assigned by input order, starting at 1. Other
-<code>*_id</code> keys are compact positive <code>INTEGER</code>
-positions starting at 1 within the stated source array and parent key.
+<code>source_file.file_id</code> is the authoritative compact positive
+<code>INTEGER</code> assigned by input order, starting at 1 for
+<strong>every attempted input</strong>, even after an earlier failure.
+The same <code>file_id</code> occurs in every applicable source-derived
+relation, including for a single input file. Other <code>*_id</code>
+keys are compact positive <code>INTEGER</code> positions starting at 1
+within the stated source array and parent key;
+<code>diagnostic_id</code> is positive and scoped within its file.
 <code>location_id</code> is the shared position in the two paired root
 arrays. A repeated value still receives its own positional key. These
-keys identify <em>source occurrences</em> within one extraction, not
-stable real-world hospitals, services, codes, payers, plans, or
-contracts. Reordering inputs or array elements can change IDs.</p>
-<p>Each relation below states its composite primary key (PK) and parent
-foreign key (FK). Keys are separate columns rather than concatenated
-strings. Logical types are <code>INTEGER</code> for technical keys,
-<code>TEXT</code> for JSON strings, <code>BOOLEAN</code> for JSON
-booleans, and <code>DECIMAL</code> for JSON numbers.
+keys identify <em>source occurrences</em> or findings within one
+extraction, not stable real-world hospitals, services, codes, payers,
+plans, or contracts. Reordering inputs or array elements can change
+IDs.</p>
+<p>Each relation below states its primary key (PK), where applicable,
+and foreign keys (FKs). Keys are separate columns rather than
+concatenated strings. Logical types are <code>INTEGER</code> for compact
+technical keys, <code>BIGINT</code> for potentially large file sizes and
+row counts, <code>TEXT</code> for JSON and metadata strings,
+<code>BOOLEAN</code> for JSON booleans, <code>DECIMAL</code> for JSON
+numbers, <code>DATE</code> for the package-controlled reference date,
+and <code>TIMESTAMP</code> for a package-generated creation instant.
 <code>DECIMAL</code> denotes a decimal-capable logical value; its
 physical DuckDB precision, scale, and overflow policy have not been
 chosen. <code>last_updated_on</code> and
 <code>allowed_amount_count</code> remain <code>TEXT</code> to preserve
 disclosed strings. The dictionary generally expects positive numeric
 values, but this document does not implement validation.</p>
-<p>An absent optional scalar is represented as <code>NULL</code>, never
-an invented zero or empty string. A row exists when its source object or
-array position exists; an absent optional array or object yields zero
-rows in its relation. <strong>All 12 relations retain their defined
-columns and key relationships even when empty</strong>, and the number
-of input files changes rows, not the model. The pinned schema requires
-nonempty <code>standard_charge_information[]</code>,
+<p>An absent optional source scalar is represented as <code>NULL</code>,
+never an invented zero or empty string. A source-derived row exists when
+its source object or array position exists; an absent optional array or
+object yields zero rows in its relation. <strong>All 16 relations retain
+their defined columns and relationships even when empty</strong>. One or
+many inputs use the same structure, types, keys, and missingness rules;
+only row populations change. A completed database has one metadata row
+and one <code>source_file</code> row per attempted input. The pinned
+schema requires nonempty <code>standard_charge_information[]</code>,
 <code>code_information[]</code>, and <code>standard_charges[]</code>,
 and nonempty optional arrays when supplied. How to preserve malformed
 values or distinguish explicit JSON <code>null</code> from omission is
 deferred to processing design.</p>
+</div>
+<div class="section level2">
+<h2 id="package-generated-processing-information">Package-generated processing information<a class="anchor" aria-label="anchor" href="#package-generated-processing-information"></a>
+</h2>
+<p>These relations describe the result of a single extraction
+undertaking, potentially involving several inputs. They are generated by
+<code>cmsmrf</code>, not fields in a hospital’s JSON. They support
+interpretation after the original R session and source files are gone.
+The model does not define a historical ingestion system, a compliance
+certification, or processing mechanics.</p>
+<div class="section level3">
+<h3 id="database_metadata">
+<code>database_metadata</code><a class="anchor" aria-label="anchor" href="#database_metadata"></a>
+</h3>
+<p><strong>Grain:</strong> Exactly one row per completed database.
+<strong>PK/FK:</strong> None; the singleton invariant does not require
+an artificial ID. Every field is expected to be populated in a completed
+database.</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th>Column</th>
+<th>Type</th>
+<th>Origin</th>
+<th>Requiredness</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>created_at</code></td>
+<td>TIMESTAMP</td>
+<td>Package creation event</td>
+<td>Expected</td>
+<td>Unambiguous database creation instant in UTC</td>
+</tr>
+<tr class="even">
+<td><code>package_version</code></td>
+<td>TEXT</td>
+<td>Installed <code>cmsmrf</code> version</td>
+<td>Expected</td>
+<td>Version used to produce the database</td>
+</tr>
+<tr class="odd">
+<td><code>specification_family</code></td>
+<td>TEXT</td>
+<td><code>mrf_specification()$family</code></td>
+<td>Expected</td>
+<td>Supported CMS specification family</td>
+</tr>
+<tr class="even">
+<td><code>specification_format</code></td>
+<td>TEXT</td>
+<td><code>mrf_specification()$format</code></td>
+<td>Expected</td>
+<td>Supported source format</td>
+</tr>
+<tr class="odd">
+<td><code>schema_version</code></td>
+<td>TEXT</td>
+<td><code>mrf_specification()$schema_version</code></td>
+<td>Expected</td>
+<td>Referenced CMS schema version</td>
+</tr>
+<tr class="even">
+<td><code>dictionary_version</code></td>
+<td>TEXT</td>
+<td><code>mrf_specification()$dictionary_version</code></td>
+<td>Expected</td>
+<td>Referenced CMS data dictionary version</td>
+</tr>
+<tr class="odd">
+<td><code>reference_date</code></td>
+<td>DATE</td>
+<td><code>mrf_specification()$reference_date</code></td>
+<td>Expected</td>
+<td>Package-defined specification reference date</td>
+</tr>
+<tr class="even">
+<td><code>repository_url</code></td>
+<td>TEXT</td>
+<td><code>mrf_specification()$repository_url</code></td>
+<td>Expected</td>
+<td>CMS specification repository URL</td>
+</tr>
+<tr class="odd">
+<td><code>repository_commit</code></td>
+<td>TEXT</td>
+<td><code>mrf_specification()$repository_commit</code></td>
+<td>Expected</td>
+<td>Referenced CMS repository commit</td>
+</tr>
+<tr class="even">
+<td><code>schema_url</code></td>
+<td>TEXT</td>
+<td><code>mrf_specification()$schema_url</code></td>
+<td>Expected</td>
+<td>Referenced CMS schema URL</td>
+</tr>
+<tr class="odd">
+<td><code>dictionary_url</code></td>
+<td>TEXT</td>
+<td><code>mrf_specification()$dictionary_url</code></td>
+<td>Expected</td>
+<td>Referenced CMS dictionary URL</td>
+</tr>
+</tbody>
+</table>
+<p><code>created_at</code> is an instant rather than a local wall-clock
+time; its physical timestamp representation remains to be chosen.
+<code>reference_date</code> is a package-controlled date, unlike
+source-text <code>mrf_file.last_updated_on</code>. The persisted
+reference allows the database to explain its governing package and
+specification without a separate installation. It records no user, host,
+R session, filesystem path, run history, or execution duration.</p>
+</div>
+<div class="section level3">
+<h3 id="source_file">
+<code>source_file</code><a class="anchor" aria-label="anchor" href="#source_file"></a>
+</h3>
+<p><strong>Grain:</strong> One row per attempted input file, including
+an attempt that fails. <strong>PK:</strong> <code>file_id</code>. The
+filename and terminal status are expected for each recorded attempt;
+size and digest may be <code>NULL</code> when unobtainable.</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th>Column</th>
+<th>Type</th>
+<th>Origin</th>
+<th>Requiredness</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>file_id</code></td>
+<td>INTEGER</td>
+<td>Package-assigned input order</td>
+<td>Key</td>
+<td>One-based attempted-file position, never reassigned after a
+preceding failure</td>
+</tr>
+<tr class="even">
+<td><code>file_name</code></td>
+<td>TEXT</td>
+<td>Supplied file basename</td>
+<td>Expected</td>
+<td>Filename only, without directory or filesystem path; not unique</td>
+</tr>
+<tr class="odd">
+<td><code>file_size_bytes</code></td>
+<td>BIGINT</td>
+<td>Supplied file bytes</td>
+<td>Nullable if unobtainable</td>
+<td>Size of original supplied file in bytes</td>
+</tr>
+<tr class="even">
+<td><code>sha256</code></td>
+<td>TEXT</td>
+<td>Supplied file bytes</td>
+<td>Nullable if unobtainable</td>
+<td>Conventional hexadecimal SHA-256 content digest</td>
+</tr>
+<tr class="odd">
+<td><code>status</code></td>
+<td>TEXT</td>
+<td>Processing outcome</td>
+<td>Expected</td>
+<td>Terminal <code>success</code> or <code>failed</code>
+</td>
+</tr>
+</tbody>
+</table>
+<p>The digest identifies byte-for-byte content, not parsed rows or
+normalized JSON, hospital identity, or CMS conformance. It is neither a
+key nor a deduplication instruction; two attempted inputs with the same
+filename or digest still have distinct <code>file_id</code> values.
+Hashing mechanics and cost remain open. <code>success</code> means the
+intended source-derived representation was materialized;
+<code>failed</code> means it was not. Neither status certifies
+compliance, and a finding need not cause failure. Failed extraction must
+not leave source-derived rows that appear to form a complete successful
+disclosure; transaction and recovery mechanics remain for
+implementation.</p>
+</div>
+<div class="section level3">
+<h3 id="file_summary">
+<code>file_summary</code><a class="anchor" aria-label="anchor" href="#file_summary"></a>
+</h3>
+<p><strong>Grain:</strong> One row per successfully processed file and
+source-derived relation. <strong>PK:</strong> (<code>file_id</code>,
+<code>relation_name</code>). <strong>FK:</strong> <code>file_id</code> →
+<code>source_file</code>. Each successful file has exactly 12 rows, one
+for each relation listed below, including relations with zero
+materialized rows. Failed attempts have no summary rows.</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th>Column</th>
+<th>Type</th>
+<th>Origin</th>
+<th>Requiredness</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>file_id</code></td>
+<td>INTEGER</td>
+<td><code>source_file.file_id</code></td>
+<td>Key</td>
+<td>Successfully processed input</td>
+</tr>
+<tr class="even">
+<td><code>relation_name</code></td>
+<td>TEXT</td>
+<td>One of the 12 source relation names</td>
+<td>Key</td>
+<td>Counted relation</td>
+</tr>
+<tr class="odd">
+<td><code>row_count</code></td>
+<td>BIGINT</td>
+<td>Materialized rows for this file</td>
+<td>Expected, nonnegative</td>
+<td>Actual row count; zero is meaningful</td>
+</tr>
+</tbody>
+</table>
+<p>The <code>relation_name</code> domain is exactly
+<code>mrf_file</code>, <code>file_location</code>,
+<code>file_npi</code>, <code>contract_provision</code>,
+<code>service</code>, <code>service_drug</code>,
+<code>service_code</code>, <code>charge</code>,
+<code>charge_modifier</code>, <code>payer_charge</code>,
+<code>modifier</code>, and <code>modifier_payer</code>. For example, a
+successful file with no contract provisions has
+<code>relation_name = "contract_provision"</code> and
+<code>row_count = 0</code>. An absent row for a failed file must not be
+interpreted as a zero count. Counts are of actual materialized
+occurrences, not unique real-world entities, expected source records,
+completeness, or conformance. Count collection mechanics remain
+open.</p>
+</div>
+<div class="section level3">
+<h3 id="diagnostic">
+<code>diagnostic</code><a class="anchor" aria-label="anchor" href="#diagnostic"></a>
+</h3>
+<p><strong>Grain:</strong> One recorded consequential processing finding
+for one attempted file. <strong>PK:</strong> (<code>file_id</code>,
+<code>diagnostic_id</code>). <strong>FK:</strong> <code>file_id</code> →
+<code>source_file</code>. Findings may accompany successful or failed
+attempts; none is required solely because an optional source field is
+absent.</p>
+<table class="table">
+<colgroup>
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+<col width="20%">
+</colgroup>
+<thead><tr class="header">
+<th>Column</th>
+<th>Type</th>
+<th>Origin</th>
+<th>Requiredness</th>
+<th>Meaning</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>file_id</code></td>
+<td>INTEGER</td>
+<td><code>source_file.file_id</code></td>
+<td>Key</td>
+<td>Attempted input</td>
+</tr>
+<tr class="even">
+<td><code>diagnostic_id</code></td>
+<td>INTEGER</td>
+<td>Package-assigned within file</td>
+<td>Key</td>
+<td>Positive finding position within <code>file_id</code>, not
+severity</td>
+</tr>
+<tr class="odd">
+<td><code>source_path</code></td>
+<td>TEXT</td>
+<td>Relevant JSON instance path</td>
+<td>Nullable</td>
+<td>Source object, array element, or field involved, when locatable</td>
+</tr>
+<tr class="even">
+<td><code>message</code></td>
+<td>TEXT</td>
+<td>Package finding</td>
+<td>Expected</td>
+<td>Human-readable finding and relevant consequence</td>
+</tr>
+</tbody>
+</table>
+<p>An instance path uses periods and <strong>one-based</strong> bracket
+indices, such as
+<code>standard_charge_information[152].standard_charges[2].payers_information[5].standard_charge_dollar</code>.
+This differs from the generic <code>[]</code> source paths in the
+definitions below. <code>source_path</code> is <code>NULL</code> for
+file-wide findings or when no specific location can reasonably be
+determined. This allows context for information that was not
+materialized without adding nullable FKs to every source relation. An
+empty <code>diagnostic</code> relation means only that no findings were
+recorded; it does <strong>not</strong> certify CMS schema or dictionary
+conformance, regulatory compliance, exhaustive checking, or analytical
+accuracy. This model does not define severity, codes, categories,
+timestamps, occurrence counts, or a validation engine. Which
+circumstances merit findings is left to processing experience.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="file-and-hospital-context">File and hospital context<a class="anchor" aria-label="anchor" href="#file-and-hospital-context"></a>
@@ -198,10 +595,11 @@ deferred to processing design.</p>
 <h3 id="mrf_file">
 <code>mrf_file</code><a class="anchor" aria-label="anchor" href="#mrf_file"></a>
 </h3>
-<p><strong>Grain:</strong> One available JSON root per source MRF.
-<strong>Source path:</strong> root object. <strong>PK:</strong>
-<code>file_id</code>. Processing records for every <em>attempted</em>
-file are outside this source-derived portion.</p>
+<p><strong>Grain:</strong> Zero or one materialized JSON root per
+attempted source MRF. <strong>Source path:</strong> root object.
+<strong>PK and FK:</strong> <code>file_id</code> →
+<code>source_file.file_id</code>. The <code>source_file</code> row
+exists for the attempt even when no root can be materialized.</p>
 <table class="table">
 <colgroup>
 <col width="20%">
@@ -1185,12 +1583,14 @@ usable files, unequal location/address arrays, ambiguous modifier codes,
 and absent or unexpected fields require later processing and diagnostic
 decisions. Those decisions must preserve useful disclosed information
 without silently repairing or reinterpreting it.</p>
-<p>The physical DuckDB column types and constraints, processing metadata
-and diagnostics, example files, inspection, and extraction remain to be
-established. This vignette states the source-derived logical contract
-only. Once the complete model is defined, one maintained relational
-diagram is intended for reuse here and in the README; no final diagram
-is asserted by this source-only draft.</p>
+<p>The physical DuckDB column types and constraints, processing
+mechanics, diagnostic collection, example files, inspection, and
+extraction remain to be established. The 16-relation logical contract
+and shared diagram are complete documentation of the intended database,
+not evidence that <code>cmsmrf</code> can create it yet. File hashing,
+operational success/failure criteria, transaction handling, and
+trustworthy count collection will be resolved with processing
+feasibility and implementation evidence.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

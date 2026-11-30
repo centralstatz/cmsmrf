@@ -15,8 +15,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="CMS Healthcare Price Transparency Machine-Readable Files">
-<meta name="description" content="A developing R package for understanding and using healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Provides a static reference to the Hospital Price Transparency JSON v3 specification. Inspection, validation, and parsing capabilities are planned for the initial release and are not yet implemented.">
-<meta property="og:description" content="A developing R package for understanding and using healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Provides a static reference to the Hospital Price Transparency JSON v3 specification. Inspection, validation, and parsing capabilities are planned for the initial release and are not yet implemented.">
+<meta name="description" content="A developing R package for understanding and using healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Provides a static reference to the Hospital Price Transparency JSON v3 specification and documents the planned relational data model. Inspection, validation, and parsing capabilities are planned for the initial release and are not yet implemented.">
+<meta property="og:description" content="A developing R package for understanding and using healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Provides a static reference to the Hospital Price Transparency JSON v3 specification and documents the planned relational data model. Inspection, validation, and parsing capabilities are planned for the initial release and are not yet implemented.">
 <meta property="og:image" content="https://centralstatz.github.io/cmsmrf/logo.png">
 </head>
 <body>
@@ -83,7 +83,10 @@
 <div class="section level2">
 <h2 id="data-model">Data model<a class="anchor" aria-label="anchor" href="#data-model"></a>
 </h2>
-<p>The <a href="https://centralstatz.github.io/cmsmrf/articles/data-model.html">HPT JSON Relational Data Model</a> vignette documents the planned source-derived relational contract: its table grains, fields, keys, CMS source mappings, and interpretation limits. From an installed package, open it with <code><a href="articles/data-model.html">vignette("data-model", package = "cmsmrf")</a></code>. The model is documentation at this stage; MRF parsing and database creation are not yet available.</p>
+<p>The planned database has 16 relations: 12 preserve source-disclosed hospital information, and four record database creation context, attempted files, per-file counts, and consequential processing findings. <code>source_file</code> identifies every attempted input; an <code>mrf_file</code> row represents its materialized JSON root. The diagram shows their relationships.</p>
+<figure><img src="articles/data-model.svg" alt="High-level HPT JSON relational model"><figcaption aria-hidden="true">
+High-level HPT JSON relational model
+</figcaption></figure><p>The <a href="https://centralstatz.github.io/cmsmrf/articles/data-model.html">HPT JSON Relational Data Model</a> vignette is the authoritative contract for grains, fields, keys, CMS source mappings, processing information, and interpretation limits. From an installed package, open it with <code><a href="articles/data-model.html">vignette("data-model", package = "cmsmrf")</a></code>. The model is documentation at this stage; MRF parsing and database creation are not yet available.</p>
 </div>
 <div class="section level2">
 <h2 id="planned-initial-release">Planned initial release<a class="anchor" aria-label="anchor" href="#planned-initial-release"></a>
