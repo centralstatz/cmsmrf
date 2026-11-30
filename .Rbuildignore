@@ -4,6 +4,7 @@
 ^AGENTS\.md$
 ^LICENSE\.md$
 ^_pkgdown\.yml$
+^README\.Rmd$
 ^docs$
 ^dev$
 ^\.DS_Store$

@@ -1,9 +1,52 @@
-# cmsmrf
 
-`cmsmrf` is an R package in early development at [CentralStatz Statistical & Data Sciences LLC](https://centralstatz.com/). Its purpose is to make healthcare price transparency machine-readable files (MRFs) specified by the Centers for Medicare & Medicaid Services (CMS) easier to understand and use in R.
+<!-- README.md is generated from README.Rmd. Please edit that file -->
 
-The package is being developed from authoritative CMS specifications. Intended capabilities include exploring specification requirements, inspecting published MRFs, validating their structures, and parsing their contents while preserving source information and explaining limitations.
+# cmsmrf <img src="man/figures/logo.png" align="right" height="106" alt="cmsmrf R package hex logo" />
 
-The initial **v0.0.1** release will focus on Hospital Price Transparency MRFs. The package currently contains development infrastructure only: MRF functionality has not yet been implemented, and no release has been published. Health plan and other CMS specification families remain within the package's longer-term scope.
+`cmsmrf` is an R package in early development at [CentralStatz
+Statistical & Data Sciences LLC](https://centralstatz.com/). It is
+intended for analysts, researchers, data scientists, and developers who
+need to understand and use healthcare price transparency
+machine-readable files (MRFs) published under Centers for Medicare &
+Medicaid Services (CMS) requirements.
 
-Development and issue tracking take place in the [cmsmrf repository](https://github.com/centralstatz/cmsmrf) and its [issue tracker](https://github.com/centralstatz/cmsmrf/issues).
+<!-- badges: start -->
+
+[![R CMD
+check](https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml)
+[![pkgdown](https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml)
+[![License: Apache
+2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE.md)
+<!-- badges: end -->
+
+## Current status
+
+The package is at development version `0.0.0.9000` and has not been
+released on CRAN. The currently implemented public function,
+`mrf_specification()`, returns the package’s static reference to the CMS
+Hospital Price Transparency (HPT) JSON v3 schema and data dictionary:
+
+``` r
+cmsmrf::mrf_specification()
+```
+
+This reference identifies the specification used for package
+development. It does not assess whether an individual hospital file
+conforms to that specification.
+
+## Planned initial release
+
+The intended **v0.0.1** release focuses on HPT files in the JSON v3
+format. Planned capabilities include inspecting supported source files,
+explaining a source-aware relational model, and extracting one or more
+files into a persistent DuckDB database. Small fictional example MRFs
+and a documented workflow are also planned. These inspection and
+extraction capabilities are not yet available. CSV layouts, Transparency
+in Coverage files, and other CMS specification families are outside the
+initial release scope.
+
+Development takes place in the [cmsmrf
+repository](https://github.com/centralstatz/cmsmrf). The [package
+website](https://centralstatz.github.io/cmsmrf/) provides the current
+package reference, and issues can be reported in the [issue
+tracker](https://github.com/centralstatz/cmsmrf/issues).
