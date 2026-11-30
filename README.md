@@ -50,11 +50,25 @@ conforms to that specification.
 
 ## Data model
 
+The planned database has 16 relations: 12 preserve source-disclosed
+hospital information, and four record database creation context,
+attempted files, per-file counts, and consequential processing findings.
+`source_file` identifies every attempted input; an `mrf_file` row
+represents its materialized JSON root. The diagram shows their
+relationships.
+
+<figure>
+<img src="vignettes/data-model.svg"
+alt="High-level HPT JSON relational model" />
+<figcaption aria-hidden="true">High-level HPT JSON relational
+model</figcaption>
+</figure>
+
 The [HPT JSON Relational Data
 Model](https://centralstatz.github.io/cmsmrf/articles/data-model.html)
-vignette documents the planned source-derived relational contract: its
-table grains, fields, keys, CMS source mappings, and interpretation
-limits. From an installed package, open it with
+vignette is the authoritative contract for grains, fields, keys, CMS
+source mappings, processing information, and interpretation limits. From
+an installed package, open it with
 `vignette("data-model", package = "cmsmrf")`. The model is documentation
 at this stage; MRF parsing and database creation are not yet available.
 

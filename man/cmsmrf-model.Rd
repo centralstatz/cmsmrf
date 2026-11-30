@@ -12,15 +12,14 @@ real-world services, payers, or prices from repeated labels or codes.
 }
 \details{
 The authoritative, complete relational contract is the package vignette
-\emph{HPT JSON Relational Data Model}. It defines the source-derived relation
-grains, columns, logical types, keys, JSON mappings, pricing meanings, and
-limitations against the pinned CMS schema and dictionary returned by
-\code{\link[=mrf_specification]{mrf_specification()}}. The paired location names and addresses are matched
-by source position; absent counterparts remain missing. The optional
-\code{service_drug} relation remains separate, and \code{last_updated_on} remains
-source text. Package-generated processing metadata and diagnostics will be
-documented when that part of the model is established. Extraction and
-database creation are not yet implemented.
+\emph{HPT JSON Relational Data Model}. It defines 12 source-derived relations and
+four package-generated relations for database context, attempted files,
+materialized row counts, and processing findings. \code{source_file.file_id}
+identifies attempted inputs in one-based order; source records retain
+file-scoped positional keys. The vignette gives grains, columns, logical
+types, keys, JSON mappings, pricing meanings, and limitations against the
+pinned CMS schema and dictionary returned by \code{\link[=mrf_specification]{mrf_specification()}}. The
+model is documented; extraction and database creation are not implemented.
 
 Open the full contract from an installed package with
 \code{vignette("data-model", package = "cmsmrf")}, or read it on the

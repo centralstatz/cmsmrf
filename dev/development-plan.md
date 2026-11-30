@@ -15,7 +15,7 @@
 
 This is the approved living roadmap for realizing the [v0.0.1 architecture](architecture.md). That document governs product scope and technical commitments; this plan sets the sequence of development and tracks intended work and its status. The [development record](development-record.md) captures realized work, decisions, findings, and verification. The [CMS specification ecosystem assessment](assessments/20261127-cms-specification-ecosystem.md) and [HPT structure assessment](assessments/20261127-hpt-specification-structure.md) provide the completed evidence base. The assessments are point-in-time records; the architecture, plan, and development record are maintained in place.
 
-The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. Stage 1 has completed the static specification reference and source-derived relational contract; the latter is authoritative in the package's `data-model` vignette, with a concise R help entry point. Package-generated model information, examples, inspection, extraction, a persistent database, and the complete user workflow described by the architecture remain to be implemented. The completed prerequisites are not future implementation stages.
+The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. Stage 1 has completed the static specification reference and the complete 16-relation logical contract, authoritative in the package's `data-model` vignette, with a concise R help entry point and shared diagram. Representative examples, inspection, extraction, a persistent database, and the complete user workflow described by the architecture remain to be implemented. The completed prerequisites are not future implementation stages.
 
 The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Stage 1 is **In progress** under its approved detailed plan; Stages 2–7 remain high level and **Pending**. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
 
@@ -51,7 +51,7 @@ The release tag and GitHub release must identify the actual CRAN-accepted `0.0.1
 - **Expected deliverables:** A documented and testable reference definition; the detailed model contract; independently authored bundled example sources and distinct internal fixtures suitable for later extraction work.
 - **Completion criteria:** The reference identity and provenance agree with the approved architecture; the documented model covers relevant v3 source relationships without invented real-world identities, specifies the same structure for one or many source files (including empty optional relations), and is checked against the selected CMS artifacts; the examples are demonstrably conforming and usable as representative sources. Processing-specific adjustments, if evidence requires them, remain possible in later stages and must be reflected in the contract.
 - **Status:** In progress.
-- **Detailed implementation plan:** Approved 2026-11-30. Only Increment 1.1 is authorized for implementation in the current undertaking.
+- **Detailed implementation plan:** Approved 2026-11-30. Increments 1.1–1.3 are complete; Increment 1.4 remains pending and requires its own authorization.
 
 #### Increment 1.1 — Establish the static CMS reference
 
@@ -78,7 +78,7 @@ The release tag and GitHub release must identify the actual CRAN-accepted `0.0.1
 - **Dependencies and prerequisites:** Increment 1.2 source-derived contract and its file-scoped identity scheme.
 - **Expected deliverables:** A unified authoritative model vignette covering source data, processing metadata, summaries, and diagnostics, with a reusable high-level diagram and a concise R help entry point.
 - **Verification and completion criteria:** Review the complete contract for consistent relation grains, field types, keys, cross-references, optional and empty relations, and one-file/multiple-file structural invariance. Confirm that every attempted file can have an outcome and consequential findings can be traced to suitable source context, without presenting an empty diagnostic relation as compliance certification. Record justified open details for feasibility and extraction stages.
-- **Status:** Pending.
+- **Status:** Complete — 2026-11-30; see the [development record](development-record.md#increment-13--complete-the-model-with-processing-information) for realized work and verification.
 
 #### Increment 1.4 — Author representative examples and internal fixtures
 
@@ -158,7 +158,7 @@ Stage 1 establishes reference information, a documented model, and representativ
 
 The roadmap covers the approved JSON v3 reference, model, inspection, source-aware extraction, one persistent DuckDB output, database-resident summaries and diagnostics, bundled examples, public workflow, documentation, integrated verification, and the complete initial release lifecycle. Tests and documentation begin with their relevant capabilities and culminate in integrated review. The output model remains invariant to source-file count. SQL and ordinary R tools provide initial exploration; no specialized analytical exploration interface is planned.
 
-The processing mechanism, supporting dependencies, exact relations and fields, public function names and signatures, transaction policy, unknown-field and version-mismatch behavior, diagnostic granularity, example contents, optional hashing, and measured resource limits remain for the appropriate stages. Stage 1 establishes the model sufficiently for feasibility work; Stage 2 may reveal refinements before broad implementation. Later stages should use observed results rather than speculative framework layers.
+The processing mechanism, supporting dependencies, physical database types and constraints, public processing function names and signatures, transaction policy, unknown-field and version-mismatch behavior, diagnostic collection criteria, example contents, hashing mechanism and cost, and measured resource limits remain for the appropriate stages. The logical relations and fields are documented; Stage 2 may reveal justified refinements before broad implementation. Later stages should use observed results rather than speculative framework layers.
 
 The exact `cmsmrf` release procedure, CRAN submission and review response, release-candidate identity, and any needed website or metadata updates depend on the completed package and applicable requirements when Stage 7 begins. The `readmit` convention normally advances a rejected submission to a patch version; because this plan explicitly targets publication of `0.0.1`, any CRAN-driven version change would require collaborative review rather than a silent change to this roadmap. No next-release scope is established by the `0.0.1.9000` transition.
 
