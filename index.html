@@ -5,13 +5,18 @@
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <title>CMS Healthcare Price Transparency Machine-Readable Files • cmsmrf</title>
+<!-- favicons --><link rel="icon" type="image/png" sizes="96x96" href="favicon-96x96.png">
+<link rel="icon" type="”image/svg+xml”" href="favicon.svg">
+<link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+<link rel="icon" sizes="any" href="favicon.ico">
+<link rel="manifest" href="site.webmanifest">
 <script src="deps/jquery-3.6.0/jquery-3.6.0.min.js"></script><meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="CMS Healthcare Price Transparency Machine-Readable Files">
-<meta name="description" content="A developing R package for understanding, exploring, inspecting, validating, and parsing healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Its intended functionality and data representations will be derived from authoritative CMS specifications. The initial release will focus on Hospital Price Transparency files; these capabilities are not yet implemented.">
-<meta property="og:description" content="A developing R package for understanding, exploring, inspecting, validating, and parsing healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Its intended functionality and data representations will be derived from authoritative CMS specifications. The initial release will focus on Hospital Price Transparency files; these capabilities are not yet implemented.">
+<meta name="description" content="A developing R package for understanding and using healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Provides a static reference to the Hospital Price Transparency JSON v3 specification. Inspection, validation, and parsing capabilities are planned for the initial release and are not yet implemented.">
+<meta property="og:description" content="A developing R package for understanding and using healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Provides a static reference to the Hospital Price Transparency JSON v3 specification. Inspection, validation, and parsing capabilities are planned for the initial release and are not yet implemented.">
 <meta property="og:image" content="https://centralstatz.github.io/cmsmrf/logo.png">
 </head>
 <body>
@@ -54,10 +59,18 @@
 <!-- badges: start -->
 <p><a href="https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R CMD check"></a> <a href="https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml" class="external-link"><img src="https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a> <a href="LICENSE.html"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a> <!-- badges: end --></p>
 <div class="section level2">
+<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+</h2>
+<p>Install the development version from GitHub with:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"centralstatz/cmsmrf"</span><span class="op">)</span></span></code></pre></div>
+</div>
+<div class="section level2">
 <h2 id="current-status">Current status<a class="anchor" aria-label="anchor" href="#current-status"></a>
 </h2>
 <p>The package is at development version <code>0.0.0.9000</code> and has not been released on CRAN. The currently implemented public function, <code><a href="reference/mrf_specification.html">mrf_specification()</a></code>, returns the package’s static reference to the CMS Hospital Price Transparency (HPT) JSON v3 schema and data dictionary:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">cmsmrf</span><span class="fu">::</span><span class="fu"><a href="reference/mrf_specification.html">mrf_specification</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>This reference identifies the specification used for package development. It does not assess whether an individual hospital file conforms to that specification.</p>
 </div>

@@ -13,6 +13,16 @@ check](https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml
 [![License: Apache
 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://centralstatz.github.io/cmsmrf/LICENSE.md)
 
+## Installation
+
+Install the development version from GitHub with:
+
+``` r
+
+# install.packages("remotes")
+remotes::install_github("centralstatz/cmsmrf")
+```
+
 ## Current status
 
 The package is at development version `0.0.0.9000` and has not been
