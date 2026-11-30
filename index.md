@@ -45,6 +45,17 @@ This reference identifies the specification used for package
 development. It does not assess whether an individual hospital file
 conforms to that specification.
 
+## Data model
+
+The [HPT JSON Relational Data
+Model](https://centralstatz.github.io/cmsmrf/articles/data-model.html)
+vignette documents the planned source-derived relational contract: its
+table grains, fields, keys, CMS source mappings, and interpretation
+limits. From an installed package, open it with
+[`vignette("data-model", package = "cmsmrf")`](https://centralstatz.github.io/cmsmrf/articles/data-model.md).
+The model is documentation at this stage; MRF parsing and database
+creation are not yet available.
+
 ## Planned initial release
 
 The intended **v0.0.1** release focuses on HPT files in the JSON v3

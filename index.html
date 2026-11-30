@@ -37,6 +37,12 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
+<li class="nav-item dropdown">
+  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
+  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
+<li><a class="dropdown-item" href="articles/data-model.html">HPT JSON Relational Data Model</a></li>
+  </ul>
+</li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -73,6 +79,11 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">cmsmrf</span><span class="fu">::</span><span class="fu"><a href="reference/mrf_specification.html">mrf_specification</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>This reference identifies the specification used for package development. It does not assess whether an individual hospital file conforms to that specification.</p>
+</div>
+<div class="section level2">
+<h2 id="data-model">Data model<a class="anchor" aria-label="anchor" href="#data-model"></a>
+</h2>
+<p>The <a href="https://centralstatz.github.io/cmsmrf/articles/data-model.html">HPT JSON Relational Data Model</a> vignette documents the planned source-derived relational contract: its table grains, fields, keys, CMS source mappings, and interpretation limits. From an installed package, open it with <code><a href="articles/data-model.html">vignette("data-model", package = "cmsmrf")</a></code>. The model is documentation at this stage; MRF parsing and database creation are not yet available.</p>
 </div>
 <div class="section level2">
 <h2 id="planned-initial-release">Planned initial release<a class="anchor" aria-label="anchor" href="#planned-initial-release"></a>
