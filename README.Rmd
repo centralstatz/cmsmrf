@@ -44,6 +44,18 @@ The planned database has 16 relations: 12 preserve source-disclosed hospital inf
 
 The [HPT JSON Relational Data Model](https://centralstatz.github.io/cmsmrf/articles/data-model.html) vignette is the authoritative contract for grains, fields, keys, CMS source mappings, processing information, and interpretation limits. From an installed package, open it with `vignette("data-model", package = "cmsmrf")`. The model is documentation at this stage; MRF parsing and database creation are not yet available.
 
+## Fictional example files
+
+Two independently authored HPT JSON v3 files are bundled for reading and future extraction examples. `hospital-basic.json` shows a small hospital disclosure; `hospital-detailed.json` adds repeated services, pricing forms, drugs, modifiers, and optional context. All hospital, payer, plan, and price information is fictional. Locate and open the raw files with standard R package file access:
+
+```r
+system.file("examples", package = "cmsmrf")
+system.file("examples", "hospital-basic.json", package = "cmsmrf")
+system.file("examples", "hospital-detailed.json", package = "cmsmrf")
+```
+
+Package functions for inspecting or parsing these files are still planned.
+
 ## Planned initial release
 
 The intended **v0.0.1** release focuses on HPT files in the JSON v3 format. Planned capabilities include inspecting supported source files, explaining a source-aware relational model, and extracting one or more files into a persistent DuckDB database. Small fictional example MRFs and a documented workflow are also planned. These inspection and extraction capabilities are not yet available. CSV layouts, Transparency in Coverage files, and other CMS specification families are outside the initial release scope.

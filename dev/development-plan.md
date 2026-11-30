@@ -15,7 +15,7 @@
 
 This is the approved living roadmap for realizing the [v0.0.1 architecture](architecture.md). That document governs product scope and technical commitments; this plan sets the sequence of development and tracks intended work and its status. The [development record](development-record.md) captures realized work, decisions, findings, and verification. The [CMS specification ecosystem assessment](assessments/20261127-cms-specification-ecosystem.md) and [HPT structure assessment](assessments/20261127-hpt-specification-structure.md) provide the completed evidence base. The assessments are point-in-time records; the architecture, plan, and development record are maintained in place.
 
-The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. Stage 1 has completed the static specification reference and the complete 16-relation logical contract, authoritative in the package's `data-model` vignette, with a concise R help entry point and shared diagram. Representative examples, inspection, extraction, a persistent database, and the complete user workflow described by the architecture remain to be implemented. The completed prerequisites are not future implementation stages.
+The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. Stage 1 has completed the static specification reference, the complete 16-relation logical contract, and two representative fictional examples with focused internal fixtures. The model is authoritative in the package's `data-model` vignette, with a concise R help entry point and shared diagram. Inspection, extraction, a persistent database, and the complete user workflow described by the architecture remain to be implemented. The completed prerequisites are not future implementation stages.
 
 The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Stage 1 is **In progress** under its approved detailed plan; Stages 2–7 remain high level and **Pending**. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
 
@@ -51,7 +51,7 @@ The release tag and GitHub release must identify the actual CRAN-accepted `0.0.1
 - **Expected deliverables:** A documented and testable reference definition; the detailed model contract; independently authored bundled example sources and distinct internal fixtures suitable for later extraction work.
 - **Completion criteria:** The reference identity and provenance agree with the approved architecture; the documented model covers relevant v3 source relationships without invented real-world identities, specifies the same structure for one or many source files (including empty optional relations), and is checked against the selected CMS artifacts; the examples are demonstrably conforming and usable as representative sources. Processing-specific adjustments, if evidence requires them, remain possible in later stages and must be reflected in the contract.
 - **Status:** In progress.
-- **Detailed implementation plan:** Approved 2026-11-30. Increments 1.1–1.3 are complete; Increment 1.4 remains pending and requires its own authorization.
+- **Detailed implementation plan:** Approved 2026-11-30. Increments 1.1–1.4 are complete; Increment 1.5 remains pending and requires its own authorization.
 
 #### Increment 1.1 — Establish the static CMS reference
 
@@ -87,7 +87,7 @@ The release tag and GitHub release must identify the actual CRAN-accepted `0.0.1
 - **Dependencies and prerequisites:** Increment 1.3 complete model contract and its identified representative cases.
 - **Expected deliverables:** Small bundled, clearly fictional JSON examples; focused internal fixtures; and evidence of example conformance to the selected CMS reference.
 - **Verification and completion criteria:** Validate authored examples against the pinned CMS JSON schema using an appropriate existing development mechanism, and review dictionary conditions the schema does not fully express. Confirm that the examples exercise the intended model relationships, remain manually inspectable, contain no real hospital or payer data, and can support later source-to-relation reconciliation. Inspect internal fixtures for their intended distinct conditions. Record the validation method, actual results, and limitations in the development record.
-- **Status:** Pending.
+- **Status:** Complete — 2026-11-30; see the [development record](development-record.md#increment-14--author-representative-examples-and-internal-fixtures) for realized work and verification.
 
 #### Increment 1.5 — Verify Stage 1 and prepare the feasibility handoff
 

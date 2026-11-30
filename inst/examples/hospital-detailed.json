@@ -1,0 +1,218 @@
+{
+  "hospital_name": "Fictional Maplebrook Regional Hospital",
+  "last_updated_on": "2026-11-15",
+  "version": "3.0.0",
+  "location_name": [
+    "Maplebrook North Campus",
+    "Maplebrook East Campus"
+  ],
+  "hospital_address": [
+    "202 Invented Avenue, Sampletown, IL 60000",
+    "404 Story Lane, Sampletown, IL 60000"
+  ],
+  "type_2_npi": [
+    "1999999984",
+    "1999999976"
+  ],
+  "license_information": {
+    "state": "IL",
+    "license_number": "FICTIONAL-IL-002"
+  },
+  "attestation": {
+    "attestation": "To the best of its knowledge and belief, this hospital has included all applicable standard charge information in accordance with the requirements of 45 CFR 180.50, and the information encoded is true, accurate, and complete as of the date in the file. This hospital has included all payer-specific negotiated charges in dollars that can be expressed as a dollar amount. For payer-specific negotiated charges that cannot be expressed as a dollar amount in the machine-readable file or not knowable in advance, the hospital attests that the payer-specific negotiated charge is based on a contractual algorithm, percentage or formula that precludes the provision of a dollar amount and has provided all necessary information available to the hospital for the public to be able to derive the dollar amount, including, but not limited to, the specific fee schedule or components referenced in such percentage, algorithm or formula.",
+    "confirm_attestation": true,
+    "attester_name": "Taylor Imaginary"
+  },
+  "financial_aid_policy": "Fictional demonstration policy: reduced charges may be available to qualifying patients.",
+  "general_contract_provisions": [
+    {
+      "payer_name": "Fictional Cedar Health",
+      "plan_name": "Cedar Select",
+      "provisions": "Fictional claim-level outlier provision may apply to aggregate claims; it is not a service-specific rate."
+    }
+  ],
+  "standard_charge_information": [
+    {
+      "description": "Brain MRI without contrast",
+      "code_information": [
+        {
+          "code": "0611",
+          "type": "RC"
+        },
+        {
+          "code": "70551",
+          "type": "CPT"
+        }
+      ],
+      "standard_charges": [
+        {
+          "setting": "outpatient",
+          "billing_class": "facility",
+          "gross_charge": 1800.0,
+          "discounted_cash": 1100.0,
+          "minimum": 900.0,
+          "maximum": 1000.0,
+          "modifier_code": [
+            "TC"
+          ],
+          "additional_generic_notes": "Facility technical component; modifier description is contextual and does not calculate an adjusted rate.",
+          "payers_information": [
+            {
+              "payer_name": "Fictional Cedar Health",
+              "plan_name": "Cedar Select",
+              "methodology": "fee schedule",
+              "standard_charge_dollar": 900.0
+            },
+            {
+              "payer_name": "Fictional Harbor Plan",
+              "plan_name": "Harbor Choice",
+              "methodology": "fee schedule",
+              "standard_charge_dollar": 1000.0
+            }
+          ]
+        },
+        {
+          "setting": "inpatient",
+          "billing_class": "facility",
+          "additional_generic_notes": "The final claim composition and patient acuity are not known in advance; no dollar charge is inferred from these terms.",
+          "payers_information": [
+            {
+              "payer_name": "Fictional Cedar Health",
+              "plan_name": "Cedar Select",
+              "methodology": "percent of total billed charges",
+              "standard_charge_percentage": 70.5,
+              "count": "12",
+              "10th_percentile": 1050.0,
+              "median_amount": 1350.0,
+              "90th_percentile": 1650.0,
+              "additional_payer_notes": "70.5% applies to the final inpatient claim total, whose component charges are not known in advance."
+            },
+            {
+              "payer_name": "Fictional Harbor Plan",
+              "plan_name": "Harbor Choice",
+              "methodology": "other",
+              "standard_charge_algorithm": "$700 base facility rate plus $90 times the patient acuity tier (1 through 4); tier is determined at claim time.",
+              "count": "1 through 10",
+              "10th_percentile": 850.0,
+              "median_amount": 980.0,
+              "90th_percentile": 1200.0,
+              "additional_payer_notes": "The fictional acuity-tier arrangement is an algorithm; the applicable tier is not known in advance."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Single-dose antineoplastic infusion medication, one vial",
+      "drug_information": {
+        "unit": 1,
+        "type": "UN"
+      },
+      "code_information": [
+        {
+          "code": "99999-0001-01",
+          "type": "NDC"
+        },
+        {
+          "code": "J9999",
+          "type": "HCPCS"
+        }
+      ],
+      "standard_charges": [
+        {
+          "setting": "outpatient",
+          "billing_class": "facility",
+          "gross_charge": 450.0,
+          "discounted_cash": 310.0,
+          "minimum": 280.0,
+          "maximum": 280.0,
+          "payers_information": [
+            {
+              "payer_name": "Fictional Cedar Health",
+              "plan_name": "Cedar Select",
+              "methodology": "fee schedule",
+              "standard_charge_dollar": 280.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Brain MRI without contrast",
+      "code_information": [
+        {
+          "code": "70551",
+          "type": "CPT"
+        },
+        {
+          "code": "MRI-READ",
+          "type": "LOCAL"
+        }
+      ],
+      "standard_charges": [
+        {
+          "setting": "outpatient",
+          "billing_class": "professional",
+          "gross_charge": 320.0,
+          "discounted_cash": 220.0,
+          "minimum": 195.0,
+          "maximum": 195.0,
+          "payers_information": [
+            {
+              "payer_name": "Fictional Cedar Health",
+              "plan_name": "Cedar Select",
+              "methodology": "fee schedule",
+              "standard_charge_dollar": 195.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "description": "Inpatient semiprivate room and board, per day",
+      "code_information": [
+        {
+          "code": "0120",
+          "type": "RC"
+        }
+      ],
+      "standard_charges": [
+        {
+          "setting": "inpatient",
+          "billing_class": "facility",
+          "gross_charge": 1400.0,
+          "discounted_cash": 1000.0,
+          "minimum": 950.0,
+          "maximum": 950.0,
+          "payers_information": [
+            {
+              "payer_name": "Fictional Harbor Plan",
+              "plan_name": "Harbor Choice",
+              "methodology": "per diem",
+              "standard_charge_dollar": 950.0
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "modifier_information": [
+    {
+      "code": "TC",
+      "description": "Technical component only",
+      "setting": "outpatient",
+      "modifier_payer_information": [
+        {
+          "payer_name": "Fictional Cedar Health",
+          "plan_name": "Cedar Select",
+          "description": "Fictional technical-component terms are described at contract level; no adjustment is calculated here."
+        },
+        {
+          "payer_name": "Fictional Harbor Plan",
+          "plan_name": "Harbor Choice",
+          "description": "Fictional technical-component terms may affect the final claim; this description supplies context only."
+        }
+      ]
+    }
+  ]
+}
