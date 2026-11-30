@@ -67,6 +67,25 @@ an installed package, open it with
 The model is documentation at this stage; MRF parsing and database
 creation are not yet available.
 
+## Fictional example files
+
+Two independently authored HPT JSON v3 files are bundled for reading and
+future extraction examples. `hospital-basic.json` shows a small hospital
+disclosure; `hospital-detailed.json` adds repeated services, pricing
+forms, drugs, modifiers, and optional context. All hospital, payer,
+plan, and price information is fictional. Locate and open the raw files
+with standard R package file access:
+
+``` r
+
+system.file("examples", package = "cmsmrf")
+system.file("examples", "hospital-basic.json", package = "cmsmrf")
+system.file("examples", "hospital-detailed.json", package = "cmsmrf")
+```
+
+Package functions for inspecting or parsing these files are still
+planned.
+
 ## Planned initial release
 
 The intended **v0.0.1** release focuses on HPT files in the JSON v3

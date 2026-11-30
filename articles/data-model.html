@@ -77,6 +77,12 @@ describing information disclosed in source MRFs and four containing
 package-generated creation context, attempted-file outcomes,
 materialized row counts, and processing findings. The database and
 extraction functions have not been implemented.</p>
+<p>Two small, independently authored fictional JSON files are bundled at
+<code>system.file("examples", package = "cmsmrf")</code>:
+<code>hospital-basic.json</code> introduces the nesting, while
+<code>hospital-detailed.json</code> exercises all 12 source-derived
+relations. They can be read as source files now; package inspection and
+extraction functions remain planned.</p>
 <p>The source reference is the CMS <a href="https://raw.githubusercontent.com/CMSgov/hospital-price-transparency/6855f04377ec6e87f88798cd618a27a826eebd2a/Machine-readable%20file/documentation/JSON/schemas/V3.0.0_Hospital_price_transparency_schema.json" class="external-link">JSON
 schema V3.0.0</a> and <a href="https://raw.githubusercontent.com/CMSgov/hospital-price-transparency/6855f04377ec6e87f88798cd618a27a826eebd2a/Machine-readable%20file/documentation/JSON/README.md" class="external-link">JSON
 data dictionary v3.0</a>, both at CMS repository commit

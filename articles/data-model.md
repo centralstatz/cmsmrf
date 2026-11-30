@@ -10,6 +10,12 @@ attempted-file outcomes, materialized row counts, and processing
 findings. The database and extraction functions have not been
 implemented.
 
+Two small, independently authored fictional JSON files are bundled at
+`system.file("examples", package = "cmsmrf")`: `hospital-basic.json`
+introduces the nesting, while `hospital-detailed.json` exercises all 12
+source-derived relations. They can be read as source files now; package
+inspection and extraction functions remain planned.
+
 The source reference is the CMS [JSON schema
 V3.0.0](https://raw.githubusercontent.com/CMSgov/hospital-price-transparency/6855f04377ec6e87f88798cd618a27a826eebd2a/Machine-readable%20file/documentation/JSON/schemas/V3.0.0_Hospital_price_transparency_schema.json)
 and [JSON data dictionary

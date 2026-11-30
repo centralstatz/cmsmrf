@@ -89,6 +89,16 @@ High-level HPT JSON relational model
 </figcaption></figure><p>The <a href="https://centralstatz.github.io/cmsmrf/articles/data-model.html">HPT JSON Relational Data Model</a> vignette is the authoritative contract for grains, fields, keys, CMS source mappings, processing information, and interpretation limits. From an installed package, open it with <code><a href="articles/data-model.html">vignette("data-model", package = "cmsmrf")</a></code>. The model is documentation at this stage; MRF parsing and database creation are not yet available.</p>
 </div>
 <div class="section level2">
+<h2 id="fictional-example-files">Fictional example files<a class="anchor" aria-label="anchor" href="#fictional-example-files"></a>
+</h2>
+<p>Two independently authored HPT JSON v3 files are bundled for reading and future extraction examples. <code>hospital-basic.json</code> shows a small hospital disclosure; <code>hospital-detailed.json</code> adds repeated services, pricing forms, drugs, modifiers, and optional context. All hospital, payer, plan, and price information is fictional. Locate and open the raw files with standard R package file access:</p>
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, package <span class="op">=</span> <span class="st">"cmsmrf"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"hospital-basic.json"</span>, package <span class="op">=</span> <span class="st">"cmsmrf"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"hospital-detailed.json"</span>, package <span class="op">=</span> <span class="st">"cmsmrf"</span><span class="op">)</span></span></code></pre></div>
+<p>Package functions for inspecting or parsing these files are still planned.</p>
+</div>
+<div class="section level2">
 <h2 id="planned-initial-release">Planned initial release<a class="anchor" aria-label="anchor" href="#planned-initial-release"></a>
 </h2>
 <p>The intended <strong>v0.0.1</strong> release focuses on HPT files in the JSON v3 format. Planned capabilities include inspecting supported source files, explaining a source-aware relational model, and extracting one or more files into a persistent DuckDB database. Small fictional example MRFs and a documented workflow are also planned. These inspection and extraction capabilities are not yet available. CSV layouts, Transparency in Coverage files, and other CMS specification families are outside the initial release scope.</p>
