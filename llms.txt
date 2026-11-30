@@ -22,5 +22,10 @@ Development and issue tracking take place in the [cmsmrf
 repository](https://github.com/centralstatz/cmsmrf) and its [issue
 tracker](https://github.com/centralstatz/cmsmrf/issues).
 
-# 
+# Package index
+
+## All functions
+
+- [`mrf_specification()`](https://centralstatz.github.io/cmsmrf/reference/mrf_specification.md)
+  : CMS Hospital Price Transparency JSON specification reference
 
