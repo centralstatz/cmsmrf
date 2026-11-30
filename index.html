@@ -12,6 +12,7 @@
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="CMS Healthcare Price Transparency Machine-Readable Files">
 <meta name="description" content="A developing R package for understanding, exploring, inspecting, validating, and parsing healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Its intended functionality and data representations will be derived from authoritative CMS specifications. The initial release will focus on Hospital Price Transparency files; these capabilities are not yet implemented.">
 <meta property="og:description" content="A developing R package for understanding, exploring, inspecting, validating, and parsing healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Its intended functionality and data representations will be derived from authoritative CMS specifications. The initial release will focus on Hospital Price Transparency files; these capabilities are not yet implemented.">
+<meta property="og:image" content="https://centralstatz.github.io/cmsmrf/logo.png">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -45,12 +46,27 @@
 </nav><div class="container template-home">
 <div class="row">
   <main id="main" class="col-md-9"><div class="section level1">
-<div class="page-header"><h1 id="cmsmrf">cmsmrf<a class="anchor" aria-label="anchor" href="#cmsmrf"></a>
-</h1></div>
-<p><code>cmsmrf</code> is an R package in early development at <a href="https://centralstatz.com/" class="external-link">CentralStatz Statistical &amp; Data Sciences LLC</a>. Its purpose is to make healthcare price transparency machine-readable files (MRFs) specified by the Centers for Medicare &amp; Medicaid Services (CMS) easier to understand and use in R.</p>
-<p>The package is being developed from authoritative CMS specifications. Intended capabilities include exploring specification requirements, inspecting published MRFs, validating their structures, and parsing their contents while preserving source information and explaining limitations.</p>
-<p>The initial <strong>v0.0.1</strong> release will focus on Hospital Price Transparency MRFs. The package currently contains development infrastructure only: MRF functionality has not yet been implemented, and no release has been published. Health plan and other CMS specification families remain within the package’s longer-term scope.</p>
-<p>Development and issue tracking take place in the <a href="https://github.com/centralstatz/cmsmrf" class="external-link">cmsmrf repository</a> and its <a href="https://github.com/centralstatz/cmsmrf/issues" class="external-link">issue tracker</a>.</p>
+<div class="page-header">
+<img src="logo.png" class="logo" alt=""><h1 id="cmsmrf-">cmsmrf <a class="anchor" aria-label="anchor" href="#cmsmrf-"></a>
+</h1>
+</div>
+<p><code>cmsmrf</code> is an R package in early development at <a href="https://centralstatz.com/" class="external-link">CentralStatz Statistical &amp; Data Sciences LLC</a>. It is intended for analysts, researchers, data scientists, and developers who need to understand and use healthcare price transparency machine-readable files (MRFs) published under Centers for Medicare &amp; Medicaid Services (CMS) requirements.</p>
+<!-- badges: start -->
+<p><a href="https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R CMD check"></a> <a href="https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml" class="external-link"><img src="https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a> <a href="LICENSE.html"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a> <!-- badges: end --></p>
+<div class="section level2">
+<h2 id="current-status">Current status<a class="anchor" aria-label="anchor" href="#current-status"></a>
+</h2>
+<p>The package is at development version <code>0.0.0.9000</code> and has not been released on CRAN. The currently implemented public function, <code><a href="reference/mrf_specification.html">mrf_specification()</a></code>, returns the package’s static reference to the CMS Hospital Price Transparency (HPT) JSON v3 schema and data dictionary:</p>
+<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu">cmsmrf</span><span class="fu">::</span><span class="fu"><a href="reference/mrf_specification.html">mrf_specification</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<p>This reference identifies the specification used for package development. It does not assess whether an individual hospital file conforms to that specification.</p>
+</div>
+<div class="section level2">
+<h2 id="planned-initial-release">Planned initial release<a class="anchor" aria-label="anchor" href="#planned-initial-release"></a>
+</h2>
+<p>The intended <strong>v0.0.1</strong> release focuses on HPT files in the JSON v3 format. Planned capabilities include inspecting supported source files, explaining a source-aware relational model, and extracting one or more files into a persistent DuckDB database. Small fictional example MRFs and a documented workflow are also planned. These inspection and extraction capabilities are not yet available. CSV layouts, Transparency in Coverage files, and other CMS specification families are outside the initial release scope.</p>
+<p>Development takes place in the <a href="https://github.com/centralstatz/cmsmrf" class="external-link">cmsmrf repository</a>. The <a href="https://centralstatz.github.io/cmsmrf/">package website</a> provides the current package reference, and issues can be reported in the <a href="https://github.com/centralstatz/cmsmrf/issues" class="external-link">issue tracker</a>.</p>
+</div>
 </div>
   </main><aside class="col-md-3"></aside>
 </div>

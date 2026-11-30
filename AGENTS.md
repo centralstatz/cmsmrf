@@ -170,6 +170,13 @@ than exposing internal implementation details by default.
 Maintain generated documentation and namespace configuration through
 their established generation mechanisms.
 
+`README.Rmd` is the authoritative README source. Make all README content
+changes there and regenerate the tracked `README.md` with
+`devtools::build_readme()`; never edit the generated Markdown by hand.
+Keep source and output consistent, and ensure README examples, badges,
+and claims reflect implemented functionality, actual infrastructure, and
+release status.
+
 Follow the package versioning conventions described in R Packages (2e).
 Use development versions ending in `.9000` as appropriate. Do not
 advance to a release version until the approved release scope has been
@@ -380,6 +387,17 @@ instructed.
 
 Verify changes using appropriate tests, package checks, documentation
 checks, and other relevant validation mechanisms.
+
+Keep verification meaningful and proportionate to the scope and risk of
+the change. During implementation increments, prioritize focused checks
+of changed functionality, relevant tests, documentation, and completion
+criteria. Run broader package checks when the change warrants them and
+during integrated stage and release verification; do not mechanically
+repeat expensive or unrelated checks for every small change. Use
+reasonable command and external-operation time limits, distinguish
+package defects from environment limitations, and avoid repeated retries
+of stalled or unrelated environmental work. Report actual results,
+including failures, skipped checks, limitations, and their implications.
 
 For specification-related functionality, use authoritative specification
 artifacts and appropriate test fixtures to assess correctness.
