@@ -35,7 +35,7 @@ The CMS artifacts guide package development; they are not fetched or interpreted
 
 ## CMS reference and model contract
 
-Maintain one ordinary package definition of the development reference. A simple public function, illustratively `mrf_specification()`, should return a plain list with the HPT family, JSON format, schema version `3.0.0`, dictionary version `3.0`, reference date `2026-11-27`, CMS as source organization, the [repository][repo], the full commit above, and links to the pinned [schema][json-schema] and [dictionary][json-dict]. Help and model documentation should cite the same snapshot and be reviewed when it changes. No custom class, documentation generator, runtime registry, automatic download, or artifact-level revision system is needed.
+The public `mrf_specification()` function is the package's one ordinary definition of the development reference. It returns a plain list with the HPT family, JSON format, schema version `3.0.0`, dictionary version `3.0`, reference date `2026-11-27`, CMS as source organization, the [repository][repo], the full commit above, and links to the pinned [schema][json-schema] and [dictionary][json-dict]. Help and model documentation cite the same snapshot and should be reviewed when it changes. No custom class, documentation generator, runtime registry, automatic download, or artifact-level revision system is needed.
 
 The repository commit identifies the examined state; CMS's version labels identify the technical materials. A source MRF's declared `version` is retained as data, not treated as proof of conformance—the v3 schema permits a nonempty version string rather than enumerating `3.0.0`. Future CMS changes are assessed during package development; material changes prompt deliberate updates to the reference, model, functionality, documentation, and tests. The package need not adopt changes at runtime or keep parallel engines for every past version. [Ecosystem assessment](assessments/20261127-cms-specification-ecosystem.md), [JSON schema][json-schema].
 
@@ -47,7 +47,7 @@ The release references CMS specification artifacts without bundling them. The as
 
 The model represents *published disclosures and explicit JSON relationships*, not unique real-world hospitals, services, codes, payers, plans, or contracts. The reference schema nests `code_information[]` and `standard_charges[]` beneath each `standard_charge_information[]` service entry; a charge may contain `payers_information[]`. Modifier descriptions form a separate optional root array. The source grains appear conceptually below; the authoritative relation and column definitions are in the package's `data-model` vignette. [JSON schema][json-schema], [JSON dictionary][json-dict].
 
-| Candidate relation | One record represents | Relationship and context to retain |
+| Source concept | One record represents | Relationship and context to retain |
 | --- | --- | --- |
 | File and hospital context | One attempted input in `source_file`, with disclosed hospital metadata in `mrf_file` when materialized | Filename-only provenance and file-scoped identity; hospital name, update date, declared version, licensure, attestation, and attester. Location names and addresses are paired by reported position, retaining either value if the other is absent. Type 2 NPIs retain their sequence without invented service-to-location or location-to-NPI links. |
 | Service disclosure | One `standard_charge_information[]` element | Description, optional drug information, source position, and its file. Repeated descriptions and billing codes remain distinct entries. |
@@ -112,7 +112,7 @@ DBI::dbListTables(con)             # includes data, summary, and diagnostic rela
 DBI::dbDisconnect(con)
 ```
 
-A user can reopen the database in a later session or compatible tool and query only needed records. Package documentation should give a few grain-aware SQL examples. Specialized package functions for exploring, aggregating, comparing, or reporting database contents are **outside** v0.0.1 unless a later release demonstrates a benefit over ordinary SQL and R. The function names, arguments, return structures, and exact table names in the illustration are development decisions.
+A user can reopen the database in a later session or compatible tool and query only needed records. Package documentation should give a few grain-aware SQL examples. Specialized package functions for exploring, aggregating, comparing, or reporting database contents are **outside** v0.0.1 unless a later release demonstrates a benefit over ordinary SQL and R. The unimplemented function names, arguments, and return structures in the illustration remain development decisions; the table definitions are established in the authoritative model vignette.
 
 ## Fidelity, organization, and dependencies
 

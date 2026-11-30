@@ -17,7 +17,7 @@ This is the approved living roadmap for realizing the [v0.0.1 architecture](arch
 
 The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. Stage 1 has completed the static specification reference, the complete 16-relation logical contract, and two representative fictional examples with focused internal fixtures. The model is authoritative in the package's `data-model` vignette, with a concise R help entry point and shared diagram. Inspection, extraction, a persistent database, and the complete user workflow described by the architecture remain to be implemented. The completed prerequisites are not future implementation stages.
 
-The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Stage 1 is **In progress** under its approved detailed plan; Stages 2–7 remain high level and **Pending**. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
+The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Stage 1 is **Complete** after integrated verification; Stage 2 is the next stage and remains high level and **Pending**, as do Stages 3–7. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
 
 ## Progressive development workflow
 
@@ -50,8 +50,8 @@ The release tag and GitHub release must identify the actual CRAN-accepted `0.0.1
 - **Dependencies:** Approved architecture and completed assessments.
 - **Expected deliverables:** A documented and testable reference definition; the detailed model contract; independently authored bundled example sources and distinct internal fixtures suitable for later extraction work.
 - **Completion criteria:** The reference identity and provenance agree with the approved architecture; the documented model covers relevant v3 source relationships without invented real-world identities, specifies the same structure for one or many source files (including empty optional relations), and is checked against the selected CMS artifacts; the examples are demonstrably conforming and usable as representative sources. Processing-specific adjustments, if evidence requires them, remain possible in later stages and must be reflected in the contract.
-- **Status:** In progress.
-- **Detailed implementation plan:** Approved 2026-11-30. Increments 1.1–1.4 are complete; Increment 1.5 remains pending and requires its own authorization.
+- **Status:** Complete — 2026-11-30; see the [Stage 1 completion summary](development-record.md#stage-1-completion-summary--2026-11-30) for integrated evidence and the feasibility handoff.
+- **Detailed implementation plan:** Approved 2026-11-30. Increments 1.1–1.5 are complete.
 
 #### Increment 1.1 — Establish the static CMS reference
 
@@ -96,7 +96,7 @@ The release tag and GitHub release must identify the actual CRAN-accepted `0.0.1
 - **Dependencies and prerequisites:** Increments 1.1–1.4 completed and individually verified.
 - **Expected deliverables:** A reviewed Stage 1 foundation, focused cross-artifact verification results, a stage-level development record summary, and a clear handoff for subsequent Stage 2 planning.
 - **Verification and completion criteria:** Confirm the reference matches the approved CMS snapshot; the documented model covers relevant source and package-generated information, preserves pricing meaning and explicit relationships, and remains structurally invariant to source-file count; examples conform to the reference and fixtures cover representative conditions. Verify conventional package documentation and applicable package checks for the work actually introduced. Record the actual evidence, consequential decisions, limitations, and open feasibility questions before marking Stage 1 complete; do not elaborate Stage 2 here.
-- **Status:** Pending.
+- **Status:** Complete — 2026-11-30; see the [development record](development-record.md#increment-15--verify-stage-1-and-prepare-the-feasibility-handoff) for realized review and verification.
 
 Stage 1 establishes reference information, a documented model, and representative sources. JSON processing and DuckDB materialization choices, extraction, diagnostic collection, operational failure behavior, and the complete public workflow remain for later stages. The absence of their implementation is not a Stage 1 completion defect.
 

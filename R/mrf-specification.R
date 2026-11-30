@@ -5,6 +5,8 @@
 #' latest CMS specification or assess whether an individual MRF conforms to it.
 #'
 #' @details
+#' The current reference is JSON schema V3.0.0 and data dictionary v3.0 at
+#' CMS repository commit `6855f04377ec6e87f88798cd618a27a826eebd2a`.
 #' The schema and dictionary have distinct version labels. `reference_date`
 #' records when this package's development reference was established; it is
 #' neither a CMS publication date nor a regulatory applicability date.
