@@ -5,7 +5,7 @@
 - Plan status: **Approved**
 - Created: 2026-11-29
 - Approved: 2026-11-29
-- Last updated: 2026-11-29
+- Last updated: 2026-11-30
 - Governing architecture: [dev/architecture.md](architecture.md)
 - Architecture status: **Approved**
 - Target specification family: CMS Hospital Price Transparency (HPT)
@@ -15,13 +15,13 @@
 
 This is the approved living roadmap for realizing the [v0.0.1 architecture](architecture.md). That document governs product scope and technical commitments; this plan sets the sequence of development and tracks intended work and its status. The [development record](development-record.md) captures realized work, decisions, findings, and verification. The [CMS specification ecosystem assessment](assessments/20261127-cms-specification-ecosystem.md) and [HPT structure assessment](assessments/20261127-hpt-specification-structure.md) provide the completed evidence base. The assessments are point-in-time records; the architecture, plan, and development record are maintained in place.
 
-The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. The specification-reference function, detailed relational model, example MRFs, inspection, extraction, persistent database, and user workflow described by the architecture have **not** been implemented. These completed prerequisites are not future implementation stages.
+The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. Stage 1 implementation has begun with the static specification reference; the detailed relational model, example MRFs, inspection, extraction, persistent database, and complete user workflow described by the architecture remain to be implemented. The completed prerequisites are not future implementation stages.
 
-The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Every stage is **Pending**. Stage 1 has proposed detailed increments awaiting separate review; Stages 2–7 remain high level. A stage becomes **In progress** when its approved detailed plan begins, and **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
+The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Stage 1 is **In progress** under its approved detailed plan; Stages 2–7 remain high level and **Pending**. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
 
 ## Progressive development workflow
 
-1. Elaborate only the next pending stage into proposed implementation increments, then collaboratively review and approve that detailed stage plan. The proposed Stage 1 plan below is the current instance of this step.
+1. Elaborate only the next pending stage into proposed implementation increments, then collaboratively review and approve that detailed stage plan. Stage 1 has completed this planning step.
 2. Undertake approved increments sequentially. Verify realized work, resolve consequential findings, and add dated entries to the development record as implementation and follow-up iterations occur.
 3. Update this plan's increment and stage statuses from actual verification evidence; retain the detailed findings and rationale in the development record.
 4. Verify the stage as a whole against its completion criteria and record its realized outcomes and consequential findings in a stage-level development record summary.
@@ -29,7 +29,7 @@ The approved stages below cover the complete anticipated path through implementa
 
 The overall trajectory is planned upfront; detailed work is planned progressively from actual model decisions, selected technologies, interfaces, performance evidence, and limitations. Future stage increments are intentionally absent. Update stage descriptions, dependencies, or the remaining sequence when findings justify it. Identify consequential changes to the approved architecture, release scope, or development direction for collaborative review before adopting them. Keep this document a current roadmap rather than a detailed activity log; Git preserves its history.
 
-Approval of this high-level plan does not approve Stage 1's proposed increments or authorize their implementation. It does not authorize CRAN submission, Git commits or pushes, tagging, or GitHub publication. Each stage needs its own detailed plan and review; Stage 7 also needs authorization for externally visible release actions when reached.
+The high-level plan and detailed Stage 1 plan are approved. Detailed-plan approval does not authorize implementing all increments at once; each increment requires its own authorization. No plan approval authorizes CRAN submission, Git commits or pushes, tagging, or GitHub publication. Later stages need their own detailed plans and reviews; Stage 7 also needs authorization for externally visible release actions when reached.
 
 ## Version lifecycle
 
@@ -50,8 +50,8 @@ The release tag and GitHub release must identify the actual CRAN-accepted `0.0.1
 - **Dependencies:** Approved architecture and completed assessments.
 - **Expected deliverables:** A documented and testable reference definition; the detailed model contract; independently authored bundled example sources and distinct internal fixtures suitable for later extraction work.
 - **Completion criteria:** The reference identity and provenance agree with the approved architecture; the documented model covers relevant v3 source relationships without invented real-world identities, specifies the same structure for one or many source files (including empty optional relations), and is checked against the selected CMS artifacts; the examples are demonstrably conforming and usable as representative sources. Processing-specific adjustments, if evidence requires them, remain possible in later stages and must be reflected in the contract.
-- **Status:** Pending.
-- **Detailed implementation plan:** Proposed, pending review. The increments below are intended work, not authorized or completed implementation.
+- **Status:** In progress.
+- **Detailed implementation plan:** Approved 2026-11-30. Only Increment 1.1 is authorized for implementation in the current undertaking.
 
 #### Increment 1.1 — Establish the static CMS reference
 
@@ -60,7 +60,7 @@ The release tag and GitHub release must identify the actual CRAN-accepted `0.0.1
 - **Dependencies and prerequisites:** Approved architecture and completed specification assessments.
 - **Expected deliverables:** Package reference definition, documented public accessor, and focused reference-consistency tests.
 - **Verification and completion criteria:** Compare every exposed reference element and its documentation with the approved architecture and pinned CMS source identity; execute the accessor and focused tests. The reference is reproducible without a runtime network request, and no version registry or specification download mechanism has been introduced. Record actual implementation and verification in the development record before marking the increment complete.
-- **Status:** Pending.
+- **Status:** Complete — 2026-11-30; see the [development record](development-record.md#increment-11--establish-the-static-cms-reference) for realized work and verification.
 
 #### Increment 1.2 — Define the source-derived relational contract
 
