@@ -70,6 +70,8 @@ Do not silently change the interpretation of an existing MRF because a newer spe
 
 Follow the conventions and best practices described in [R Packages (2e)](https://r-pkgs.org/) by Hadley Wickham and Jenny Bryan as the primary general reference for R package development.
 
+For the current behavior and configuration of a specific development tool, consult that tool's official documentation and maintained templates. Use the neighboring `readmit` repository as a practical example where relevant, not as authority over current guidance or this package's approved scope. Prefer standard package tooling; document and justify a custom departure when a concrete package need requires one.
+
 Follow applicable CRAN requirements and established R package conventions throughout development, rather than addressing them only before release.
 
 Use established package development infrastructure, including roxygen2 for documentation, testthat for testing, pkgdown for the package website, and automated package checks and code coverage workflows.
