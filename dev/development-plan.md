@@ -15,7 +15,7 @@
 
 This is the approved living roadmap for realizing the [v0.0.1 architecture](architecture.md). That document governs product scope and technical commitments; this plan sets the sequence of development and tracks intended work and its status. The [development record](development-record.md) captures realized work, decisions, findings, and verification. The [CMS specification ecosystem assessment](assessments/20261127-cms-specification-ecosystem.md) and [HPT structure assessment](assessments/20261127-hpt-specification-structure.md) provide the completed evidence base. The assessments are point-in-time records; the architecture, plan, and development record are maintained in place.
 
-The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. Stage 1 implementation has begun with the static specification reference; the detailed relational model, example MRFs, inspection, extraction, persistent database, and complete user workflow described by the architecture remain to be implemented. The completed prerequisites are not future implementation stages.
+The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. Stage 1 has completed the static specification reference and source-derived relational contract. Package-generated model information, examples, inspection, extraction, a persistent database, and the complete user workflow described by the architecture remain to be implemented. The completed prerequisites are not future implementation stages.
 
 The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Stage 1 is **In progress** under its approved detailed plan; Stages 2–7 remain high level and **Pending**. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
 
@@ -69,7 +69,7 @@ The release tag and GitHub release must identify the actual CRAN-accepted `0.0.1
 - **Dependencies and prerequisites:** Increment 1.1 reference; approved architecture and specification assessments.
 - **Expected deliverables:** A documented source-derived relational contract, including traceable CMS field mappings and package-defined modeling decisions.
 - **Verification and completion criteria:** Review relation coverage and each consequential mapping against the pinned schema and dictionary, including repeated records, distinct pricing representations, modifier links, and optional context. Check key paths, grains, and input-count invariance for consistency; identify any unsupported or ambiguous source relationship explicitly. The documentation is accessible without parsing an external MRF. Record verified decisions and remaining questions in the development record.
-- **Status:** Pending.
+- **Status:** Complete — 2026-11-30; see the [development record](development-record.md#increment-12--define-the-source-derived-relational-contract) for realized work and verification.
 
 #### Increment 1.3 — Complete the model with processing information
 

@@ -9,7 +9,8 @@
 \code{cmsmrf} is under development. Its intended purpose is to make CMS
 healthcare price transparency specifications and machine-readable files
 accessible within R. The first release will focus on Hospital Price
-Transparency files.
+Transparency files. The source-derived relational contract is documented in
+\link{cmsmrf-model}.
 }
 \seealso{
 Useful links:
