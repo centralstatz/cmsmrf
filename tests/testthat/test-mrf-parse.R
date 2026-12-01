@@ -338,7 +338,8 @@ test_that("genuine processing failures leave no apparently successful rows", {
   for (path in c(test_path("fixtures", "malformed-json.json"),
                  test_path("fixtures", "unsupported-declared-version.json"))) {
     output <- tempfile(fileext = ".duckdb")
-    expect_error(mrf_parse(path, output, quiet = TRUE), "database retained")
+    expect_identical(mrf_parse(path, output, quiet = TRUE),
+                     normalizePath(output))
     con <- open_result(output)
     expect_equal(DBI::dbGetQuery(con, "SELECT status FROM source_file")$status,
                  "failed")
@@ -346,7 +347,7 @@ test_that("genuine processing failures leave no apparently successful rows", {
     expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM mrf_file")$n, 0)
     expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM file_summary")$n, 0)
     expect_match(DBI::dbGetQuery(con, "SELECT message FROM diagnostic")$message,
-                 "Core extraction failed")
+                 "Extraction failed")
     DBI::dbDisconnect(con)
   }
 })

@@ -2,12 +2,13 @@
 % Please edit documentation in R/mrf-parse.R
 \name{mrf_parse}
 \alias{mrf_parse}
-\title{Extract one HPT JSON source into a DuckDB database}
+\title{Extract HPT JSON sources into a DuckDB database}
 \usage{
 mrf_parse(path, output, quiet = FALSE)
 }
 \arguments{
-\item{path}{Path to one local JSON file declaring version \verb{3.0.0}.}
+\item{path}{Nonempty ordered character vector of local JSON file paths.
+Each entry is an attempted file, including inaccessible or repeated paths.}
 
 \item{output}{Path for a new, persistent DuckDB database. An existing file
 is never overwritten; its parent directory must exist.}
@@ -15,11 +16,13 @@ is never overwritten; its parent directory must exist.}
 \item{quiet}{Set to \code{TRUE} to suppress start and outcome messages.}
 }
 \value{
-Invisibly, the normalized output database path on success.
+Invisibly, the normalized output database path when the operation
+completes, including when individual attempted files failed.
 }
 \description{
 Create the documented 16-table database and populate the current Stage 3
-source subset from one local Hospital Price Transparency JSON v3 file.
+source subset from one or more local Hospital Price Transparency JSON v3
+files in the supplied order.
 This is a working development-stage extraction path, not the complete
 v0.0.1 extraction scope or a CMS compliance assessment.
 }
@@ -30,20 +33,26 @@ location, NPI, service, optional drug, service-code, charge, and payer-charge
 fields. Other model fields and four source relations remain unimplemented.
 A file-wide diagnostic explains this limit; empty tables and \code{NULL} columns
 do not establish that the source omitted unimplemented information.
-The \code{source_file} row records the attempted filename, byte size, and
-terminal status; SHA-256 collection is not yet implemented. Successful
-files have 12 \code{file_summary} rows containing actual materialized counts.
+One \code{database_metadata} row describes the operation. Each input receives
+its one-based position as \code{file_id}, even after an earlier failed attempt;
+repeated paths are separate attempts. \code{source_file} records each attempted
+filename, available byte size, and terminal status. SHA-256 collection is
+not yet implemented. Every successful file has 12 \code{file_summary} rows with
+actual materialized counts, including zeros. Failed files have no summaries.
 
 Numeric fields use ordinary \code{DOUBLE} conversion. A present value that
 cannot be converted to a finite number is stored as \code{NULL}, with a
 source-positioned diagnostic; other usable information is retained.
 Missing optional values do not generate conversion diagnostics. Unequal
 location-name and address arrays are paired through the longer array, with
-a \code{NULL} counterpart and a file-wide observation. On a
-genuine processing failure after database creation,
-the database is retained with a \code{failed} source row and diagnostic, but no
-apparently complete source rows or successful-file summaries. The function
-signals an error containing the output path.
+a \code{NULL} counterpart and a file-wide observation. Each file is processed
+in its own transaction. On a genuine file-specific failure, that file has
+a \code{failed} source row and diagnostic but no partial source rows or summaries;
+processing continues with later inputs when the database remains usable.
+Earlier completed files remain available. A completed operation returns its
+database path even if some or all attempted files failed. Inspect
+\code{source_file} and \code{diagnostic} for individual outcomes. Database-level
+failures that prevent safe continuation still raise an error.
 
 Reopen a completed result with \code{DBI::dbConnect(duckdb::duckdb(), dbdir = output, read_only = TRUE)} and disconnect it with
 \code{DBI::dbDisconnect()}. The database does not depend on the original R

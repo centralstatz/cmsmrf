@@ -11,8 +11,9 @@ healthcare price transparency specifications and machine-readable files
 accessible within R. The first release will focus on Hospital Price
 Transparency files. The complete logical relational contract is documented in
 \link{cmsmrf-model}. \code{\link[=mrf_inspect]{mrf_inspect()}} reports a small source overview, and
-\code{\link[=mrf_parse]{mrf_parse()}} provides a partial one-file extraction path. Complete
-extraction and multi-file operation are still in development.
+\code{\link[=mrf_parse]{mrf_parse()}} provides partial extraction from one or more ordered local
+files into a persistent DuckDB database. Complete extraction remains in
+development.
 }
 \seealso{
 Useful links:

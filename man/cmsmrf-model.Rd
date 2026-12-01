@@ -19,8 +19,8 @@ identifies attempted inputs in one-based order; source records retain
 file-scoped positional keys. The vignette gives grains, columns, logical
 types, keys, JSON mappings, pricing meanings, and limitations against the
 pinned CMS schema and dictionary returned by \code{\link[=mrf_specification]{mrf_specification()}}. The
-\code{\link[=mrf_parse]{mrf_parse()}} creates the complete database structure from one local
-JSON v3 source and populates core file, location, NPI, service, drug, code,
+\code{\link[=mrf_parse]{mrf_parse()}} creates the complete database structure from one or more local
+JSON v3 sources and populates core file, location, NPI, service, drug, code,
 charge, and payer fields. Other source fields and relations remain for later increments;
 empty output is not proof of source absence at this development stage.
 

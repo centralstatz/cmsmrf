@@ -194,16 +194,16 @@ mrf_insert_metadata <- function(con) {
   invisible(NULL)
 }
 
-mrf_add_diagnostic <- function(con, message) {
+mrf_add_diagnostic <- function(con, file_id, message) {
   DBI::dbExecute(con, "
     INSERT INTO diagnostic (file_id, diagnostic_id, source_path, message)
-    SELECT 1, COALESCE(MAX(diagnostic_id), 0) + 1, NULL, ?
-    FROM diagnostic WHERE file_id = 1",
-    params = list(message))
+    SELECT ?, COALESCE(MAX(diagnostic_id), 0) + 1, NULL, ?
+    FROM diagnostic WHERE file_id = ?",
+    params = list(file_id, message, file_id))
   invisible(NULL)
 }
 
-mrf_add_summaries <- function(con) {
+mrf_add_summaries <- function(con, file_id) {
   # A zero here is an actual materialized row count, not a claim of source
   # absence. The file-wide coverage diagnostic explains the current limits.
   relations <- c(
@@ -215,9 +215,9 @@ mrf_add_summaries <- function(con) {
     table <- DBI::dbQuoteIdentifier(con, relation)
     sql <- paste0(
       "INSERT INTO file_summary (file_id, relation_name, row_count) ",
-      "SELECT 1, ?, COUNT(*) FROM ", table, " WHERE file_id = 1"
+      "SELECT ?, ?, COUNT(*) FROM ", table, " WHERE file_id = ?"
     )
-    DBI::dbExecute(con, sql, params = list(relation))
+    DBI::dbExecute(con, sql, params = list(file_id, relation, file_id))
   }
   invisible(NULL)
 }

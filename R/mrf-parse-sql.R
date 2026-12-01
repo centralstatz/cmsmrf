@@ -51,7 +51,7 @@ mrf_root_context <- function(con, reader, inspection = FALSE) {
     FROM ", reader(columns)))
 }
 
-mrf_insert_core <- function(con, path, file_size_bytes) {
+mrf_insert_core <- function(con, path, file_size_bytes, file_id) {
   reader <- mrf_json_reader(con, path, file_size_bytes)
 
   # This is a baseline guard, not the fuller inspection and irregular-source
@@ -68,25 +68,26 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
       license_state, license_number, attestation_text,
       confirm_attestation, attester_name
     )
-    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)",
-    params = unname(lapply(root[c(
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    params = c(list(file_id), unname(lapply(root[c(
       "hospital_name", "last_updated_on", "version", "license_state",
       "license_number", "attestation_text", "confirm_attestation",
       "attester_name"
-    )], `[[`, 1L)))
+    )], `[[`, 1L))))
 
-  mrf_insert_file_context(con, reader)
+  mrf_insert_file_context(con, reader, file_id)
 
   DBI::dbExecute(con, sprintf("
     INSERT INTO service (file_id, service_id, description)
-    SELECT 1, service_id, s.description
+    SELECT %d, service_id, s.description
     FROM (
       SELECT generate_subscripts(standard_charge_information, 1) AS service_id,
              unnest(standard_charge_information) AS s
       FROM %s
-    )", reader("standard_charge_information:'STRUCT(description VARCHAR)[]'")))
+    )", file_id,
+    reader("standard_charge_information:'STRUCT(description VARCHAR)[]'")))
 
-  mrf_insert_drug(con, reader)
+  mrf_insert_drug(con, reader, file_id)
 
   # Billing codes and charge contexts are siblings under each service. Expand
   # them separately so no code-to-charge relationship is invented.
@@ -102,11 +103,11 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
              unnest(s.code_information) AS k
       FROM services
     )
-    SELECT 1, service_id, code_id, k.code, k.type
+    SELECT %d, service_id, code_id, k.code, k.type
     FROM codes", reader(paste0(
       "standard_charge_information:",
       "'STRUCT(code_information STRUCT(code VARCHAR, type VARCHAR)[])[]'"
-    ))))
+    )), file_id))
 
   # Stage only the narrow charge grain inside DuckDB. The same projected
   # values feed both materialization and conversion findings without another
@@ -139,21 +140,21 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
       "minimum VARCHAR, maximum VARCHAR)[])[]'"
     ))))
 
-  DBI::dbExecute(con, "
+  DBI::dbExecute(con, sprintf("
     INSERT INTO charge (
       file_id, service_id, charge_id, setting,
       gross_charge, discounted_cash, minimum, maximum
     )
-    SELECT 1, service_id, charge_id, setting,
+    SELECT %d, service_id, charge_id, setting,
            CASE WHEN isfinite(gross_value) THEN gross_value END,
            CASE WHEN isfinite(cash_value) THEN cash_value END,
            CASE WHEN isfinite(minimum_value) THEN minimum_value END,
            CASE WHEN isfinite(maximum_value) THEN maximum_value END
-    FROM mrf_charge_input")
+    FROM mrf_charge_input", file_id))
 
   # Missing values generate no finding. Failed or non-finite conversions
   # retain the containing charge and receive one source-positioned finding.
-  DBI::dbExecute(con, "
+  DBI::dbExecute(con, sprintf("
     INSERT INTO diagnostic (file_id, diagnostic_id, source_path, message)
     WITH invalid AS (
       SELECT service_id, charge_id, field, raw
@@ -166,14 +167,14 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
       )
       WHERE raw IS NOT NULL AND (converted IS NULL OR NOT isfinite(converted))
     )
-    SELECT 1,
+    SELECT %d,
            row_number() OVER (ORDER BY service_id, charge_id, field) +
-             COALESCE((SELECT MAX(diagnostic_id) FROM diagnostic WHERE file_id = 1), 0),
+             COALESCE((SELECT MAX(diagnostic_id) FROM diagnostic WHERE file_id = %d), 0),
            'standard_charge_information[' || service_id ||
              '].standard_charges[' || charge_id || '].' || field,
            'Could not convert source value to a finite numeric value; stored as NULL. Value: ' ||
              left(raw, 80)
-    FROM invalid")
+    FROM invalid", file_id, file_id))
   DBI::dbExecute(con, "DROP TABLE mrf_charge_input")
 
   # Payer terms are a separate source grain. Keep each negotiated form in its
@@ -210,21 +211,21 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
       "standard_charge_algorithm VARCHAR, count VARCHAR)[])[])[]'"
     ))))
 
-  DBI::dbExecute(con, "
+  DBI::dbExecute(con, sprintf("
     INSERT INTO payer_charge (
       file_id, service_id, charge_id, payer_id,
       payer_name, plan_name, methodology,
       standard_charge_dollar, standard_charge_percentage,
       standard_charge_algorithm, allowed_amount_count
     )
-    SELECT 1, service_id, charge_id, payer_id,
+    SELECT %d, service_id, charge_id, payer_id,
            payer_name, plan_name, methodology,
            CASE WHEN isfinite(dollar_value) THEN dollar_value END,
            CASE WHEN isfinite(percentage_value) THEN percentage_value END,
            standard_charge_algorithm, allowed_amount_count
-    FROM mrf_payer_input")
+    FROM mrf_payer_input", file_id))
 
-  DBI::dbExecute(con, "
+  DBI::dbExecute(con, sprintf("
     INSERT INTO diagnostic (file_id, diagnostic_id, source_path, message)
     WITH invalid AS (
       SELECT service_id, charge_id, payer_id, field, raw
@@ -237,15 +238,15 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
       )
       WHERE raw IS NOT NULL AND (converted IS NULL OR NOT isfinite(converted))
     )
-    SELECT 1,
+    SELECT %d,
            row_number() OVER (ORDER BY service_id, charge_id, payer_id, field) +
-             COALESCE((SELECT MAX(diagnostic_id) FROM diagnostic WHERE file_id = 1), 0),
+             COALESCE((SELECT MAX(diagnostic_id) FROM diagnostic WHERE file_id = %d), 0),
            'standard_charge_information[' || service_id ||
              '].standard_charges[' || charge_id ||
              '].payers_information[' || payer_id || '].' || field,
            'Could not convert source value to a finite numeric value; stored as NULL. Value: ' ||
              left(raw, 80)
-    FROM invalid")
+    FROM invalid", file_id, file_id))
   DBI::dbExecute(con, "DROP TABLE mrf_payer_input")
   invisible(NULL)
 }
@@ -253,7 +254,7 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
 # Pair the two root arrays by one-based position through the longer array.
 # Stage this small source grain so a length mismatch can be observed without
 # rereading the source or losing its unmatched position.
-mrf_insert_file_context <- function(con, reader) {
+mrf_insert_file_context <- function(con, reader, file_id) {
   DBI::dbExecute(con, sprintf("
     CREATE TEMP TABLE mrf_location_input AS
     WITH root AS (
@@ -273,16 +274,16 @@ mrf_insert_file_context <- function(con, reader) {
     FROM positions", reader(
       "location_name:'VARCHAR[]',hospital_address:'VARCHAR[]'"
     )))
-  DBI::dbExecute(con, "
+  DBI::dbExecute(con, sprintf("
     INSERT INTO file_location (file_id, location_id, location_name, hospital_address)
-    SELECT 1, location_id, location_name, hospital_address
-    FROM mrf_location_input")
+    SELECT %d, location_id, location_name, hospital_address
+    FROM mrf_location_input", file_id))
   lengths <- DBI::dbGetQuery(con, "
     SELECT MAX(name_count) AS names, MAX(address_count) AS addresses
     FROM mrf_location_input")
   if (!is.na(lengths$names[[1L]]) &&
       lengths$names[[1L]] != lengths$addresses[[1L]]) {
-    mrf_add_diagnostic(con, paste0(
+    mrf_add_diagnostic(con, file_id, paste0(
       "Location arrays contain ", lengths$names[[1L]], " names and ",
       lengths$addresses[[1L]],
       " addresses; unmatched positions were retained with a NULL counterpart."
@@ -293,16 +294,16 @@ mrf_insert_file_context <- function(con, reader) {
   # NPI strings stay at root scope. No location or service links are inferred.
   DBI::dbExecute(con, sprintf("
     INSERT INTO file_npi (file_id, npi_id, type_2_npi)
-    SELECT 1,
+    SELECT %d,
            generate_subscripts(type_2_npi, 1),
            unnest(type_2_npi)
-    FROM %s", reader("type_2_npi:'VARCHAR[]'")))
+    FROM %s", file_id, reader("type_2_npi:'VARCHAR[]'")))
   invisible(NULL)
 }
 
 # A present drug object gets a row even when its unit is absent or unusable.
 # The narrow temporary relation shares projected values with the finding pass.
-mrf_insert_drug <- function(con, reader) {
+mrf_insert_drug <- function(con, reader, file_id) {
   DBI::dbExecute(con, sprintf("
     CREATE TEMP TABLE mrf_drug_input AS
     WITH services AS (
@@ -318,23 +319,23 @@ mrf_insert_drug <- function(con, reader) {
     WHERE s.drug_information IS NOT NULL", reader(
       "standard_charge_information:'STRUCT(drug_information STRUCT(unit VARCHAR, type VARCHAR))[]'"
     )))
-  DBI::dbExecute(con, "
+  DBI::dbExecute(con, sprintf("
     INSERT INTO service_drug (file_id, service_id, drug_unit, drug_type)
-    SELECT 1, service_id,
+    SELECT %d, service_id,
            CASE WHEN isfinite(unit_value) THEN unit_value END,
            drug_type
-    FROM mrf_drug_input")
-  DBI::dbExecute(con, "
+    FROM mrf_drug_input", file_id))
+  DBI::dbExecute(con, sprintf("
     INSERT INTO diagnostic (file_id, diagnostic_id, source_path, message)
-    SELECT 1,
+    SELECT %d,
            row_number() OVER (ORDER BY service_id) +
-             COALESCE((SELECT MAX(diagnostic_id) FROM diagnostic WHERE file_id = 1), 0),
+             COALESCE((SELECT MAX(diagnostic_id) FROM diagnostic WHERE file_id = %d), 0),
            'standard_charge_information[' || service_id || '].drug_information.unit',
            'Could not convert source value to a finite numeric value; stored as NULL. Value: ' ||
              left(unit_raw, 80)
     FROM mrf_drug_input
     WHERE unit_raw IS NOT NULL AND
-          (unit_value IS NULL OR NOT isfinite(unit_value))")
+          (unit_value IS NULL OR NOT isfinite(unit_value))", file_id, file_id))
   DBI::dbExecute(con, "DROP TABLE mrf_drug_input")
   invisible(NULL)
 }
