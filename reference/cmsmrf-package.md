@@ -6,6 +6,9 @@ accessible within R. The first release will focus on Hospital Price
 Transparency files. The complete logical relational contract is
 documented in
 [cmsmrf-model](https://centralstatz.github.io/cmsmrf/reference/cmsmrf-model.md).
+[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+provides an initial one-file extraction path; inspection and complete
+extraction are still in development.
 
 ## See also
 

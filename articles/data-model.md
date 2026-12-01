@@ -3,18 +3,23 @@
 ## Scope and source
 
 This vignette is the **authoritative logical relational contract** for
-the planned `cmsmrf` Hospital Price Transparency (HPT) JSON v3 database.
-It defines 16 relations: 12 describing information disclosed in source
-MRFs and four containing package-generated creation context,
-attempted-file outcomes, materialized row counts, and processing
-findings. The database and extraction functions have not been
-implemented.
+the `cmsmrf` Hospital Price Transparency (HPT) JSON v3 database. It
+defines 16 relations: 12 describing information disclosed in source MRFs
+and four containing package-generated creation context, attempted-file
+outcomes, materialized row counts, and processing findings.
+[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+now creates the complete database structure for one local source and
+populates an initial subset of source fields and relations; complete
+extraction remains in development.
 
 Two small, independently authored fictional JSON files are bundled at
 `system.file("examples", package = "cmsmrf")`: `hospital-basic.json`
 introduces the nesting, while `hospital-detailed.json` exercises all 12
-source-derived relations. They can be read as source files now; package
-inspection and extraction functions remain planned.
+source-derived relations. Both can be processed through the current
+one-file
+[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+path, with its documented partial-coverage limitation; source inspection
+and full extraction remain planned.
 
 The source reference is the CMS [JSON schema
 V3.0.0](https://raw.githubusercontent.com/CMSgov/hospital-price-transparency/6855f04377ec6e87f88798cd618a27a826eebd2a/Machine-readable%20file/documentation/JSON/schemas/V3.0.0_Hospital_price_transparency_schema.json)
@@ -105,12 +110,15 @@ strings. Logical types are `INTEGER` for compact technical keys,
 `BIGINT` for potentially large file sizes and row counts, `TEXT` for
 JSON and metadata strings, `BOOLEAN` for JSON booleans, `DECIMAL` for
 JSON numbers, `DATE` for the package-controlled reference date, and
-`TIMESTAMP` for a package-generated creation instant. `DECIMAL` denotes
-a decimal-capable logical value; its physical DuckDB precision, scale,
-and overflow policy have not been chosen. `last_updated_on` and
-`allowed_amount_count` remain `TEXT` to preserve disclosed strings. The
-dictionary generally expects positive numeric values, but this document
-does not implement validation.
+`TIMESTAMP` for a package-generated creation instant. The current DuckDB
+implementation uses `VARCHAR` for `TEXT`, `TIMESTAMPTZ` for the creation
+instant, and `DECIMAL(38,18)` for decimal fields. Its initial cast
+rejects projected values outside that fixed-decimal range; DuckDB JSON
+decoding can round unusually precise source literals before projection,
+so exact numeric lexical fidelity is not yet established.
+`last_updated_on` and `allowed_amount_count` remain `TEXT` to preserve
+disclosed strings. The dictionary generally expects positive numeric
+values, but this document does not implement validation.
 
 An absent optional source scalar is represented as `NULL`, never an
 invented zero or empty string. A source-derived row exists when its
@@ -154,9 +162,9 @@ expected to be populated in a completed database.
 | `schema_url` | TEXT | `mrf_specification()$schema_url` | Expected | Referenced CMS schema URL |
 | `dictionary_url` | TEXT | `mrf_specification()$dictionary_url` | Expected | Referenced CMS dictionary URL |
 
-`created_at` is an instant rather than a local wall-clock time; its
-physical timestamp representation remains to be chosen. `reference_date`
-is a package-controlled date, unlike source-text
+`created_at` is an instant rather than a local wall-clock time; the
+current DuckDB implementation stores it as `TIMESTAMPTZ`.
+`reference_date` is a package-controlled date, unlike source-text
 `mrf_file.last_updated_on`. The persisted reference allows the database
 to explain its governing package and specification without a separate
 installation. It records no user, host, R session, filesystem path, run
@@ -181,12 +189,13 @@ The digest identifies byte-for-byte content, not parsed rows or
 normalized JSON, hospital identity, or CMS conformance. It is neither a
 key nor a deduplication instruction; two attempted inputs with the same
 filename or digest still have distinct `file_id` values. Hashing
-mechanics and cost remain open. `success` means the intended
-source-derived representation was materialized; `failed` means it was
-not. Neither status certifies compliance, and a finding need not cause
-failure. Failed extraction must not leave source-derived rows that
-appear to form a complete successful disclosure; transaction and
-recovery mechanics remain for implementation.
+mechanics and cost remain open. For the current one-file function,
+`sha256` is `NULL`; hashing remains for later implementation. `success`
+means the currently supported source subset was materialized; `failed`
+means it was not. Neither status certifies compliance or complete field
+coverage, and a finding need not cause failure. A failed one-file
+extraction leaves no source-derived rows or successful-file summaries;
+broader recovery policy remains for implementation.
 
 ### `file_summary`
 
@@ -544,10 +553,14 @@ unexpected fields require later processing and diagnostic decisions.
 Those decisions must preserve useful disclosed information without
 silently repairing or reinterpreting it.
 
-The physical DuckDB column types and constraints, processing mechanics,
-diagnostic collection, example files, inspection, and extraction remain
-to be established. The 16-relation logical contract and shared diagram
-are complete documentation of the intended database, not evidence that
-`cmsmrf` can create it yet. File hashing, operational success/failure
-criteria, transaction handling, and trustworthy count collection will be
-resolved with processing feasibility and implementation evidence.
+The current one-file extractor creates all 16 relations with physical
+DuckDB types and keys, but populates only the core `mrf_file`,
+`service`, `service_code`, `charge`, and `payer_charge` fields described
+in
+[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+help. Its `file_summary` counts materialized rows, and a file-wide
+diagnostic explains that unpopulated relations and `NULL` fields do not
+establish source absence. The logical contract and shared diagram remain
+the authority for the complete intended database. Inspection, remaining
+extraction coverage, SHA-256 provenance, broader irregular-source
+policies, and multi-file operation remain for later development.
