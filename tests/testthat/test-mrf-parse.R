@@ -47,10 +47,9 @@ test_that("both examples produce persistent core rows and honest summaries", {
     expect_equal(DBI::dbGetQuery(con, "SELECT status FROM source_file")$status, "success")
     expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM database_metadata")$n, 1)
     findings <- DBI::dbGetQuery(con, "SELECT source_path, message FROM diagnostic")
-    expect_equal(nrow(findings), 1L)
-    expect_true(is.na(findings$source_path))
-    expect_match(findings$message, "SHA-256 provenance is not yet collected")
-    expect_true(is.na(DBI::dbGetQuery(con, "SELECT sha256 FROM source_file")$sha256))
+    expect_equal(nrow(findings), 0L)
+    expect_match(DBI::dbGetQuery(con, "SELECT sha256 FROM source_file")$sha256,
+                 "^[0-9a-f]{64}$")
     DBI::dbDisconnect(con)
   }
 })
@@ -102,10 +101,9 @@ test_that("unequal location arrays keep the unmatched position", {
     WHERE relation_name = 'file_location'")$row_count, 2)
   findings <- DBI::dbGetQuery(con, "SELECT diagnostic_id, source_path, message
     FROM diagnostic ORDER BY diagnostic_id")
-  expect_equal(findings$diagnostic_id, 1:2)
+  expect_equal(findings$diagnostic_id, 1L)
   expect_true(all(is.na(findings$source_path)))
   expect_match(findings$message[[1L]], "unmatched positions")
-  expect_match(findings$message[[2L]], "SHA-256 provenance is not yet collected")
 })
 
 test_that("an extra address also survives positional pairing", {
@@ -171,13 +169,12 @@ test_that("drug conversion findings coexist with charge and payer findings", {
     )$standard_charge_dollar))
   findings <- DBI::dbGetQuery(con, "SELECT diagnostic_id, source_path
     FROM diagnostic ORDER BY diagnostic_id")
-  expect_equal(findings$diagnostic_id, 1:4)
+  expect_equal(findings$diagnostic_id, 1:3)
   expect_setequal(na.omit(findings$source_path), c(
     "standard_charge_information[2].drug_information.unit",
     "standard_charge_information[1].standard_charges[1].gross_charge",
     paste0("standard_charge_information[1].standard_charges[1].",
            "payers_information[1].standard_charge_dollar")))
-  expect_true(is.na(findings$source_path[[4L]]))
   summaries <- DBI::dbGetQuery(con, "SELECT relation_name, row_count
     FROM file_summary WHERE relation_name IN ('service_drug', 'charge', 'payer_charge')")
   expect_equal(unname(setNames(summaries$row_count, summaries$relation_name)[
@@ -199,7 +196,7 @@ test_that("a present drug object with missing unit remains a row", {
   expect_true(is.na(drug$drug_unit))
   expect_equal(drug$drug_type, "UN")
   expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM diagnostic")$n,
-               1)
+               0)
 })
 
 test_that("detailed source positions, sibling arrays, and price forms survive", {
@@ -321,14 +318,13 @@ test_that("recoverable numeric issues retain records and have source paths", {
   expect_true(is.na(payer$standard_charge_dollar[[2L]]))
   findings <- DBI::dbGetQuery(con, "SELECT diagnostic_id, source_path, message
     FROM diagnostic ORDER BY diagnostic_id")
-  expect_equal(findings$diagnostic_id, 1:4)
+  expect_equal(findings$diagnostic_id, 1:3)
   expect_setequal(na.omit(findings$source_path), c(
     "standard_charge_information[1].standard_charges[1].gross_charge",
     "standard_charge_information[1].standard_charges[1].discounted_cash",
     paste0("standard_charge_information[2].standard_charges[1].",
            "payers_information[1].standard_charge_dollar")))
   expect_true(all(grepl("stored as NULL", findings$message[1:3], fixed = TRUE)))
-  expect_true(is.na(findings$source_path[[4L]]))
   expect_equal(DBI::dbGetQuery(con, "SELECT row_count FROM file_summary
     WHERE relation_name = 'charge'")$row_count, 2)
   expect_equal(DBI::dbGetQuery(con, "SELECT row_count FROM file_summary

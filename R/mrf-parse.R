@@ -6,13 +6,23 @@ mrf_source_path <- function(path) {
   normalizePath(path, mustWork = TRUE)
 }
 
+# Hash the supplied file directly; digest streams it rather than loading the
+# complete JSON source into R. An unavailable fingerprint is not a parsing gate.
+mrf_file_sha256 <- function(path) {
+  if (!file.exists(path) || dir.exists(path)) return(NA_character_)
+  tryCatch(
+    digest::digest(path, algo = "sha256", file = TRUE, serialize = FALSE),
+    error = function(err) NA_character_
+  )
+}
+
 #' Extract HPT JSON sources into a DuckDB database
 #'
 #' Create the documented 16-table database and populate the approved
 #' source-derived model from one or more local Hospital Price Transparency JSON v3
 #' files in the supplied order.
 #' This is a working development-stage extraction path, not a CMS compliance
-#' assessment. SHA-256 provenance and final diagnostic policy remain in development.
+#' assessment. Broader operational review remains in development.
 #'
 #' @param path Nonempty ordered character vector of local JSON file paths.
 #'   Each entry is an attempted file, including inaccessible or repeated paths.
@@ -25,23 +35,28 @@ mrf_source_path <- function(path) {
 #' [data model][cmsmrf-model]. Extraction populates the approved source fields
 #' and relations, including contract provisions, modifier definitions and
 #' references, notes, billing class, and historical allowed-amount statistics.
-#' A temporary file-wide development diagnostic records that SHA-256
-#' provenance and final diagnostic reconciliation remain pending.
 #' One `database_metadata` row describes the operation. Each input receives
 #' its one-based position as `file_id`, even after an earlier failed attempt;
 #' repeated paths are separate attempts. `source_file` records each attempted
-#' filename, available byte size, and terminal status. SHA-256 collection is
-#' not yet implemented. Every successful file has 12 `file_summary` rows with
-#' actual materialized counts, including zeros. Failed files have no summaries.
+#' filename, available byte size, SHA-256 of its supplied bytes when obtainable,
+#' and terminal status. The fingerprint is retained even if extraction fails;
+#' it is neither a record key nor a deduplication instruction. An unavailable
+#' fingerprint remains `NULL` and does not block otherwise usable extraction.
+#' Supplied files are assumed to remain unchanged during processing. Every
+#' successful file has 12 `file_summary` rows with actual materialized counts,
+#' including zeros. Failed files have no summaries.
 #'
 #' Numeric fields use ordinary `DOUBLE` conversion. A present value that
 #' cannot be converted to a finite number is stored as `NULL`, with a
 #' source-positioned diagnostic; other usable information is retained.
 #' Missing optional values do not generate conversion diagnostics. Unequal
 #' location-name and address arrays are paired through the longer array, with
-#' a `NULL` counterpart and a file-wide observation. Each file is processed
-#' in its own transaction. On a genuine file-specific failure, that file has
-#' a `failed` source row and diagnostic but no partial source rows or summaries;
+#' a `NULL` counterpart and a file-wide observation. Unresolved modifier
+#' references and unavailable fingerprints also produce concise findings.
+#' A successful file can have no diagnostic rows; that does not certify CMS
+#' conformance. Each file is processed in its own transaction. On a genuine
+#' file-specific failure, that file has a `failed` source row and diagnostic
+#' but no partial source rows or summaries;
 #' processing continues with later inputs when the database remains usable.
 #' Earlier completed files remain available. A completed operation returns its
 #' database path even if some or all attempted files failed. Inspect
@@ -128,11 +143,12 @@ mrf_process_file <- function(con, path, file_id, total, quiet) {
   } else {
     NA_real_
   }
+  fingerprint <- mrf_file_sha256(path)
   DBI::dbExecute(con, "
     INSERT INTO source_file
       (file_id, file_name, file_size_bytes, sha256, status)
-    VALUES (?, ?, ?, NULL, 'failed')",
-    params = list(file_id, file_name, file_size))
+    VALUES (?, ?, ?, ?, 'failed')",
+    params = list(file_id, file_name, file_size, fingerprint))
   if (!quiet) message("[", file_id, "/", total, "] ", file_name)
 
   # Each file's source rows, summaries, findings, and success status commit
@@ -143,11 +159,10 @@ mrf_process_file <- function(con, path, file_id, total, quiet) {
     if (!quiet) message("  Extracting source records...")
     mrf_insert_core(con, source_path, file_size, file_id)
     mrf_add_summaries(con, file_id)
-    mrf_add_diagnostic(con, file_id, paste(
-      "The approved HPT JSON v3 source fields and relations are materialized.",
-      "SHA-256 provenance is not yet collected, and final diagnostic policy",
-      "remains in development. Success does not certify CMS conformance."
-    ))
+    if (is.na(fingerprint)) {
+      mrf_add_diagnostic(con, file_id,
+        "SHA-256 fingerprint was unavailable; source records were retained.")
+    }
     DBI::dbExecute(con, "
       UPDATE source_file SET status = 'success' WHERE file_id = ?",
       params = list(file_id))

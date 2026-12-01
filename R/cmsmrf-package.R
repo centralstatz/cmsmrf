@@ -6,8 +6,9 @@
 #' Transparency files. The complete logical relational contract is documented in
 #' [cmsmrf-model]. [mrf_inspect()] reports a small source overview, and
 #' [mrf_parse()] extracts the approved HPT JSON v3 source model from one or more
-#' ordered local files into a persistent DuckDB database. Provenance and
-#' operational behavior remain in development.
+#' ordered local files into a persistent DuckDB database with file-byte
+#' fingerprints and consequential processing findings. Broader operational
+#' review remains in development.
 #'
 #' @keywords internal
 "_PACKAGE"

@@ -11,13 +11,15 @@ Description: A developing R package for understanding and using healthcare
     Hospital Price Transparency JSON v3 specification, documents a relational
     data model, offers lightweight source inspection, and extracts the
     approved source fields and relations from one or more files into a
-    persistent DuckDB database. Provenance and operational behavior remain
-    in development.
+    persistent DuckDB database with file-byte SHA-256 fingerprints and
+    consequential processing findings. Operational review remains in
+    development.
 License: Apache License (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
 Imports:
     DBI,
+    digest,
     duckdb
 Suggests:
     knitr,

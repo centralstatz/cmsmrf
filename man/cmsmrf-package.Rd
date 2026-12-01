@@ -12,8 +12,9 @@ accessible within R. The first release will focus on Hospital Price
 Transparency files. The complete logical relational contract is documented in
 \link{cmsmrf-model}. \code{\link[=mrf_inspect]{mrf_inspect()}} reports a small source overview, and
 \code{\link[=mrf_parse]{mrf_parse()}} extracts the approved HPT JSON v3 source model from one or more
-ordered local files into a persistent DuckDB database. Provenance and
-operational behavior remain in development.
+ordered local files into a persistent DuckDB database with file-byte
+fingerprints and consequential processing findings. Broader operational
+review remains in development.
 }
 \seealso{
 Useful links:

@@ -87,9 +87,7 @@ test_that("one-file and ordered multi-file databases have invariant schemas and 
     findings <- DBI::dbGetQuery(cons[[3]], "
       SELECT diagnostic_id, source_path, message
       FROM diagnostic WHERE file_id = ?", params = list(file_id))
-    expect_equal(findings$diagnostic_id, 1L)
-    expect_true(is.na(findings$source_path))
-    expect_match(findings$message, "SHA-256 provenance is not yet collected")
+    expect_equal(nrow(findings), 0L)
   }
   expect_equal(DBI::dbGetQuery(cons[[3]], "
     SELECT count(*) AS n FROM service_code c
@@ -175,7 +173,7 @@ test_that("mixed file failures roll back only that file and later files continue
   findings <- DBI::dbGetQuery(con, "
     SELECT file_id, diagnostic_id, source_path, message
     FROM diagnostic ORDER BY file_id, diagnostic_id")
-  expect_equal(findings$diagnostic_id[findings$file_id == 6L], 1:2)
+  expect_equal(findings$diagnostic_id[findings$file_id == 6L], 1L)
   expect_match(findings$source_path[findings$file_id == 6L][[1L]],
                "drug_information.unit", fixed = TRUE)
   expect_true(all(vapply(2:5, function(id) {
