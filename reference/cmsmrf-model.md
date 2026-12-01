@@ -20,10 +20,11 @@ and limitations against the pinned CMS schema and dictionary returned by
 [`mrf_specification()`](https://centralstatz.github.io/cmsmrf/reference/mrf_specification.md).
 The
 [`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
-now creates the complete database structure from one local JSON v3
-source and populates the initial file, service, code, charge, and payer
-fields. Other source fields and relations remain for later increments;
-empty output is not proof of source absence at this development stage.
+creates the complete database structure from one or more local JSON v3
+sources and populates core file, location, NPI, service, drug, code,
+charge, and payer fields. Other source fields and relations remain for
+later increments; empty output is not proof of source absence at this
+development stage.
 
 Open the full contract from an installed package with
 [`vignette("data-model", package = "cmsmrf")`](https://centralstatz.github.io/cmsmrf/articles/data-model.md),

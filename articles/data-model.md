@@ -7,19 +7,19 @@ the `cmsmrf` Hospital Price Transparency (HPT) JSON v3 database. It
 defines 16 relations: 12 describing information disclosed in source MRFs
 and four containing package-generated creation context, attempted-file
 outcomes, materialized row counts, and processing findings.
+[`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
+reports a small source overview, while
 [`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
-now creates the complete database structure for one local source and
-populates an initial subset of source fields and relations; complete
+creates the complete database structure for one or more ordered local
+sources and populates core fields in eight source relations; complete
 extraction remains in development.
 
 Two small, independently authored fictional JSON files are bundled at
 `system.file("examples", package = "cmsmrf")`: `hospital-basic.json`
 introduces the nesting, while `hospital-detailed.json` exercises all 12
-source-derived relations. Both can be processed through the current
-one-file
-[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
-path, with its documented partial-coverage limitation; source inspection
-and full extraction remain planned.
+source-derived relations. Both can be inspected individually and
+processed individually or together, with extraction’s documented
+partial-coverage limitation; full extraction remains planned.
 
 The source reference is the CMS [JSON schema
 V3.0.0](https://raw.githubusercontent.com/CMSgov/hospital-price-transparency/6855f04377ec6e87f88798cd618a27a826eebd2a/Machine-readable%20file/documentation/JSON/schemas/V3.0.0_Hospital_price_transparency_schema.json)
@@ -189,13 +189,18 @@ The digest identifies byte-for-byte content, not parsed rows or
 normalized JSON, hospital identity, or CMS conformance. It is neither a
 key nor a deduplication instruction; two attempted inputs with the same
 filename or digest still have distinct `file_id` values. Hashing
-mechanics and cost remain open. For the current one-file function,
+mechanics and cost remain open. For the current extraction function,
 `sha256` is `NULL`; hashing remains for later implementation. `success`
 means the extraction operation completed for the currently supported
 subset, possibly with recoverable conversion findings; `failed` means
 meaningful extraction did not complete. Neither status certifies
-compliance or complete field coverage. A failed one-file extraction
-leaves no source-derived rows or successful-file summaries; broader
+compliance or complete field coverage. Each file is processed in its own
+transaction; a failed attempt retains its `source_file` row and failure
+diagnostic, but leaves no source-derived rows or successful-file
+summaries. Previously successful files remain available, and later
+inputs continue when the database remains usable. An operation with only
+failed inputs still returns an inspectable database path. Database-level
+failures that prevent safe continuation raise an R error; broader
 recovery policy remains for implementation.
 
 ### `file_summary`
@@ -241,11 +246,14 @@ An instance path uses periods and **one-based** bracket indices, such as
 `standard_charge_information[152].standard_charges[2].payers_information[5].standard_charge_dollar`.
 This differs from the generic `[]` source paths in the definitions
 below. `source_path` is `NULL` for file-wide findings or when no
-specific location can reasonably be determined. The current one-file
-extractor records failed numeric conversions at their field paths while
-retaining the affected records, plus one file-wide coverage finding. An
-empty `diagnostic` relation means only that no findings were recorded;
-it does **not** certify CMS schema or dictionary conformance, regulatory
+specific location can reasonably be determined. The current extractor
+records failed numeric conversions at their field paths while retaining
+the affected records, plus one file-wide coverage finding per successful
+file. Failed files retain a file-wide failure explanation after
+rollback; intermediate findings from an unsuccessful transaction need
+not survive. Diagnostic IDs restart within each file. An empty
+`diagnostic` relation means only that no findings were recorded; it does
+**not** certify CMS schema or dictionary conformance, regulatory
 compliance, exhaustive checking, or analytical accuracy. This model does
 not define severity, codes, categories, timestamps, occurrence counts,
 or a validation engine. Which circumstances merit findings is left to
@@ -298,9 +306,10 @@ values, and so on. The relation has a row for every position through the
 longer array; an absent counterpart is `NULL`, so unequal lengths do not
 discard information. For example, three names and two addresses produce
 a third row with a name and missing address. This representation does
-not assert that unequal arrays conform to CMS requirements. Diagnostic
-and processing behavior for that case comes later. No link to a
-particular NPI, service, charge, or payer term is inferred.
+not assert that unequal arrays conform to CMS requirements. The current
+extractor records one file-wide observation when array lengths differ
+and preserves every position. No link to a particular NPI, service,
+charge, or payer term is inferred.
 
 ### `file_npi`
 
@@ -370,8 +379,10 @@ path:** `standard_charge_information[].drug_information`. **PK and FK:**
 **Keep this relation separate.** Its row distinguishes a supplied but
 irregular drug object from an absent object; flattening these fields
 into `service` would lose that distinction. The schema conditionally
-requires drug information when a service has an NDC code. Whether
-irregular values can be retained is a later processing decision.
+requires drug information when a service has an NDC code. A present unit
+that cannot be converted to a finite number becomes `NULL` with a
+field-path diagnostic while the drug row remains; broader
+irregular-source handling is later work.
 
 ### `service_code`
 
@@ -556,17 +567,20 @@ unexpected fields require later processing and diagnostic decisions.
 Those decisions must preserve useful disclosed information without
 silently repairing or reinterpreting it.
 
-The current one-file extractor creates all 16 relations with physical
-DuckDB types and keys, but populates only the core `mrf_file`,
-`service`, `service_code`, `charge`, and `payer_charge` fields described
-in
-[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
-help. Its `file_summary` counts materialized rows, and a file-wide
-diagnostic explains that unpopulated relations and `NULL` fields do not
-establish source absence. For currently extracted numeric fields, an
-unconvertible or non-finite present value becomes `NULL` with a
-field-path diagnostic; the extraction can still succeed. The logical
-contract and shared diagram remain the authority for the complete
-intended database. Inspection, remaining extraction coverage, SHA-256
-provenance, broader irregular-source policies, and multi-file operation
-remain for later development.
+The current extractor creates all 16 relations with physical DuckDB
+types and keys for one or many inputs, but populates only core fields in
+`mrf_file`, `file_location`, `file_npi`, `service`, `service_drug`,
+`service_code`, `charge`, and `payer_charge`. `contract_provision`,
+`charge_modifier`, `modifier`, and `modifier_payer` remain typed but
+unpopulated.
+[`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
+reports source facts independently of extraction; `file_summary` counts
+rows actually materialized for each successful file, including zero
+counts for typed empty relations. A file-wide diagnostic explains that
+unpopulated relations and `NULL` fields do not establish source absence.
+For currently extracted numeric fields, an unconvertible or non-finite
+present value becomes `NULL` with a field-path diagnostic; the
+extraction can still succeed. The logical contract and shared diagram
+remain the authority for the complete intended database. Remaining
+extraction coverage, SHA-256 provenance, and broader irregular-source
+policies remain for later development.
