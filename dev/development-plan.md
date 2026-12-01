@@ -17,11 +17,11 @@ This is the approved living roadmap for realizing the [v0.0.1 architecture](arch
 
 The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. Stage 1 has completed the static specification reference, the complete 16-relation logical contract, and two representative fictional examples with focused internal fixtures. The model is authoritative in the package's `data-model` vignette, with a concise R help entry point and shared diagram. Inspection, extraction, a persistent database, and the complete user workflow described by the architecture remain to be implemented. The completed prerequisites are not future implementation stages.
 
-The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Stage 1 is **Complete** after integrated verification. Stage 2 is the next stage and remains **Pending**; its proposed detailed increments await collaborative approval. Stages 3–7 remain high level and **Pending**. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
+The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Stage 1 is **Complete** after integrated verification. Stage 2 is **In progress** under its approved detailed plan: Increment 2.1 is complete, while Increment 2.2 remains pending separate authorization. Stages 3–7 remain high level and **Pending**. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
 
 ## Progressive development workflow
 
-1. Elaborate only the next pending stage into proposed implementation increments, then collaboratively review and approve that detailed stage plan. Stage 1 has completed this planning step.
+1. Elaborate only the next pending stage into proposed implementation increments, then collaboratively review and approve that detailed stage plan. Stages 1 and 2 have completed this planning step.
 2. Undertake approved increments sequentially. Verify realized work, resolve consequential findings, and add dated entries to the development record as implementation and follow-up iterations occur.
 3. Update this plan's increment and stage statuses from actual verification evidence; retain the detailed findings and rationale in the development record.
 4. Verify the stage as a whole against its completion criteria and record its realized outcomes and consequential findings in a stage-level development record summary.
@@ -29,7 +29,7 @@ The approved stages below cover the complete anticipated path through implementa
 
 The overall trajectory is planned upfront; detailed work is planned progressively from actual model decisions, selected technologies, interfaces, performance evidence, and limitations. Future stage increments are intentionally absent. Update stage descriptions, dependencies, or the remaining sequence when findings justify it. Identify consequential changes to the approved architecture, release scope, or development direction for collaborative review before adopting them. Keep this document a current roadmap rather than a detailed activity log; Git preserves its history.
 
-The high-level plan and detailed Stage 1 plan are approved. The detailed Stage 2 plan is proposed for collaborative review and is not yet approved. Detailed-plan approval does not authorize implementing all increments at once; each increment requires its own authorization. No plan approval authorizes CRAN submission, Git commits or pushes, tagging, or GitHub publication. Later stages need their own detailed plans and reviews; Stage 7 also needs authorization for externally visible release actions when reached.
+The high-level plan and detailed Stage 1 and Stage 2 plans are approved. Detailed-plan approval does not authorize implementing all increments at once; each increment requires its own authorization. No plan approval authorizes CRAN submission, Git commits or pushes, tagging, or GitHub publication. Later stages need their own detailed plans and reviews; Stage 7 also needs authorization for externally visible release actions when reached.
 
 ## Version lifecycle
 
@@ -107,8 +107,8 @@ Stage 1 establishes reference information, a documented model, and representativ
 - **Dependencies:** Stage 1 model and representative sources provide a meaningful extraction target.
 - **Expected deliverables:** A documented, evidence-based processing and materialization approach, its measured constraints, and any justified model refinements or dependency decisions.
 - **Completion criteria:** The selected approach has demonstrated correct representative extraction and a credible path for realistically large files with reasonable resource use; material limitations and tradeoffs are explicit; the model contract remains consistent with the approved architecture. A consequential architectural departure is raised for review rather than silently incorporated.
-- **Status:** Pending.
-- **Detailed implementation plan:** Proposed 2026-11-30 for collaborative approval. The increments below are pending; no Stage 2 implementation has begun.
+- **Status:** In progress — 2026-11-30; Increment 2.1 established a proposed architecture for practical confirmation in Increment 2.2.
+- **Detailed implementation plan:** Approved 2026-11-30. Increment 2.1 is complete; Increment 2.2 remains pending separate authorization.
 
 The preferred internal direction is R orchestration with DuckDB reading JSON, SQL transforming nested values into source-faithful relations, and DuckDB materializing the persistent output. DBI and DuckDB are anticipated core dependencies. Native ingestion of a very large single-root JSON object is the main uncertainty. The detailed work tests this direction first; a focused alternative ingestion path is considered only if evidence shows a consequential limit. Temporary structures stay internal. Neither a particular JSON function nor an external intermediate format is assumed necessary in advance.
 
@@ -119,7 +119,7 @@ The preferred internal direction is R orchestration with DuckDB reading JSON, SQ
 - **Dependencies and prerequisites:** Completed Stage 1 model, examples, fixtures, and handoff; approved detailed Stage 2 plan and separate authorization for this increment.
 - **Expected deliverables:** A documented proposed internal processing flow, responsibility split, tentative intermediate grains and SQL transformation path, explicit assumptions and technical questions for confirmation, and a focused dependency rationale. Retain small experimental logic only if it can usefully inform or be adapted into Stage 3.
 - **Verification and completion criteria:** Review the proposed flow against the documented model and the two bundled examples, tracing representative root, nested, optional, and repeated paths to their intended relations and positional keys. Confirm that the design keeps large source data inside the processing engine where practical and leaves temporary mechanisms internal. Document what current technical evidence establishes and what still needs measurement; do not claim large-file feasibility from documentation or small examples alone.
-- **Status:** Pending — proposed; awaiting collaborative approval and separate increment authorization.
+- **Status:** Complete — 2026-11-30; see the [technical assessment](assessments/20261130-hpt-processing-architecture.md) and [development record](development-record.md#increment-21--establish-the-processing-architecture). The direction remains proposed until practical feasibility confirmation.
 
 #### Increment 2.2 — Confirm practical feasibility and finalize the architecture
 
@@ -128,7 +128,7 @@ The preferred internal direction is R orchestration with DuckDB reading JSON, SQ
 - **Dependencies and prerequisites:** Completed and reviewed Increment 2.1 direction and its identified confirmation questions; separate authorization for this increment.
 - **Expected deliverables:** Focused representative extraction evidence, observed resource characteristics and limits for realistic sources, a confirmed or evidence-refined internal architecture, justified dependency decisions, and an implementation handoff for later Stage 3 planning. Any reusable experimental code may be retained in `dev/` without becoming a second production implementation.
 - **Verification and completion criteria:** Show that representative source positions, parent-child relationships, and distinct price forms can be preserved through the proposed flow, and that persistent DuckDB relations can be reopened and queried after the producing connection closes. Establish a credible route for very large single-root files with reasonable observed resource use, or document a consequential limit and investigate a focused remedy before claiming Stage 2 complete. Compare only the representative records and counts needed for the architectural decision; record measurement conditions, limitations, and tradeoffs. Reconcile the resulting decision with the approved relational contract and architecture, and raise any consequential departure for collaborative review. Do not require a complete extractor or compliance validation to establish feasibility.
-- **Status:** Pending — proposed; awaiting collaborative approval and separate increment authorization.
+- **Status:** Pending — requires separate increment authorization.
 
 ### Stage 3 — End-to-end inspection and persistent extraction foundation
 
