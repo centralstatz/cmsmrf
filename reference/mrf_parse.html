@@ -3,11 +3,11 @@
 source-derived model from one or more local Hospital Price Transparency JSON v3
 files in the supplied order.
 This is a working development-stage extraction path, not a CMS compliance
-assessment. SHA-256 provenance and final diagnostic policy remain in development."><meta property="og:description" content="Create the documented 16-table database and populate the approved
+assessment. Broader operational review remains in development."><meta property="og:description" content="Create the documented 16-table database and populate the approved
 source-derived model from one or more local Hospital Price Transparency JSON v3
 files in the supplied order.
 This is a working development-stage extraction path, not a CMS compliance
-assessment. SHA-256 provenance and final diagnostic policy remain in development."><meta property="og:image" content="https://centralstatz.github.io/cmsmrf/logo.png"></head><body>
+assessment. Broader operational review remains in development."><meta property="og:image" content="https://centralstatz.github.io/cmsmrf/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -48,7 +48,7 @@ assessment. SHA-256 provenance and final diagnostic policy remain in development
 source-derived model from one or more local Hospital Price Transparency JSON v3
 files in the supplied order.
 This is a working development-stage extraction path, not a CMS compliance
-assessment. SHA-256 provenance and final diagnostic policy remain in development.</p>
+assessment. Broader operational review remains in development.</p>
     </div>
 
     <div class="section level2">
@@ -85,22 +85,27 @@ completes, including when individual attempted files failed.</p>
 <a href="cmsmrf-model.html">data model</a>. Extraction populates the approved source fields
 and relations, including contract provisions, modifier definitions and
 references, notes, billing class, and historical allowed-amount statistics.
-A temporary file-wide development diagnostic records that SHA-256
-provenance and final diagnostic reconciliation remain pending.
 One <code>database_metadata</code> row describes the operation. Each input receives
 its one-based position as <code>file_id</code>, even after an earlier failed attempt;
 repeated paths are separate attempts. <code>source_file</code> records each attempted
-filename, available byte size, and terminal status. SHA-256 collection is
-not yet implemented. Every successful file has 12 <code>file_summary</code> rows with
-actual materialized counts, including zeros. Failed files have no summaries.</p>
+filename, available byte size, SHA-256 of its supplied bytes when obtainable,
+and terminal status. The fingerprint is retained even if extraction fails;
+it is neither a record key nor a deduplication instruction. An unavailable
+fingerprint remains <code>NULL</code> and does not block otherwise usable extraction.
+Supplied files are assumed to remain unchanged during processing. Every
+successful file has 12 <code>file_summary</code> rows with actual materialized counts,
+including zeros. Failed files have no summaries.</p>
 <p>Numeric fields use ordinary <code>DOUBLE</code> conversion. A present value that
 cannot be converted to a finite number is stored as <code>NULL</code>, with a
 source-positioned diagnostic; other usable information is retained.
 Missing optional values do not generate conversion diagnostics. Unequal
 location-name and address arrays are paired through the longer array, with
-a <code>NULL</code> counterpart and a file-wide observation. Each file is processed
-in its own transaction. On a genuine file-specific failure, that file has
-a <code>failed</code> source row and diagnostic but no partial source rows or summaries;
+a <code>NULL</code> counterpart and a file-wide observation. Unresolved modifier
+references and unavailable fingerprints also produce concise findings.
+A successful file can have no diagnostic rows; that does not certify CMS
+conformance. Each file is processed in its own transaction. On a genuine
+file-specific failure, that file has a <code>failed</code> source row and diagnostic
+but no partial source rows or summaries;
 processing continues with later inputs when the database remains usable.
 Earlier completed files remain available. A completed operation returns its
 database path even if some or all attempted files failed. Inspect

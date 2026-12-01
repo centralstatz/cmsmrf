@@ -61,7 +61,7 @@ paths <- system.file("examples", c("hospital-basic.json", "hospital-detailed.jso
 database <- tempfile(fileext = ".duckdb")
 cmsmrf::mrf_parse(paths, database, quiet = TRUE)
 con <- DBI::dbConnect(duckdb::duckdb(), dbdir = database, read_only = TRUE)
-DBI::dbGetQuery(con, "SELECT file_id, file_name, status FROM source_file ORDER BY file_id")
+DBI::dbGetQuery(con, "SELECT file_id, file_name, sha256, status FROM source_file ORDER BY file_id")
 DBI::dbGetQuery(con, "SELECT file_id, hospital_name FROM mrf_file ORDER BY file_id")
 DBI::dbGetQuery(con, "SELECT file_id, provision_id, provisions FROM contract_provision")
 DBI::dbGetQuery(con, "SELECT file_id, modifier_code, modifier_id FROM charge_modifier")
@@ -72,23 +72,28 @@ DBI::dbDisconnect(con)
 
 Inspection describes source contents; the database reports rows actually
 extracted. Each input receives a one-based `file_id`, including failed
-and repeated inputs. Each file is processed in its own transaction: a
-failed attempt retains a `source_file` row and failure diagnostic,
-without partial source rows or summaries; later inputs continue when the
+and repeated inputs. The `sha256` column identifies the supplied file
+bytes when a fingerprint is obtainable, even if extraction later fails.
+It is not a record key, and identical fingerprints do not collapse
+repeated inputs. Files are assumed to remain unchanged during
+processing. Each file is processed in its own transaction: a failed
+attempt retains its `source_file` row and failure diagnostic, without
+partial source rows or summaries; later inputs continue when the
 database remains usable. A completed operation returns the database path
 even when every input fails. Extraction success means that the supported
 operations completed, not that the source conforms to CMS requirements.
-All 12 approved source relations and their documented fields now have
+All 12 approved source relations and their documented fields have
 extraction paths, including optional contract provisions, modifier
 definitions and references, notes, and historical allowed-amount
 statistics. Numeric values use ordinary double-precision conversion; an
 unconvertible value becomes `NULL` with a field-level diagnostic while
 other usable information remains available. An unresolved modifier
 reference retains its original code and a `NULL` link, with a concise
-finding. The temporary file-wide development diagnostic now records
-pending SHA-256 provenance and final diagnostic reconciliation.
-`file_summary` counts rows actually materialized per successful file,
-including zeros.
+finding. If fingerprinting fails but extraction succeeds, `sha256`
+remains `NULL` and a provenance finding is recorded. A successful file
+can have no findings; an empty `diagnostic` relation does not certify
+CMS conformance. `file_summary` counts rows actually materialized per
+successful file, including zeros.
 
 ## Data model
 
@@ -129,18 +134,18 @@ Both files can be inspected with
 [`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
 and extracted individually or together with
 [`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md).
-SHA-256 provenance, final diagnostic policy, and broader operational
-review remain planned.
+Broader operational review remains planned.
 
 ## Planned initial release
 
 The intended **v0.0.1** release focuses on HPT files in the JSON v3
 format. The source-aware relational model, fictional examples,
 lightweight inspection, and one-file or multi-file extraction across the
-approved source model are available. Provenance completion, diagnostic
-and operational review, and the final public workflow remain planned.
-CSV layouts, Transparency in Coverage files, and other CMS specification
-families are outside the initial release scope.
+approved source model, with file-byte fingerprints and consequential
+diagnostics, are available. Operational review and the final public
+workflow remain planned. CSV layouts, Transparency in Coverage files,
+and other CMS specification families are outside the initial release
+scope.
 
 Development takes place in the [cmsmrf
 repository](https://github.com/centralstatz/cmsmrf). The [package

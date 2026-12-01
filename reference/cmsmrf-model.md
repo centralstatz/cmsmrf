@@ -23,9 +23,10 @@ creates this database structure from one or more local JSON v3 sources
 and populates all approved source fields and relations. The conditional
 `charge_modifier.modifier_id` link is populated only for a unique
 same-file root code match; unresolved source references remain with a
-`NULL` link and a finding. SHA-256 provenance and final diagnostic
-policy remain for later increments. Empty optional relations do not
-establish CMS conformance.
+`NULL` link and a finding. `source_file.sha256` fingerprints supplied
+file bytes when obtainable; it does not identify source records. A
+successful extraction may have no findings, which does not establish CMS
+conformance.
 
 Open the full contract from an installed package with
 [`vignette("data-model", package = "cmsmrf")`](https://centralstatz.github.io/cmsmrf/articles/data-model.md),

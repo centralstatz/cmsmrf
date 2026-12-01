@@ -11,9 +11,9 @@ outcomes, materialized row counts, and processing findings.
 reports a small source overview, while
 [`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
 creates the complete database structure for one or more ordered local
-sources and populates all approved source fields and relations. SHA-256
-provenance and final diagnostic and operational behavior remain in
-development.
+sources, populates all approved source fields and relations, records
+obtainable file-byte SHA-256 fingerprints, and retains consequential
+processing findings. Broader operational review remains in development.
 
 Two small, independently authored fictional JSON files are bundled at
 `system.file("examples", package = "cmsmrf")`: `hospital-basic.json`
@@ -188,20 +188,26 @@ unobtainable.
 The digest identifies byte-for-byte content, not parsed rows or
 normalized JSON, hospital identity, or CMS conformance. It is neither a
 key nor a deduplication instruction; two attempted inputs with the same
-filename or digest still have distinct `file_id` values. Hashing
-mechanics and cost remain open. For the current extraction function,
-`sha256` is `NULL`; hashing remains for later implementation. `success`
-means the approved extraction operation completed, possibly with
-recoverable conversion or unresolved-relationship findings; `failed`
-means meaningful extraction did not complete. Neither status certifies
-compliance or perfect source values. Each file is processed in its own
-transaction; a failed attempt retains its `source_file` row and failure
-diagnostic, but leaves no source-derived rows or successful-file
-summaries. Previously successful files remain available, and later
-inputs continue when the database remains usable. An operation with only
-failed inputs still returns an inspectable database path. Database-level
-failures that prevent safe continuation raise an R error; the
-established operational policy will be reviewed in later work.
+filename or digest still have distinct `file_id` values. The extractor
+hashes the supplied local file directly before its file-specific
+transaction, so a fingerprint remains available even if parsing later
+fails and rolls back. `sha256` remains `NULL` when the fingerprint
+cannot be obtained; if extraction otherwise succeeds, a concise
+provenance finding explains that gap without discarding usable rows. An
+inaccessible file receives the ordinary failure finding rather than a
+duplicate provenance finding. The operation assumes the supplied file
+does not change between hashing and extraction; it does not lock or
+recheck it. `success` means the approved extraction operation completed,
+possibly with recoverable findings; `failed` means meaningful extraction
+did not complete. Neither status certifies compliance or perfect source
+values. Each file is processed in its own transaction; a failed attempt
+retains its `source_file` row and failure diagnostic, but leaves no
+source-derived rows or successful-file summaries. Previously successful
+files remain available, and later inputs continue when the database
+remains usable. An operation with only failed inputs still returns an
+inspectable database path. Database-level failures that prevent safe
+continuation raise an R error; the established operational policy will
+be reviewed in later work.
 
 ### `file_summary`
 
@@ -246,21 +252,23 @@ An instance path uses periods and **one-based** bracket indices, such as
 `standard_charge_information[152].standard_charges[2].payers_information[5].standard_charge_dollar`.
 This differs from the generic `[]` source paths in the definitions
 below. `source_path` is `NULL` for file-wide findings or when no
-specific location can reasonably be determined. The current extractor
-records failed numeric conversions at their field paths while retaining
-the affected records. It records one finding per unresolved modifier
-code and reason within a file, with a representative reference path and
-occurrence count; the original references remain in `charge_modifier`.
-The temporary file-wide development finding now states that SHA-256 and
-final diagnostic reconciliation remain pending. Failed files retain a
-file-wide failure explanation after rollback; intermediate findings from
-an unsuccessful transaction need not survive. Diagnostic IDs restart
-within each file. An empty `diagnostic` relation means only that no
-findings were recorded; it does **not** certify CMS schema or dictionary
-conformance, regulatory compliance, exhaustive checking, or analytical
-accuracy. This model does not define severity, codes, categories,
-timestamps, occurrence counts, or a validation engine. Final diagnostic
-policy remains for a later increment.
+specific location can reasonably be determined. The extractor records
+failed numeric conversions at their field paths while retaining the
+affected records, and reports unequal location/address arrays while
+retaining unmatched positions. It records one finding per unresolved
+modifier code and reason within a file, with a representative reference
+path and occurrence count; the original references remain in
+`charge_modifier`. A successful extraction with an unavailable
+fingerprint records one file-wide provenance finding. Failed files
+retain a file-wide failure explanation after rollback; intermediate
+findings from an unsuccessful transaction do not survive. Diagnostic IDs
+restart within each file. A successful file may have an empty
+`diagnostic` relation. This means only that no circumstances produced a
+finding under the implemented behavior; it does **not** certify CMS
+schema or dictionary conformance, regulatory compliance, exhaustive
+checking, or analytical accuracy. This model does not define severity,
+codes, categories, timestamps, occurrence counts, or a validation
+engine.
 
 ## File and hospital context
 
@@ -584,6 +592,8 @@ source text.
 [`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
 reports source facts independently of extraction; `file_summary` counts
 rows actually materialized for each successful file, including zero
-counts. The logical contract and shared diagram remain the authority for
-the intended database. SHA-256 provenance, final diagnostic
-reconciliation, and operational review remain for later development.
+counts. `source_file.sha256` records obtainable file-byte fingerprints,
+and `diagnostic` records only encountered consequential findings. The
+logical contract and shared diagram remain the authority for the
+intended database. Broader operational review remains for later
+development.
