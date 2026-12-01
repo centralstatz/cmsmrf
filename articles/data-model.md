@@ -13,7 +13,8 @@ reports a small source overview, while
 creates the complete database structure for one or more ordered local
 sources, populates all approved source fields and relations, records
 obtainable file-byte SHA-256 fingerprints, and retains consequential
-processing findings. Broader operational review remains in development.
+processing findings. Integrated package verification and the final
+public workflow remain in development.
 
 Two small, independently authored fictional JSON files are bundled at
 `system.file("examples", package = "cmsmrf")`: `hospital-basic.json`
@@ -595,5 +596,15 @@ rows actually materialized for each successful file, including zero
 counts. `source_file.sha256` records obtainable file-byte fingerprints,
 and `diagnostic` records only encountered consequential findings. The
 logical contract and shared diagram remain the authority for the
-intended database. Broader operational review remains for later
-development.
+intended database.
+
+The projected JSON reader sets its `maximum_object_size` from the
+supplied file’s bytes plus 1,024 and rejects a bound above 4,294,967,295
+bytes. This is an implementation guard, not evidence that every smaller
+root is processable. A bounded local exercise processed two single-root
+sources of about 161 MB and 212 MB together; memory and disk
+requirements depend on source structure and environment, and
+substantially larger or differently shaped sources remain unexamined.
+Local sources are assumed unchanged during hashing and parsing.
+Integrated package verification and final workflow documentation remain
+for later stages.

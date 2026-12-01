@@ -3,11 +3,11 @@
 source-derived model from one or more local Hospital Price Transparency JSON v3
 files in the supplied order.
 This is a working development-stage extraction path, not a CMS compliance
-assessment. Broader operational review remains in development."><meta property="og:description" content="Create the documented 16-table database and populate the approved
+assessment. Integrated verification remains in development."><meta property="og:description" content="Create the documented 16-table database and populate the approved
 source-derived model from one or more local Hospital Price Transparency JSON v3
 files in the supplied order.
 This is a working development-stage extraction path, not a CMS compliance
-assessment. Broader operational review remains in development."><meta property="og:image" content="https://centralstatz.github.io/cmsmrf/logo.png"></head><body>
+assessment. Integrated verification remains in development."><meta property="og:image" content="https://centralstatz.github.io/cmsmrf/logo.png"></head><body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
@@ -48,7 +48,7 @@ assessment. Broader operational review remains in development."><meta property="
 source-derived model from one or more local Hospital Price Transparency JSON v3
 files in the supplied order.
 This is a working development-stage extraction path, not a CMS compliance
-assessment. Broader operational review remains in development.</p>
+assessment. Integrated verification remains in development.</p>
     </div>
 
     <div class="section level2">
@@ -110,7 +110,11 @@ processing continues with later inputs when the database remains usable.
 Earlier completed files remain available. A completed operation returns its
 database path even if some or all attempted files failed. Inspect
 <code>source_file</code> and <code>diagnostic</code> for individual outcomes. Database-level
-failures that prevent safe continuation still raise an error.</p>
+failures that prevent safe continuation still raise an error.
+The projected DuckDB JSON reader sets its object-size bound from the source
+byte size and refuses a bound above 4,294,967,295 bytes. This guard does not
+establish that every smaller file can be processed; memory and disk needs
+depend on its structure and the operating environment.</p>
 <p>Reopen a completed result with <code>DBI::dbConnect(duckdb::duckdb(), dbdir = output, read_only = TRUE)</code> and disconnect it with
 <code><a href="https://dbi.r-dbi.org/reference/dbDisconnect.html" class="external-link">DBI::dbDisconnect()</a></code>. The database does not depend on the original R
 return value or source file after extraction.</p>
