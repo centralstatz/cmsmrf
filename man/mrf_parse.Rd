@@ -18,17 +18,18 @@ is never overwritten; its parent directory must exist.}
 Invisibly, the normalized output database path on success.
 }
 \description{
-Create the documented 16-table database and populate the Increment 3.1
+Create the documented 16-table database and populate the current Stage 3
 source subset from one local Hospital Price Transparency JSON v3 file.
 This is a working development-stage extraction path, not the complete
 v0.0.1 extraction scope or a CMS compliance assessment.
 }
 \details{
 The database has all 16 relations and columns in the
-\link[=cmsmrf-model]{data model}. This increment populates core file, service,
-service-code, charge, and payer-charge fields only. A file-wide diagnostic
-describes the unimplemented fields and relations. Empty tables and \code{NULL}
-columns therefore do not establish that the source omitted those values.
+\link[=cmsmrf-model]{data model}. Extraction currently populates core file,
+location, NPI, service, optional drug, service-code, charge, and payer-charge
+fields. Other model fields and four source relations remain unimplemented.
+A file-wide diagnostic explains this limit; empty tables and \code{NULL} columns
+do not establish that the source omitted unimplemented information.
 The \code{source_file} row records the attempted filename, byte size, and
 terminal status; SHA-256 collection is not yet implemented. Successful
 files have 12 \code{file_summary} rows containing actual materialized counts.
@@ -36,7 +37,9 @@ files have 12 \code{file_summary} rows containing actual materialized counts.
 Numeric fields use ordinary \code{DOUBLE} conversion. A present value that
 cannot be converted to a finite number is stored as \code{NULL}, with a
 source-positioned diagnostic; other usable information is retained.
-Missing optional values do not generate conversion diagnostics. On a
+Missing optional values do not generate conversion diagnostics. Unequal
+location-name and address arrays are paired through the longer array, with
+a \code{NULL} counterpart and a file-wide observation. On a
 genuine processing failure after database creation,
 the database is retained with a \code{failed} source row and diagnostic, but no
 apparently complete source rows or successful-file summaries. The function

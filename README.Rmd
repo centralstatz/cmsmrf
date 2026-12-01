@@ -36,10 +36,12 @@ cmsmrf::mrf_specification()
 
 This reference identifies the specification used for package development. It does not assess whether an individual hospital file conforms to that specification.
 
-`mrf_parse()` now extracts a documented core subset of one local HPT JSON v3 file into a persistent DuckDB database. For example:
+`mrf_inspect()` reports a small source overview. `mrf_parse()` extracts a documented subset of one local HPT JSON v3 file into a persistent DuckDB database. For example:
 
 ```r
 path <- system.file("examples", "hospital-basic.json", package = "cmsmrf")
+inspection <- cmsmrf::mrf_inspect(path)
+inspection[c("hospital_name", "service_count", "type_2_npi_count")]
 database <- tempfile(fileext = ".duckdb")
 cmsmrf::mrf_parse(path, database, quiet = TRUE)
 con <- DBI::dbConnect(duckdb::duckdb(), dbdir = database, read_only = TRUE)
@@ -47,7 +49,7 @@ DBI::dbGetQuery(con, "SELECT hospital_name FROM mrf_file")
 DBI::dbDisconnect(con)
 ```
 
-This development-stage extraction fills core file, service, code, charge, and payer fields. Numeric values use ordinary double-precision conversion; an unconvertible value becomes `NULL` with a field-level diagnostic while other usable information remains available. Other model fields and relations are present but not yet extracted; empty tables and `NULL` values do not prove source absence. A database diagnostic records this coverage limit.
+Inspection describes source contents; the database reports rows actually extracted. This development-stage extraction populates core fields in eight source relations: file, location, NPI, service, optional drug, code, charge, and payer. Numeric values use ordinary double-precision conversion; an unconvertible value becomes `NULL` with a field-level diagnostic while other usable information remains available. Four other source relations and some fields are not yet extracted, so an empty table or `NULL` value need not mean source absence. A database diagnostic records this coverage limit.
 
 ## Data model
 
@@ -67,10 +69,10 @@ system.file("examples", "hospital-basic.json", package = "cmsmrf")
 system.file("examples", "hospital-detailed.json", package = "cmsmrf")
 ```
 
-Both files can be extracted individually with `mrf_parse()`. File inspection and complete extraction remain planned.
+Both files can be inspected with `mrf_inspect()` and extracted individually with `mrf_parse()`. Complete extraction remains planned.
 
 ## Planned initial release
 
-The intended **v0.0.1** release focuses on HPT files in the JSON v3 format. The source-aware relational model, fictional examples, and an initial one-file extraction path are available. File inspection, complete extraction, multi-file processing, and the final public workflow remain planned. CSV layouts, Transparency in Coverage files, and other CMS specification families are outside the initial release scope.
+The intended **v0.0.1** release focuses on HPT files in the JSON v3 format. The source-aware relational model, fictional examples, lightweight inspection, and an initial one-file extraction path are available. Complete extraction, multi-file processing, and the final public workflow remain planned. CSV layouts, Transparency in Coverage files, and other CMS specification families are outside the initial release scope.
 
 Development takes place in the [cmsmrf repository](https://github.com/centralstatz/cmsmrf). The [package website](https://centralstatz.github.io/cmsmrf/) provides the current package reference, and issues can be reported in the [issue tracker](https://github.com/centralstatz/cmsmrf/issues).

@@ -1,6 +1,14 @@
+mrf_source_path <- function(path) {
+  if (!is.character(path) || length(path) != 1L || is.na(path) ||
+      !nzchar(path) || !file.exists(path) || dir.exists(path)) {
+    stop("`path` must name one existing local JSON file.", call. = FALSE)
+  }
+  normalizePath(path, mustWork = TRUE)
+}
+
 #' Extract one HPT JSON source into a DuckDB database
 #'
-#' Create the documented 16-table database and populate the Increment 3.1
+#' Create the documented 16-table database and populate the current Stage 3
 #' source subset from one local Hospital Price Transparency JSON v3 file.
 #' This is a working development-stage extraction path, not the complete
 #' v0.0.1 extraction scope or a CMS compliance assessment.
@@ -12,10 +20,11 @@
 #'
 #' @details
 #' The database has all 16 relations and columns in the
-#' [data model][cmsmrf-model]. This increment populates core file, service,
-#' service-code, charge, and payer-charge fields only. A file-wide diagnostic
-#' describes the unimplemented fields and relations. Empty tables and `NULL`
-#' columns therefore do not establish that the source omitted those values.
+#' [data model][cmsmrf-model]. Extraction currently populates core file,
+#' location, NPI, service, optional drug, service-code, charge, and payer-charge
+#' fields. Other model fields and four source relations remain unimplemented.
+#' A file-wide diagnostic explains this limit; empty tables and `NULL` columns
+#' do not establish that the source omitted unimplemented information.
 #' The `source_file` row records the attempted filename, byte size, and
 #' terminal status; SHA-256 collection is not yet implemented. Successful
 #' files have 12 `file_summary` rows containing actual materialized counts.
@@ -23,7 +32,9 @@
 #' Numeric fields use ordinary `DOUBLE` conversion. A present value that
 #' cannot be converted to a finite number is stored as `NULL`, with a
 #' source-positioned diagnostic; other usable information is retained.
-#' Missing optional values do not generate conversion diagnostics. On a
+#' Missing optional values do not generate conversion diagnostics. Unequal
+#' location-name and address arrays are paired through the longer array, with
+#' a `NULL` counterpart and a file-wide observation. On a
 #' genuine processing failure after database creation,
 #' the database is retained with a `failed` source row and diagnostic, but no
 #' apparently complete source rows or successful-file summaries. The function
@@ -37,10 +48,7 @@
 #' @return Invisibly, the normalized output database path on success.
 #' @export
 mrf_parse <- function(path, output, quiet = FALSE) {
-  if (!is.character(path) || length(path) != 1L || is.na(path) ||
-      !nzchar(path) || !file.exists(path) || dir.exists(path)) {
-    stop("`path` must name one existing local JSON file.", call. = FALSE)
-  }
+  source_path <- mrf_source_path(path)
   if (!is.character(output) || length(output) != 1L || is.na(output) ||
       !nzchar(output)) {
     stop("`output` must be one new database file path.", call. = FALSE)
@@ -48,7 +56,6 @@ mrf_parse <- function(path, output, quiet = FALSE) {
   if (!is.logical(quiet) || length(quiet) != 1L || is.na(quiet)) {
     stop("`quiet` must be TRUE or FALSE.", call. = FALSE)
   }
-  source_path <- normalizePath(path, mustWork = TRUE)
   output_dir <- dirname(output)
   if (!dir.exists(output_dir)) {
     stop("The output parent directory does not exist.", call. = FALSE)
@@ -94,9 +101,10 @@ mrf_parse <- function(path, output, quiet = FALSE) {
     mrf_insert_core(con, source_path, file_size)
     mrf_add_summaries(con)
     mrf_add_diagnostic(con, paste(
-      "Increment 3.1 materializes only core mrf_file, service,",
-      "service_code, charge, and payer_charge fields. Other model fields",
-      "and relations are not yet extracted; empty relations and NULL values",
+      "Stage 3 currently materializes core mrf_file, file_location,",
+      "file_npi, service, service_drug, service_code, charge, and",
+      "payer_charge fields. Other model fields and four source relations",
+      "are not yet extracted; empty relations and NULL values",
       "do not prove source absence. SHA-256 is not yet collected."
     ))
     DBI::dbExecute(con, "UPDATE source_file SET status = 'success' WHERE file_id = 1")

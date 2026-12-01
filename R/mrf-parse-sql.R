@@ -1,45 +1,81 @@
 # Read only the columns required by each source grain. In particular, never
 # stage a whole large JSON root and expand it with json_each(): Stage 2 found
 # that route exceeded memory limits on realistic files.
-mrf_insert_core <- function(con, path, file_size_bytes) {
-  if (file_size_bytes + 1024 > 4294967295) {
-    stop("The JSON root is larger than this DuckDB reader limit supports.")
+mrf_json_reader <- function(con, path, file_size_bytes) {
+  if (is.na(file_size_bytes) || file_size_bytes + 1024 > 4294967295) {
+    stop("The JSON root size cannot be read by this DuckDB reader.")
   }
   quoted_path <- DBI::dbQuoteString(con, path)
   object_limit <- format(file_size_bytes + 1024, scientific = FALSE, trim = TRUE)
-  reader <- function(columns) {
+  function(columns) {
     paste0(
       "read_json(", quoted_path, ", format='unstructured', ",
       "columns={", columns, "}, maximum_object_size=", object_limit, ")"
     )
   }
+}
+
+# Both public paths read root context from one projected native JSON query.
+# Inspection asks for small source counts; extraction asks for root attributes.
+mrf_root_context <- function(con, reader, inspection = FALSE) {
+  base <- "hospital_name:'VARCHAR',last_updated_on:'VARCHAR',version:'VARCHAR'"
+  if (inspection) {
+    columns <- paste0(base, ",",
+      "location_name:'VARCHAR[]',hospital_address:'VARCHAR[]',",
+      "type_2_npi:'VARCHAR[]',",
+      "standard_charge_information:'STRUCT(description VARCHAR)[]',",
+      "financial_aid_policy:'VARCHAR',",
+      "general_contract_provisions:'STRUCT(payer_name VARCHAR)[]',",
+      "modifier_information:'STRUCT(code VARCHAR)[]'")
+    return(DBI::dbGetQuery(con, paste0("
+      SELECT hospital_name, last_updated_on, version,
+             COALESCE(array_length(location_name), 0) AS location_name_count,
+             COALESCE(array_length(hospital_address), 0) AS hospital_address_count,
+             COALESCE(array_length(type_2_npi), 0) AS type_2_npi_count,
+             COALESCE(array_length(standard_charge_information), 0) AS service_count,
+             financial_aid_policy IS NOT NULL AS has_financial_aid_policy,
+             general_contract_provisions IS NOT NULL AS has_contract_provisions,
+             modifier_information IS NOT NULL AS has_modifiers
+      FROM ", reader(columns))))
+  }
+  columns <- paste0(base, ",",
+    "license_information:'STRUCT(state VARCHAR, license_number VARCHAR)',",
+    "attestation:'STRUCT(attestation VARCHAR, confirm_attestation BOOLEAN, attester_name VARCHAR)'")
+  DBI::dbGetQuery(con, paste0("
+    SELECT hospital_name, last_updated_on, version,
+           license_information.state AS license_state,
+           license_information.license_number AS license_number,
+           attestation.attestation AS attestation_text,
+           attestation.confirm_attestation AS confirm_attestation,
+           attestation.attester_name AS attester_name
+    FROM ", reader(columns)))
+}
+
+mrf_insert_core <- function(con, path, file_size_bytes) {
+  reader <- mrf_json_reader(con, path, file_size_bytes)
 
   # This is a baseline guard, not the fuller inspection and irregular-source
   # policy planned for later increments. A declared different version cannot
   # silently enter this v3 extraction path.
-  version <- DBI::dbGetQuery(con, paste0(
-    "SELECT version FROM ", reader("version:'VARCHAR'")
-  ))
-  if (nrow(version) != 1L || is.na(version$version[[1L]]) ||
-      version$version[[1L]] != mrf_specification()$schema_version) {
+  root <- mrf_root_context(con, reader)
+  if (nrow(root) != 1L || is.na(root$version[[1L]]) ||
+      root$version[[1L]] != mrf_specification()$schema_version) {
     stop("The source must be one JSON root declaring HPT version 3.0.0.")
   }
-
-  DBI::dbExecute(con, sprintf("
+  DBI::dbExecute(con, "
     INSERT INTO mrf_file (
       file_id, hospital_name, last_updated_on, declared_version,
       license_state, license_number, attestation_text,
       confirm_attestation, attester_name
     )
-    SELECT 1, hospital_name, last_updated_on, version,
-           license_information.state, license_information.license_number,
-           attestation.attestation, attestation.confirm_attestation,
-           attestation.attester_name
-    FROM %s", reader(paste(
-      "hospital_name:'VARCHAR', last_updated_on:'VARCHAR', version:'VARCHAR',",
-      "license_information:'STRUCT(state VARCHAR, license_number VARCHAR)',",
-      "attestation:'STRUCT(attestation VARCHAR, confirm_attestation BOOLEAN, attester_name VARCHAR)'"
-    ))))
+    VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)",
+    params = unname(lapply(root[c(
+      "hospital_name", "last_updated_on", "version", "license_state",
+      "license_number", "attestation_text", "confirm_attestation",
+      "attester_name"
+    )], `[[`, 1L)))
+
+  mrf_insert_file_context(con, reader)
 
   DBI::dbExecute(con, sprintf("
     INSERT INTO service (file_id, service_id, description)
@@ -49,6 +85,8 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
              unnest(standard_charge_information) AS s
       FROM %s
     )", reader("standard_charge_information:'STRUCT(description VARCHAR)[]'")))
+
+  mrf_insert_drug(con, reader)
 
   # Billing codes and charge contexts are siblings under each service. Expand
   # them separately so no code-to-charge relationship is invented.
@@ -129,7 +167,8 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
       WHERE raw IS NOT NULL AND (converted IS NULL OR NOT isfinite(converted))
     )
     SELECT 1,
-           row_number() OVER (ORDER BY service_id, charge_id, field),
+           row_number() OVER (ORDER BY service_id, charge_id, field) +
+             COALESCE((SELECT MAX(diagnostic_id) FROM diagnostic WHERE file_id = 1), 0),
            'standard_charge_information[' || service_id ||
              '].standard_charges[' || charge_id || '].' || field,
            'Could not convert source value to a finite numeric value; stored as NULL. Value: ' ||
@@ -208,5 +247,94 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
              left(raw, 80)
     FROM invalid")
   DBI::dbExecute(con, "DROP TABLE mrf_payer_input")
+  invisible(NULL)
+}
+
+# Pair the two root arrays by one-based position through the longer array.
+# Stage this small source grain so a length mismatch can be observed without
+# rereading the source or losing its unmatched position.
+mrf_insert_file_context <- function(con, reader) {
+  DBI::dbExecute(con, sprintf("
+    CREATE TEMP TABLE mrf_location_input AS
+    WITH root AS (
+      SELECT location_name, hospital_address,
+             COALESCE(array_length(location_name), 0) AS name_count,
+             COALESCE(array_length(hospital_address), 0) AS address_count
+      FROM %s
+    ), positions AS (
+      SELECT unnest(range(1, greatest(name_count, address_count) + 1)) AS location_id,
+             location_name, hospital_address, name_count, address_count
+      FROM root
+    )
+    SELECT location_id,
+           list_extract(location_name, location_id) AS location_name,
+           list_extract(hospital_address, location_id) AS hospital_address,
+           name_count, address_count
+    FROM positions", reader(
+      "location_name:'VARCHAR[]',hospital_address:'VARCHAR[]'"
+    )))
+  DBI::dbExecute(con, "
+    INSERT INTO file_location (file_id, location_id, location_name, hospital_address)
+    SELECT 1, location_id, location_name, hospital_address
+    FROM mrf_location_input")
+  lengths <- DBI::dbGetQuery(con, "
+    SELECT MAX(name_count) AS names, MAX(address_count) AS addresses
+    FROM mrf_location_input")
+  if (!is.na(lengths$names[[1L]]) &&
+      lengths$names[[1L]] != lengths$addresses[[1L]]) {
+    mrf_add_diagnostic(con, paste0(
+      "Location arrays contain ", lengths$names[[1L]], " names and ",
+      lengths$addresses[[1L]],
+      " addresses; unmatched positions were retained with a NULL counterpart."
+    ))
+  }
+  DBI::dbExecute(con, "DROP TABLE mrf_location_input")
+
+  # NPI strings stay at root scope. No location or service links are inferred.
+  DBI::dbExecute(con, sprintf("
+    INSERT INTO file_npi (file_id, npi_id, type_2_npi)
+    SELECT 1,
+           generate_subscripts(type_2_npi, 1),
+           unnest(type_2_npi)
+    FROM %s", reader("type_2_npi:'VARCHAR[]'")))
+  invisible(NULL)
+}
+
+# A present drug object gets a row even when its unit is absent or unusable.
+# The narrow temporary relation shares projected values with the finding pass.
+mrf_insert_drug <- function(con, reader) {
+  DBI::dbExecute(con, sprintf("
+    CREATE TEMP TABLE mrf_drug_input AS
+    WITH services AS (
+      SELECT generate_subscripts(standard_charge_information, 1) AS service_id,
+             unnest(standard_charge_information) AS s
+      FROM %s
+    )
+    SELECT service_id,
+           s.drug_information.unit AS unit_raw,
+           TRY_CAST(s.drug_information.unit AS DOUBLE) AS unit_value,
+           s.drug_information.type AS drug_type
+    FROM services
+    WHERE s.drug_information IS NOT NULL", reader(
+      "standard_charge_information:'STRUCT(drug_information STRUCT(unit VARCHAR, type VARCHAR))[]'"
+    )))
+  DBI::dbExecute(con, "
+    INSERT INTO service_drug (file_id, service_id, drug_unit, drug_type)
+    SELECT 1, service_id,
+           CASE WHEN isfinite(unit_value) THEN unit_value END,
+           drug_type
+    FROM mrf_drug_input")
+  DBI::dbExecute(con, "
+    INSERT INTO diagnostic (file_id, diagnostic_id, source_path, message)
+    SELECT 1,
+           row_number() OVER (ORDER BY service_id) +
+             COALESCE((SELECT MAX(diagnostic_id) FROM diagnostic WHERE file_id = 1), 0),
+           'standard_charge_information[' || service_id || '].drug_information.unit',
+           'Could not convert source value to a finite numeric value; stored as NULL. Value: ' ||
+             left(unit_raw, 80)
+    FROM mrf_drug_input
+    WHERE unit_raw IS NOT NULL AND
+          (unit_value IS NULL OR NOT isfinite(unit_value))")
+  DBI::dbExecute(con, "DROP TABLE mrf_drug_input")
   invisible(NULL)
 }

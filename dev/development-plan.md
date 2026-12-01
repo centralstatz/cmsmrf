@@ -137,8 +137,8 @@ The confirmed internal direction is R/DBI orchestration, DuckDB native JSON read
 - **Dependencies:** Stage 2 approach and the current detailed model contract.
 - **Expected deliverables:** Working inspection and database creation capabilities for representative sources; a persistent database that can be reopened with ordinary DuckDB and DBI tools; focused tests of keys, relationships, input-count invariance, and baseline processing outcomes.
 - **Completion criteria:** Representative single-file and multiple-file inputs produce the same defined tables, columns, keys, and relationships; generated databases remain queryable after the R session and source context are gone; core source records, file outcomes, and reported findings are traceable; tests establish this end-to-end behavior. Remaining field coverage and failure policies are explicit for Stage 4.
-- **Status:** In progress — Increment 3.1 complete; Increments 3.2–3.3 pending separate authorization.
-- **Detailed implementation plan:** Approved after collaborative review. Increment 3.1 was separately authorized and completed 2026-12-01; Increments 3.2–3.3 remain pending separate authorization.
+- **Status:** In progress — Increments 3.1–3.2 complete; Increment 3.3 pending separate authorization.
+- **Detailed implementation plan:** Approved after collaborative review. Increments 3.1 and 3.2 were separately authorized and completed 2026-12-01; Increment 3.3 remains pending separate authorization.
 
 The confirmed implementation route is R/DBI orchestration, `read_json()` with explicit nested-field projections, SQL `unnest()` and `generate_subscripts()` for one-based source positions, and direct materialization into a persistent DuckDB file. `DBI` and `duckdb` are runtime dependencies of the implemented one-file path. Use the Stage 2 probe for selected patterns, not as a production schema or a whole-root `json_each()` processing path. Keep large arrays within DuckDB; use connection-local temporary relations only where useful. The [authoritative model](../vignettes/data-model.Rmd), not the probe's partial `probe_*` tables, defines the database.
 
@@ -160,7 +160,7 @@ The confirmed implementation route is R/DBI orchestration, `read_json()` with ex
 - **Dependencies and prerequisites:** Completed Increment 3.1 working database path and its type/key decisions; separate authorization for this increment.
 - **Expected deliverables:** Working inspection capability, shared source-context handling where practical, populated location/NPI/drug relations for representative inputs, and focused documentation and tests of the supported Stage 3 subset and its limits.
 - **Verification and completion criteria:** Check inspection of both bundled examples against their known root facts and nested counts; confirm extraction reuses relevant facts without requiring an additional full scan. Verify detailed-example location/NPI/drug rows, basic-example typed empty drug relation, positional location pairing on the unequal-array fixture, and no unsupported inferred relationships. Confirm a declared-version mismatch or malformed fixture produces an honest baseline outcome and diagnostic without apparently successful source rows; do not require comprehensive CMS validation or Stage 4 error recovery.
-- **Status:** Pending — detailed plan approved; separate increment authorization required.
+- **Status:** Complete — 2026-12-01; see the [development record](development-record.md#increment-32--add-useful-inspection-and-core-source-context) for realized behavior and focused verification.
 
 #### Increment 3.3 — Complete multi-file operation and verify the foundation
 
