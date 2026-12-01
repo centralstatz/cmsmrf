@@ -28,13 +28,15 @@ Define expected structures independently of observed implementations so that pub
 
 Make package-defined mappings, interpretations, and modeling decisions explicit and traceable to their specification basis. Do not represent package-defined decisions as CMS requirements when they are not.
 
+Treat each supported CMS specification as the input structure assumed by extraction: its layout, property names, array and object hierarchy, and parent-child relationships guide direct parsing and reshaping. Do not add an independent comprehensive validation pass, structural repair, or alternative processing paths for fundamentally nonconforming files. If an assumed structure cannot be processed, ordinary extraction failure handling is generally sufficient. Unknown properties outside the approved extraction model can ordinarily be ignored.
+
 ### Source fidelity
 
 Preserve the distinctions, context, and relationships necessary to understand and analyze disclosed information faithfully. A useful structured representation may differ from the physical file layout. Do not silently discard, repair, normalize, consolidate, or reinterpret source information in ways that change its meaning.
 
-Communicate information loss, unsupported structures, nonconforming values, and processing failures explicitly through appropriate diagnostics. Distinguish source nonconformance from package limitations and extraction failures.
+Record consequential information loss, unresolved relationships, conversion problems, and processing failures encountered during ordinary extraction through lightweight diagnostics. Diagnostics are not an exhaustive inventory of specification deviations. Distinguish package limitations and extraction failures from observed source-value problems without assigning a compliance score.
 
-Prefer ordinary parsing and type conversion for expected source fields over restrictive validation. A recoverable value conversion problem should retain other usable source information and be recorded as a finding; it should not automatically terminate extraction. Reserve file-level failure for conditions that prevent meaningful processing or safe database creation.
+Prefer ordinary parsing and type conversion for expected source fields over restrictive validation. Retain convertible numeric strings and representable source text, even when values appear implausible or violate a value-level CMS expectation. An unconvertible numeric value should become `NULL` with a consequential finding while other usable information survives; a missing optional value ordinarily becomes `NULL` without a finding. Do not proactively check required fields, enumerations, economic plausibility, or every missing or unexpected value. A support gate that identifies a source's format or declared version is distinct from such validation. Reserve file-level failure for an inability to perform or complete extraction; missing CMS-required information alone is not a failure if transformation can proceed.
 
 Do not introduce unsupported analytical assumptions into source-faithful representations. In particular, do not equate a source record or repeated billing code with a unique interchangeable real-world service, treat missing values as zero, turn unlike pricing methodologies into comparable dollar amounts without a defensible basis, or invent relationships between records.
 
@@ -44,7 +46,7 @@ Make relevant specification structures, meanings, relationships, mappings, assum
 
 Users should be able to investigate what a published file contains, how its information is represented by the package, and which relevant expectations are drawn from CMS specifications.
 
-Distinguish processability, specification-informed structural assessment, analytical usability, extraction integrity, and legal or regulatory compliance. Inspection or limited validation should address downstream interpretation and extraction; do not build a comprehensive conformance rules engine or claim that package results certify regulatory compliance. Where feasible, preserve useful information despite irrelevant specification deviations and communicate consequential limitations.
+Distinguish processability, analytical usability, extraction integrity, and legal or regulatory compliance. Successful extraction means the implemented operation completed; it does not certify source conformance or imply that every value was usable. Inspection and reactive diagnostics should support downstream interpretation without a compliance rules engine, diagnostic taxonomy, severity classifications, or speculative extra source passes. Preserve useful information through ordinary transformation and communicate consequential limitations encountered in that work.
 
 ### Separation of concerns
 
