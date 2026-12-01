@@ -12,8 +12,8 @@ Description: A developing R package for understanding and using healthcare
     data model, offers lightweight source inspection, and extracts the
     approved source fields and relations from one or more files into a
     persistent DuckDB database with file-byte SHA-256 fingerprints and
-    consequential processing findings. Integrated verification and the
-    public workflow remain in development.
+    consequential processing findings. The initial public workflow and
+    release remain in development.
 License: Apache License (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

@@ -13,8 +13,8 @@ Transparency files. The complete logical relational contract is documented in
 \link{cmsmrf-model}. \code{\link[=mrf_inspect]{mrf_inspect()}} reports a small source overview, and
 \code{\link[=mrf_parse]{mrf_parse()}} extracts the approved HPT JSON v3 source model from one or more
 ordered local files into a persistent DuckDB database with file-byte
-fingerprints and consequential processing findings. Integrated verification
-and the public workflow remain in development.
+fingerprints and consequential processing findings. The initial public
+workflow and release remain in development.
 }
 \seealso{
 Useful links:

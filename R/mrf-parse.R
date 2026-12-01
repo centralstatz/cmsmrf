@@ -21,8 +21,8 @@ mrf_file_sha256 <- function(path) {
 #' Create the documented 16-table database and populate the approved
 #' source-derived model from one or more local Hospital Price Transparency JSON v3
 #' files in the supplied order.
-#' This is a working development-stage extraction path, not a CMS compliance
-#' assessment. Integrated verification remains in development.
+#' Extraction completion does not establish CMS compliance. The package's
+#' initial public workflow and release remain in development.
 #'
 #' @param path Nonempty ordered character vector of local JSON file paths.
 #'   Each entry is an attempted file, including inaccessible or repeated paths.

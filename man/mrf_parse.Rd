@@ -23,8 +23,8 @@ completes, including when individual attempted files failed.
 Create the documented 16-table database and populate the approved
 source-derived model from one or more local Hospital Price Transparency JSON v3
 files in the supplied order.
-This is a working development-stage extraction path, not a CMS compliance
-assessment. Integrated verification remains in development.
+Extraction completion does not establish CMS compliance. The package's
+initial public workflow and release remain in development.
 }
 \details{
 The database has all 16 relations and columns in the
