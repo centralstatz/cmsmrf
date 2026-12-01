@@ -108,17 +108,17 @@ Each relation below states its primary key (PK), where applicable, and
 foreign keys (FKs). Keys are separate columns rather than concatenated
 strings. Logical types are `INTEGER` for compact technical keys,
 `BIGINT` for potentially large file sizes and row counts, `TEXT` for
-JSON and metadata strings, `BOOLEAN` for JSON booleans, `DECIMAL` for
+JSON and metadata strings, `BOOLEAN` for JSON booleans, `NUMERIC` for
 JSON numbers, `DATE` for the package-controlled reference date, and
 `TIMESTAMP` for a package-generated creation instant. The current DuckDB
 implementation uses `VARCHAR` for `TEXT`, `TIMESTAMPTZ` for the creation
-instant, and `DECIMAL(38,18)` for decimal fields. Its initial cast
-rejects projected values outside that fixed-decimal range; DuckDB JSON
-decoding can round unusually precise source literals before projection,
-so exact numeric lexical fidelity is not yet established.
+instant, and ordinary double-precision `DOUBLE` for numeric fields.
 `last_updated_on` and `allowed_amount_count` remain `TEXT` to preserve
-disclosed strings. The dictionary generally expects positive numeric
-values, but this document does not implement validation.
+disclosed strings. A present numeric value that cannot be converted to a
+finite number is stored as `NULL` with a source-positioned diagnostic;
+absent optional values do not generate conversion findings. The
+dictionary generally expects positive numeric values, but this document
+does not implement compliance validation.
 
 An absent optional source scalar is represented as `NULL`, never an
 invented zero or empty string. A source-derived row exists when its
@@ -129,9 +129,9 @@ use the same structure, types, keys, and missingness rules; only row
 populations change. A completed database has one metadata row and one
 `source_file` row per attempted input. The pinned schema requires
 nonempty `standard_charge_information[]`, `code_information[]`, and
-`standard_charges[]`, and nonempty optional arrays when supplied. How to
-preserve malformed values or distinguish explicit JSON `null` from
-omission is deferred to processing design.
+`standard_charges[]`, and nonempty optional arrays when supplied.
+Broader irregular-structure handling and distinctions between explicit
+JSON `null` and omission remain for later processing work.
 
 ## Package-generated processing information
 
@@ -191,11 +191,12 @@ key nor a deduplication instruction; two attempted inputs with the same
 filename or digest still have distinct `file_id` values. Hashing
 mechanics and cost remain open. For the current one-file function,
 `sha256` is `NULL`; hashing remains for later implementation. `success`
-means the currently supported source subset was materialized; `failed`
-means it was not. Neither status certifies compliance or complete field
-coverage, and a finding need not cause failure. A failed one-file
-extraction leaves no source-derived rows or successful-file summaries;
-broader recovery policy remains for implementation.
+means the extraction operation completed for the currently supported
+subset, possibly with recoverable conversion findings; `failed` means
+meaningful extraction did not complete. Neither status certifies
+compliance or complete field coverage. A failed one-file extraction
+leaves no source-derived rows or successful-file summaries; broader
+recovery policy remains for implementation.
 
 ### `file_summary`
 
@@ -219,7 +220,8 @@ provisions has `relation_name = "contract_provision"` and
 `row_count = 0`. An absent row for a failed file must not be interpreted
 as a zero count. Counts are of actual materialized occurrences, not
 unique real-world entities, expected source records, completeness, or
-conformance. Count collection mechanics remain open.
+conformance. The current extractor calculates each count from the
+corresponding materialized relation.
 
 ### `diagnostic`
 
@@ -239,14 +241,15 @@ An instance path uses periods and **one-based** bracket indices, such as
 `standard_charge_information[152].standard_charges[2].payers_information[5].standard_charge_dollar`.
 This differs from the generic `[]` source paths in the definitions
 below. `source_path` is `NULL` for file-wide findings or when no
-specific location can reasonably be determined. This allows context for
-information that was not materialized without adding nullable FKs to
-every source relation. An empty `diagnostic` relation means only that no
-findings were recorded; it does **not** certify CMS schema or dictionary
-conformance, regulatory compliance, exhaustive checking, or analytical
-accuracy. This model does not define severity, codes, categories,
-timestamps, occurrence counts, or a validation engine. Which
-circumstances merit findings is left to processing experience.
+specific location can reasonably be determined. The current one-file
+extractor records failed numeric conversions at their field paths while
+retaining the affected records, plus one file-wide coverage finding. An
+empty `diagnostic` relation means only that no findings were recorded;
+it does **not** certify CMS schema or dictionary conformance, regulatory
+compliance, exhaustive checking, or analytical accuracy. This model does
+not define severity, codes, categories, timestamps, occurrence counts,
+or a validation engine. Which circumstances merit findings is left to
+processing experience.
 
 ## File and hospital context
 
@@ -361,7 +364,7 @@ path:** `standard_charge_information[].drug_information`. **PK and FK:**
 |----|----|----|----|----|
 | `file_id` | INTEGER | Generated | Key | Parent file |
 | `service_id` | INTEGER | Generated | Key | Parent service |
-| `drug_unit` | DECIMAL | `unit` | CMS-required within object | Reported drug unit value |
+| `drug_unit` | NUMERIC | `unit` | CMS-required within object | Reported drug unit value |
 | `drug_type` | TEXT | `type` | CMS-required within object | Schema-listed unit type |
 
 **Keep this relation separate.** Its row distinguishes a supplied but
@@ -405,10 +408,10 @@ path:** `standard_charge_information[].standard_charges[]`. **PK:**
 | `service_id` | INTEGER | Generated | Key | Parent service |
 | `charge_id` | INTEGER | Generated from array position | Key | Charge occurrence position |
 | `setting` | TEXT | `setting` | CMS-required | `inpatient`, `outpatient`, or `both` |
-| `gross_charge` | DECIMAL | `gross_charge` | Optional | Undiscounted chargemaster amount |
-| `discounted_cash` | DECIMAL | `discounted_cash` | Optional | Cash-paying individual’s charge |
-| `minimum` | DECIMAL | `minimum` | Conditional | De-identified minimum negotiated **dollar** charge |
-| `maximum` | DECIMAL | `maximum` | Conditional | De-identified maximum negotiated **dollar** charge |
+| `gross_charge` | NUMERIC | `gross_charge` | Optional | Undiscounted chargemaster amount |
+| `discounted_cash` | NUMERIC | `discounted_cash` | Optional | Cash-paying individual’s charge |
+| `minimum` | NUMERIC | `minimum` | Conditional | De-identified minimum negotiated **dollar** charge |
+| `maximum` | NUMERIC | `maximum` | Conditional | De-identified maximum negotiated **dollar** charge |
 | `additional_generic_notes` | TEXT | `additional_generic_notes` | Optional | Source note at charge scope |
 | `billing_class` | TEXT | `billing_class` | Optional; dictionary-only | Billing class at charge scope |
 
@@ -462,12 +465,12 @@ path:**
 | `payer_name` | TEXT | `payer_name` | CMS-required | Disclosed payer label |
 | `plan_name` | TEXT | `plan_name` | CMS-required | Disclosed plan label |
 | `methodology` | TEXT | `methodology` | CMS-required | Contract method named by CMS |
-| `standard_charge_dollar` | DECIMAL | `standard_charge_dollar` | Conditional | Negotiated dollar amount |
-| `standard_charge_percentage` | DECIMAL | `standard_charge_percentage` | Conditional | Negotiated percentage, e.g. `70.5` for 70.5% |
+| `standard_charge_dollar` | NUMERIC | `standard_charge_dollar` | Conditional | Negotiated dollar amount |
+| `standard_charge_percentage` | NUMERIC | `standard_charge_percentage` | Conditional | Negotiated percentage, e.g. `70.5` for 70.5% |
 | `standard_charge_algorithm` | TEXT | `standard_charge_algorithm` | Conditional | Disclosed algorithm or formula |
-| `median_amount` | DECIMAL | `median_amount` | Conditional | Historical median total allowed amount |
-| `percentile_10_amount` | DECIMAL | `10th_percentile` | Conditional | Historical 10th-percentile total allowed amount |
-| `percentile_90_amount` | DECIMAL | `90th_percentile` | Conditional | Historical 90th-percentile total allowed amount |
+| `median_amount` | NUMERIC | `median_amount` | Conditional | Historical median total allowed amount |
+| `percentile_10_amount` | NUMERIC | `10th_percentile` | Conditional | Historical 10th-percentile total allowed amount |
+| `percentile_90_amount` | NUMERIC | `90th_percentile` | Conditional | Historical 90th-percentile total allowed amount |
 | `allowed_amount_count` | TEXT | `count` | Conditional | Remittance count or category, preserved as text |
 | `additional_payer_notes` | TEXT | `additional_payer_notes` | Conditional | Disclosed payer note |
 
@@ -560,7 +563,10 @@ in
 [`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
 help. Its `file_summary` counts materialized rows, and a file-wide
 diagnostic explains that unpopulated relations and `NULL` fields do not
-establish source absence. The logical contract and shared diagram remain
-the authority for the complete intended database. Inspection, remaining
-extraction coverage, SHA-256 provenance, broader irregular-source
-policies, and multi-file operation remain for later development.
+establish source absence. For currently extracted numeric fields, an
+unconvertible or non-finite present value becomes `NULL` with a
+field-path diagnostic; the extraction can still succeed. The logical
+contract and shared diagram remain the authority for the complete
+intended database. Inspection, remaining extraction coverage, SHA-256
+provenance, broader irregular-source policies, and multi-file operation
+remain for later development.

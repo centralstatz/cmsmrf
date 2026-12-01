@@ -242,19 +242,19 @@ and foreign keys (FKs). Keys are separate columns rather than
 concatenated strings. Logical types are <code>INTEGER</code> for compact
 technical keys, <code>BIGINT</code> for potentially large file sizes and
 row counts, <code>TEXT</code> for JSON and metadata strings,
-<code>BOOLEAN</code> for JSON booleans, <code>DECIMAL</code> for JSON
+<code>BOOLEAN</code> for JSON booleans, <code>NUMERIC</code> for JSON
 numbers, <code>DATE</code> for the package-controlled reference date,
 and <code>TIMESTAMP</code> for a package-generated creation instant. The
 current DuckDB implementation uses <code>VARCHAR</code> for
 <code>TEXT</code>, <code>TIMESTAMPTZ</code> for the creation instant,
-and <code>DECIMAL(38,18)</code> for decimal fields. Its initial cast
-rejects projected values outside that fixed-decimal range; DuckDB JSON
-decoding can round unusually precise source literals before projection,
-so exact numeric lexical fidelity is not yet established.
+and ordinary double-precision <code>DOUBLE</code> for numeric fields.
 <code>last_updated_on</code> and <code>allowed_amount_count</code>
-remain <code>TEXT</code> to preserve disclosed strings. The dictionary
-generally expects positive numeric values, but this document does not
-implement validation.</p>
+remain <code>TEXT</code> to preserve disclosed strings. A present
+numeric value that cannot be converted to a finite number is stored as
+<code>NULL</code> with a source-positioned diagnostic; absent optional
+values do not generate conversion findings. The dictionary generally
+expects positive numeric values, but this document does not implement
+compliance validation.</p>
 <p>An absent optional source scalar is represented as <code>NULL</code>,
 never an invented zero or empty string. A source-derived row exists when
 its source object or array position exists; an absent optional array or
@@ -265,9 +265,9 @@ only row populations change. A completed database has one metadata row
 and one <code>source_file</code> row per attempted input. The pinned
 schema requires nonempty <code>standard_charge_information[]</code>,
 <code>code_information[]</code>, and <code>standard_charges[]</code>,
-and nonempty optional arrays when supplied. How to preserve malformed
-values or distinguish explicit JSON <code>null</code> from omission is
-deferred to processing design.</p>
+and nonempty optional arrays when supplied. Broader irregular-structure
+handling and distinctions between explicit JSON <code>null</code> and
+omission remain for later processing work.</p>
 </div>
 <div class="section level2">
 <h2 id="package-generated-processing-information">Package-generated processing information<a class="anchor" aria-label="anchor" href="#package-generated-processing-information"></a>
@@ -459,10 +459,11 @@ key nor a deduplication instruction; two attempted inputs with the same
 filename or digest still have distinct <code>file_id</code> values.
 Hashing mechanics and cost remain open. For the current one-file
 function, <code>sha256</code> is <code>NULL</code>; hashing remains for
-later implementation. <code>success</code> means the currently supported
-source subset was materialized; <code>failed</code> means it was not.
-Neither status certifies compliance or complete field coverage, and a
-finding need not cause failure. A failed one-file extraction leaves no
+later implementation. <code>success</code> means the extraction
+operation completed for the currently supported subset, possibly with
+recoverable conversion findings; <code>failed</code> means meaningful
+extraction did not complete. Neither status certifies compliance or
+complete field coverage. A failed one-file extraction leaves no
 source-derived rows or successful-file summaries; broader recovery
 policy remains for implementation.</p>
 </div>
@@ -527,8 +528,8 @@ successful file with no contract provisions has
 <code>row_count = 0</code>. An absent row for a failed file must not be
 interpreted as a zero count. Counts are of actual materialized
 occurrences, not unique real-world entities, expected source records,
-completeness, or conformance. Count collection mechanics remain
-open.</p>
+completeness, or conformance. The current extractor calculates each
+count from the corresponding materialized relation.</p>
 </div>
 <div class="section level3">
 <h3 id="diagnostic">
@@ -593,14 +594,15 @@ indices, such as
 This differs from the generic <code>[]</code> source paths in the
 definitions below. <code>source_path</code> is <code>NULL</code> for
 file-wide findings or when no specific location can reasonably be
-determined. This allows context for information that was not
-materialized without adding nullable FKs to every source relation. An
-empty <code>diagnostic</code> relation means only that no findings were
-recorded; it does <strong>not</strong> certify CMS schema or dictionary
-conformance, regulatory compliance, exhaustive checking, or analytical
-accuracy. This model does not define severity, codes, categories,
-timestamps, occurrence counts, or a validation engine. Which
-circumstances merit findings is left to processing experience.</p>
+determined. The current one-file extractor records failed numeric
+conversions at their field paths while retaining the affected records,
+plus one file-wide coverage finding. An empty <code>diagnostic</code>
+relation means only that no findings were recorded; it does
+<strong>not</strong> certify CMS schema or dictionary conformance,
+regulatory compliance, exhaustive checking, or analytical accuracy. This
+model does not define severity, codes, categories, timestamps,
+occurrence counts, or a validation engine. Which circumstances merit
+findings is left to processing experience.</p>
 </div>
 </div>
 <div class="section level2">
@@ -989,7 +991,7 @@ and FK:</strong> (<code>file_id</code>, <code>service_id</code>) →
 </tr>
 <tr class="odd">
 <td><code>drug_unit</code></td>
-<td>DECIMAL</td>
+<td>NUMERIC</td>
 <td><code>unit</code></td>
 <td>CMS-required within object</td>
 <td>Reported drug unit value</td>
@@ -1141,28 +1143,28 @@ prices.</p>
 </tr>
 <tr class="odd">
 <td><code>gross_charge</code></td>
-<td>DECIMAL</td>
+<td>NUMERIC</td>
 <td><code>gross_charge</code></td>
 <td>Optional</td>
 <td>Undiscounted chargemaster amount</td>
 </tr>
 <tr class="even">
 <td><code>discounted_cash</code></td>
-<td>DECIMAL</td>
+<td>NUMERIC</td>
 <td><code>discounted_cash</code></td>
 <td>Optional</td>
 <td>Cash-paying individual’s charge</td>
 </tr>
 <tr class="odd">
 <td><code>minimum</code></td>
-<td>DECIMAL</td>
+<td>NUMERIC</td>
 <td><code>minimum</code></td>
 <td>Conditional</td>
 <td>De-identified minimum negotiated <strong>dollar</strong> charge</td>
 </tr>
 <tr class="even">
 <td><code>maximum</code></td>
-<td>DECIMAL</td>
+<td>NUMERIC</td>
 <td><code>maximum</code></td>
 <td>Conditional</td>
 <td>De-identified maximum negotiated <strong>dollar</strong> charge</td>
@@ -1350,14 +1352,14 @@ charge. <strong>Source path:</strong>
 </tr>
 <tr class="even">
 <td><code>standard_charge_dollar</code></td>
-<td>DECIMAL</td>
+<td>NUMERIC</td>
 <td><code>standard_charge_dollar</code></td>
 <td>Conditional</td>
 <td>Negotiated dollar amount</td>
 </tr>
 <tr class="odd">
 <td><code>standard_charge_percentage</code></td>
-<td>DECIMAL</td>
+<td>NUMERIC</td>
 <td><code>standard_charge_percentage</code></td>
 <td>Conditional</td>
 <td>Negotiated percentage, e.g. <code>70.5</code> for 70.5%</td>
@@ -1371,21 +1373,21 @@ charge. <strong>Source path:</strong>
 </tr>
 <tr class="odd">
 <td><code>median_amount</code></td>
-<td>DECIMAL</td>
+<td>NUMERIC</td>
 <td><code>median_amount</code></td>
 <td>Conditional</td>
 <td>Historical median total allowed amount</td>
 </tr>
 <tr class="even">
 <td><code>percentile_10_amount</code></td>
-<td>DECIMAL</td>
+<td>NUMERIC</td>
 <td><code>10th_percentile</code></td>
 <td>Conditional</td>
 <td>Historical 10th-percentile total allowed amount</td>
 </tr>
 <tr class="odd">
 <td><code>percentile_90_amount</code></td>
-<td>DECIMAL</td>
+<td>NUMERIC</td>
 <td><code>90th_percentile</code></td>
 <td>Conditional</td>
 <td>Historical 90th-percentile total allowed amount</td>
@@ -1605,10 +1607,13 @@ DuckDB types and keys, but populates only the core
 <code><a href="../reference/mrf_parse.html">mrf_parse()</a></code> help. Its <code>file_summary</code> counts
 materialized rows, and a file-wide diagnostic explains that unpopulated
 relations and <code>NULL</code> fields do not establish source absence.
-The logical contract and shared diagram remain the authority for the
-complete intended database. Inspection, remaining extraction coverage,
-SHA-256 provenance, broader irregular-source policies, and multi-file
-operation remain for later development.</p>
+For currently extracted numeric fields, an unconvertible or non-finite
+present value becomes <code>NULL</code> with a field-path diagnostic;
+the extraction can still succeed. The logical contract and shared
+diagram remain the authority for the complete intended database.
+Inspection, remaining extraction coverage, SHA-256 provenance, broader
+irregular-source policies, and multi-file operation remain for later
+development.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

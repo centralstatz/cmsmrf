@@ -74,6 +74,13 @@ values, and processing failures explicitly through appropriate
 diagnostics. Distinguish source nonconformance from package limitations
 and extraction failures.
 
+Prefer ordinary parsing and type conversion for expected source fields
+over restrictive validation. A recoverable value conversion problem
+should retain other usable source information and be recorded as a
+finding; it should not automatically terminate extraction. Reserve
+file-level failure for conditions that prevent meaningful processing or
+safe database creation.
+
 Do not introduce unsupported analytical assumptions into source-faithful
 representations. In particular, do not equate a source record or
 repeated billing code with a unique interchangeable real-world service,
