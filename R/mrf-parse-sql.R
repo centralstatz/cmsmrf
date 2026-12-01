@@ -40,14 +40,16 @@ mrf_root_context <- function(con, reader, inspection = FALSE) {
   }
   columns <- paste0(base, ",",
     "license_information:'STRUCT(state VARCHAR, license_number VARCHAR)',",
-    "attestation:'STRUCT(attestation VARCHAR, confirm_attestation BOOLEAN, attester_name VARCHAR)'")
+    "attestation:'STRUCT(attestation VARCHAR, confirm_attestation BOOLEAN, attester_name VARCHAR)',",
+    "financial_aid_policy:'VARCHAR'")
   DBI::dbGetQuery(con, paste0("
     SELECT hospital_name, last_updated_on, version,
            license_information.state AS license_state,
            license_information.license_number AS license_number,
            attestation.attestation AS attestation_text,
            attestation.confirm_attestation AS confirm_attestation,
-           attestation.attester_name AS attester_name
+           attestation.attester_name AS attester_name,
+           financial_aid_policy
     FROM ", reader(columns)))
 }
 
@@ -66,16 +68,18 @@ mrf_insert_core <- function(con, path, file_size_bytes, file_id) {
     INSERT INTO mrf_file (
       file_id, hospital_name, last_updated_on, declared_version,
       license_state, license_number, attestation_text,
-      confirm_attestation, attester_name
+      confirm_attestation, attester_name, financial_aid_policy
     )
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
     params = c(list(file_id), unname(lapply(root[c(
       "hospital_name", "last_updated_on", "version", "license_state",
       "license_number", "attestation_text", "confirm_attestation",
-      "attester_name"
+      "attester_name", "financial_aid_policy"
     )], `[[`, 1L))))
 
   mrf_insert_file_context(con, reader, file_id)
+  mrf_insert_contract_provision(con, reader, file_id)
+  mrf_insert_modifier(con, reader, file_id)
 
   DBI::dbExecute(con, sprintf("
     INSERT INTO service (file_id, service_id, description)
@@ -125,6 +129,7 @@ mrf_insert_core <- function(con, path, file_size_bytes, file_id) {
       FROM services
     )
     SELECT service_id, charge_id, c.setting,
+           c.additional_generic_notes, c.billing_class, c.modifier_code,
            c.gross_charge AS gross_raw,
            TRY_CAST(c.gross_charge AS DOUBLE) AS gross_value,
            c.discounted_cash AS cash_raw,
@@ -137,19 +142,23 @@ mrf_insert_core <- function(con, path, file_size_bytes, file_id) {
       "standard_charge_information:",
       "'STRUCT(standard_charges STRUCT(",
       "setting VARCHAR, gross_charge VARCHAR, discounted_cash VARCHAR,",
-      "minimum VARCHAR, maximum VARCHAR)[])[]'"
+      "minimum VARCHAR, maximum VARCHAR,",
+      "additional_generic_notes VARCHAR, billing_class VARCHAR,",
+      "modifier_code VARCHAR[])[])[]'"
     ))))
 
   DBI::dbExecute(con, sprintf("
     INSERT INTO charge (
       file_id, service_id, charge_id, setting,
-      gross_charge, discounted_cash, minimum, maximum
+      gross_charge, discounted_cash, minimum, maximum,
+      additional_generic_notes, billing_class
     )
     SELECT %d, service_id, charge_id, setting,
            CASE WHEN isfinite(gross_value) THEN gross_value END,
            CASE WHEN isfinite(cash_value) THEN cash_value END,
            CASE WHEN isfinite(minimum_value) THEN minimum_value END,
-           CASE WHEN isfinite(maximum_value) THEN maximum_value END
+           CASE WHEN isfinite(maximum_value) THEN maximum_value END,
+           additional_generic_notes, billing_class
     FROM mrf_charge_input", file_id))
 
   # Missing values generate no finding. Failed or non-finite conversions
@@ -175,6 +184,7 @@ mrf_insert_core <- function(con, path, file_size_bytes, file_id) {
            'Could not convert source value to a finite numeric value; stored as NULL. Value: ' ||
              left(raw, 80)
     FROM invalid", file_id, file_id))
+  mrf_insert_charge_modifier(con, file_id)
   DBI::dbExecute(con, "DROP TABLE mrf_charge_input")
 
   # Payer terms are a separate source grain. Keep each negotiated form in its
@@ -202,13 +212,22 @@ mrf_insert_core <- function(con, path, file_size_bytes, file_id) {
            TRY_CAST(p.standard_charge_dollar AS DOUBLE) AS dollar_value,
            p.standard_charge_percentage AS percentage_raw,
            TRY_CAST(p.standard_charge_percentage AS DOUBLE) AS percentage_value,
-           p.standard_charge_algorithm, p.count AS allowed_amount_count
+           p.standard_charge_algorithm,
+           p.median_amount AS median_raw,
+           TRY_CAST(p.median_amount AS DOUBLE) AS median_value,
+           p.\"10th_percentile\" AS percentile_10_raw,
+           TRY_CAST(p.\"10th_percentile\" AS DOUBLE) AS percentile_10_value,
+           p.\"90th_percentile\" AS percentile_90_raw,
+           TRY_CAST(p.\"90th_percentile\" AS DOUBLE) AS percentile_90_value,
+           p.count AS allowed_amount_count, p.additional_payer_notes
     FROM payers", reader(paste0(
       "standard_charge_information:",
       "'STRUCT(standard_charges STRUCT(payers_information STRUCT(",
       "payer_name VARCHAR, plan_name VARCHAR, methodology VARCHAR,",
       "standard_charge_dollar VARCHAR, standard_charge_percentage VARCHAR,",
-      "standard_charge_algorithm VARCHAR, count VARCHAR)[])[])[]'"
+      "standard_charge_algorithm VARCHAR, median_amount VARCHAR,",
+      "\"10th_percentile\" VARCHAR, \"90th_percentile\" VARCHAR,",
+      "count VARCHAR, additional_payer_notes VARCHAR)[])[])[]'"
     ))))
 
   DBI::dbExecute(con, sprintf("
@@ -216,13 +235,19 @@ mrf_insert_core <- function(con, path, file_size_bytes, file_id) {
       file_id, service_id, charge_id, payer_id,
       payer_name, plan_name, methodology,
       standard_charge_dollar, standard_charge_percentage,
-      standard_charge_algorithm, allowed_amount_count
+      standard_charge_algorithm, median_amount,
+      percentile_10_amount, percentile_90_amount,
+      allowed_amount_count, additional_payer_notes
     )
     SELECT %d, service_id, charge_id, payer_id,
            payer_name, plan_name, methodology,
            CASE WHEN isfinite(dollar_value) THEN dollar_value END,
            CASE WHEN isfinite(percentage_value) THEN percentage_value END,
-           standard_charge_algorithm, allowed_amount_count
+           standard_charge_algorithm,
+           CASE WHEN isfinite(median_value) THEN median_value END,
+           CASE WHEN isfinite(percentile_10_value) THEN percentile_10_value END,
+           CASE WHEN isfinite(percentile_90_value) THEN percentile_90_value END,
+           allowed_amount_count, additional_payer_notes
     FROM mrf_payer_input", file_id))
 
   DBI::dbExecute(con, sprintf("
@@ -231,9 +256,12 @@ mrf_insert_core <- function(con, path, file_size_bytes, file_id) {
       SELECT service_id, charge_id, payer_id, field, raw
       FROM (
         SELECT service_id, charge_id, payer_id,
-               unnest(['standard_charge_dollar', 'standard_charge_percentage']) AS field,
-               unnest([dollar_raw, percentage_raw]) AS raw,
-               unnest([dollar_value, percentage_value]) AS converted
+               unnest(['standard_charge_dollar', 'standard_charge_percentage',
+                       'median_amount', '10th_percentile', '90th_percentile']) AS field,
+               unnest([dollar_raw, percentage_raw, median_raw,
+                       percentile_10_raw, percentile_90_raw]) AS raw,
+               unnest([dollar_value, percentage_value, median_value,
+                       percentile_10_value, percentile_90_value]) AS converted
         FROM mrf_payer_input
       )
       WHERE raw IS NOT NULL AND (converted IS NULL OR NOT isfinite(converted))
@@ -248,6 +276,121 @@ mrf_insert_core <- function(con, path, file_size_bytes, file_id) {
              left(raw, 80)
     FROM invalid", file_id, file_id))
   DBI::dbExecute(con, "DROP TABLE mrf_payer_input")
+  invisible(NULL)
+}
+
+# Dictionary-defined root provisions are separate occurrences, not joins to
+# payer terms with matching labels.
+mrf_insert_contract_provision <- function(con, reader, file_id) {
+  DBI::dbExecute(con, sprintf("
+    INSERT INTO contract_provision
+      (file_id, provision_id, payer_name, plan_name, provisions)
+    WITH provisions AS (
+      SELECT generate_subscripts(general_contract_provisions, 1) AS provision_id,
+             unnest(general_contract_provisions) AS p
+      FROM %s
+    )
+    SELECT %d, provision_id, p.payer_name, p.plan_name, p.provisions
+    FROM provisions", reader(paste0(
+      "general_contract_provisions:",
+      "'STRUCT(payer_name VARCHAR, plan_name VARCHAR, provisions VARCHAR)[]'"
+    )), file_id))
+  invisible(NULL)
+}
+
+# Retain root modifier definitions before inserting charge references, so the
+# optional file-scoped foreign key can resolve to an existing parent row.
+mrf_insert_modifier <- function(con, reader, file_id) {
+  DBI::dbExecute(con, sprintf("
+    CREATE TEMP TABLE mrf_modifier_input AS
+    SELECT generate_subscripts(modifier_information, 1) AS modifier_id,
+           unnest(modifier_information) AS m
+    FROM %s", reader(paste0(
+      "modifier_information:'STRUCT(code VARCHAR, description VARCHAR,",
+      "setting VARCHAR, modifier_payer_information STRUCT(",
+      "payer_name VARCHAR, plan_name VARCHAR, description VARCHAR)[])[]'"
+    ))))
+  DBI::dbExecute(con, sprintf("
+    INSERT INTO modifier (file_id, modifier_id, modifier_code, description, setting)
+    SELECT %d, modifier_id, m.code, m.description, m.setting
+    FROM mrf_modifier_input", file_id))
+  DBI::dbExecute(con, sprintf("
+    INSERT INTO modifier_payer
+      (file_id, modifier_id, modifier_payer_id,
+       payer_name, plan_name, description)
+    WITH payers AS (
+      SELECT modifier_id,
+             generate_subscripts(m.modifier_payer_information, 1) AS modifier_payer_id,
+             unnest(m.modifier_payer_information) AS p
+      FROM mrf_modifier_input
+    )
+    SELECT %d, modifier_id, modifier_payer_id,
+           p.payer_name, p.plan_name, p.description
+    FROM payers", file_id))
+  DBI::dbExecute(con, "DROP TABLE mrf_modifier_input")
+  invisible(NULL)
+}
+
+# Expand the charge's modifier array independently of payer terms. Group root
+# definitions before joining so duplicate codes cannot multiply references.
+mrf_insert_charge_modifier <- function(con, file_id) {
+  DBI::dbExecute(con, sprintf("
+    CREATE TEMP TABLE mrf_modifier_ref_input AS
+    WITH refs AS (
+      SELECT service_id, charge_id,
+             generate_subscripts(modifier_code, 1) AS modifier_ref_id,
+             unnest(modifier_code) AS code
+      FROM mrf_charge_input
+    ), definitions AS (
+      SELECT modifier_code, COUNT(*) AS definition_count,
+             MIN(modifier_id) AS definition_id
+      FROM modifier
+      WHERE file_id = %d AND modifier_code IS NOT NULL
+      GROUP BY modifier_code
+    )
+    SELECT refs.*, definitions.definition_count,
+           CASE WHEN definitions.definition_count = 1
+                THEN definitions.definition_id END AS modifier_id
+    FROM refs
+    LEFT JOIN definitions ON refs.code = definitions.modifier_code", file_id))
+  DBI::dbExecute(con, sprintf("
+    INSERT INTO charge_modifier
+      (file_id, service_id, charge_id, modifier_ref_id,
+       modifier_code, modifier_id)
+    SELECT %d, service_id, charge_id, modifier_ref_id, code, modifier_id
+    FROM mrf_modifier_ref_input", file_id))
+
+  # One finding per unresolved code and reason, with a representative source
+  # position and occurrence count, avoids repeating the same message at scale.
+  DBI::dbExecute(con, sprintf("
+    INSERT INTO diagnostic (file_id, diagnostic_id, source_path, message)
+    WITH unresolved AS (
+      SELECT code,
+             CASE WHEN definition_count IS NULL THEN 'missing'
+                  ELSE 'ambiguous' END AS reason,
+             MIN('standard_charge_information[' || service_id ||
+               '].standard_charges[' || charge_id ||
+               '].modifier_code[' || modifier_ref_id || ']') AS source_path,
+             COUNT(*) AS reference_count,
+             MAX(definition_count) AS definition_count
+      FROM mrf_modifier_ref_input
+      WHERE modifier_id IS NULL
+      GROUP BY code, reason
+    )
+    SELECT %d,
+           row_number() OVER (ORDER BY code NULLS FIRST) +
+             COALESCE((SELECT MAX(diagnostic_id) FROM diagnostic WHERE file_id = %d), 0),
+           source_path,
+           CASE WHEN reason = 'missing' THEN
+             'No root modifier definition matches code ' ||
+               left(COALESCE(code, '<NULL>'), 80) || '; '
+           ELSE
+             definition_count || ' root modifier definitions match code ' ||
+               left(COALESCE(code, '<NULL>'), 80) || '; '
+           END || reference_count ||
+             ' charge reference(s) retained without modifier_id.'
+    FROM unresolved", file_id, file_id))
+  DBI::dbExecute(con, "DROP TABLE mrf_modifier_ref_input")
   invisible(NULL)
 }
 

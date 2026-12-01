@@ -89,7 +89,7 @@ test_that("one-file and ordered multi-file databases have invariant schemas and 
       FROM diagnostic WHERE file_id = ?", params = list(file_id))
     expect_equal(findings$diagnostic_id, 1L)
     expect_true(is.na(findings$source_path))
-    expect_match(findings$message, "not yet extracted")
+    expect_match(findings$message, "SHA-256 provenance is not yet collected")
   }
   expect_equal(DBI::dbGetQuery(cons[[3]], "
     SELECT count(*) AS n FROM service_code c

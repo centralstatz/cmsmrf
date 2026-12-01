@@ -49,8 +49,9 @@ development. It does not assess whether an individual hospital file
 conforms to that specification.
 
 `mrf_inspect()` reports a small source overview. `mrf_parse()` extracts
-a documented subset of one or more local HPT JSON v3 files, in the
-supplied order, into one persistent DuckDB database. For example:
+the approved source fields and relations from one or more local HPT JSON
+v3 files, in the supplied order, into one persistent DuckDB database.
+For example:
 
 ``` r
 path <- system.file("examples", "hospital-basic.json", package = "cmsmrf")
@@ -62,6 +63,8 @@ cmsmrf::mrf_parse(paths, database, quiet = TRUE)
 con <- DBI::dbConnect(duckdb::duckdb(), dbdir = database, read_only = TRUE)
 DBI::dbGetQuery(con, "SELECT file_id, file_name, status FROM source_file ORDER BY file_id")
 DBI::dbGetQuery(con, "SELECT file_id, hospital_name FROM mrf_file ORDER BY file_id")
+DBI::dbGetQuery(con, "SELECT file_id, provision_id, provisions FROM contract_provision")
+DBI::dbGetQuery(con, "SELECT file_id, modifier_code, modifier_id FROM charge_modifier")
 DBI::dbGetQuery(con, "SELECT file_id, relation_name, row_count FROM file_summary WHERE relation_name = 'service' ORDER BY file_id")
 DBI::dbGetQuery(con, "SELECT file_id, diagnostic_id, message FROM diagnostic ORDER BY file_id, diagnostic_id")
 DBI::dbDisconnect(con)
@@ -75,15 +78,17 @@ without partial source rows or summaries; later inputs continue when the
 database remains usable. A completed operation returns the database path
 even when every input fails. Extraction success means that the supported
 operations completed, not that the source conforms to CMS requirements.
-This development-stage extraction populates core fields in eight source
-relations: file, location, NPI, service, optional drug, code, charge,
-and payer. Numeric values use ordinary double-precision conversion; an
+All 12 approved source relations and their documented fields now have
+extraction paths, including optional contract provisions, modifier
+definitions and references, notes, and historical allowed-amount
+statistics. Numeric values use ordinary double-precision conversion; an
 unconvertible value becomes `NULL` with a field-level diagnostic while
-other usable information remains available. Four other source relations
-and some fields are not yet extracted, so an empty table or `NULL` value
-need not mean source absence. A file-wide diagnostic records this
-coverage limit. `file_summary` counts rows actually materialized per
-successful file, including zeros.
+other usable information remains available. An unresolved modifier
+reference retains its original code and a `NULL` link, with a concise
+finding. The temporary file-wide development diagnostic now records
+pending SHA-256 provenance and final diagnostic reconciliation.
+`file_summary` counts rows actually materialized per successful file,
+including zeros.
 
 ## Data model
 
@@ -105,8 +110,7 @@ Model](https://centralstatz.github.io/cmsmrf/articles/data-model.html)
 vignette is the authoritative contract for grains, fields, keys, CMS
 source mappings, processing information, and interpretation limits. From
 an installed package, open it with
-`vignette("data-model", package = "cmsmrf")`. The implemented extraction
-currently populates only the core subset described above.
+`vignette("data-model", package = "cmsmrf")`.
 
 ## Fictional example files
 
@@ -124,18 +128,18 @@ system.file("examples", "hospital-detailed.json", package = "cmsmrf")
 ```
 
 Both files can be inspected with `mrf_inspect()` and extracted
-individually or together with `mrf_parse()`. Complete extraction remains
-planned.
+individually or together with `mrf_parse()`. SHA-256 provenance, final
+diagnostic policy, and broader operational review remain planned.
 
 ## Planned initial release
 
 The intended **v0.0.1** release focuses on HPT files in the JSON v3
 format. The source-aware relational model, fictional examples,
-lightweight inspection, and a partial one-file or multi-file extraction
-path are available. Complete source coverage, broader operational
-handling, and the final public workflow remain planned. CSV layouts,
-Transparency in Coverage files, and other CMS specification families are
-outside the initial release scope.
+lightweight inspection, and one-file or multi-file extraction across the
+approved source model are available. Provenance completion, diagnostic
+and operational review, and the final public workflow remain planned.
+CSV layouts, Transparency in Coverage files, and other CMS specification
+families are outside the initial release scope.
 
 Development takes place in the [cmsmrf
 repository](https://github.com/centralstatz/cmsmrf). The [package

@@ -15,11 +15,14 @@
 #' identifies attempted inputs in one-based order; source records retain
 #' file-scoped positional keys. The vignette gives grains, columns, logical
 #' types, keys, JSON mappings, pricing meanings, and limitations against the
-#' pinned CMS schema and dictionary returned by [mrf_specification()]. The
-#' [mrf_parse()] creates the complete database structure from one or more local
-#' JSON v3 sources and populates core file, location, NPI, service, drug, code,
-#' charge, and payer fields. Other source fields and relations remain for later increments;
-#' empty output is not proof of source absence at this development stage.
+#' pinned CMS schema and dictionary returned by [mrf_specification()].
+#' [mrf_parse()] creates this database structure from one or more local JSON v3
+#' sources and populates all approved source fields and relations. The
+#' conditional `charge_modifier.modifier_id` link is populated only for a
+#' unique same-file root code match; unresolved source references remain with
+#' a `NULL` link and a finding. SHA-256 provenance and final diagnostic policy
+#' remain for later increments. Empty optional relations do not establish CMS
+#' conformance.
 #'
 #' Open the full contract from an installed package with
 #' `vignette("data-model", package = "cmsmrf")`, or read it on the

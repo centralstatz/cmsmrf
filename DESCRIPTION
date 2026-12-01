@@ -9,9 +9,10 @@ Description: A developing R package for understanding and using healthcare
     price transparency machine-readable files specified by the Centers for
     Medicare & Medicaid Services (CMS). Provides a static reference to the
     Hospital Price Transparency JSON v3 specification, documents a relational
-    data model, offers lightweight source inspection, and provides partial
-    extraction of one or more files to a persistent DuckDB database.
-    Complete source extraction remains in development.
+    data model, offers lightweight source inspection, and extracts the
+    approved source fields and relations from one or more files into a
+    persistent DuckDB database. Provenance and operational behavior remain
+    in development.
 License: Apache License (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

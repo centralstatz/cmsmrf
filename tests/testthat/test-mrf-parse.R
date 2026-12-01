@@ -18,6 +18,8 @@ test_that("both examples produce persistent core rows and honest summaries", {
                    detailed = c(1L, 4L, 7L, 5L, 7L))
   context_expected <- list(basic = c(1L, 1L, 0L),
                            detailed = c(2L, 2L, 1L))
+  remaining_expected <- list(basic = c(0L, 0L, 0L, 0L),
+                             detailed = c(1L, 1L, 1L, 2L))
   for (name in names(expected)) {
     output <- tempfile(fileext = ".duckdb")
     result <- mrf_parse(example_path(name), output, quiet = TRUE)
@@ -34,8 +36,9 @@ test_that("both examples produce persistent core rows and honest summaries", {
                  as.numeric(expected[[name]]))
     expect_equal(unname(counts[c("file_location", "file_npi", "service_drug")]),
                  as.numeric(context_expected[[name]]))
-    expect_true(all(counts[c("contract_provision", "charge_modifier",
-                             "modifier", "modifier_payer")] == 0))
+    expect_equal(unname(counts[c("contract_provision", "charge_modifier",
+                                 "modifier", "modifier_payer")]),
+                 as.numeric(remaining_expected[[name]]))
     summary <- DBI::dbGetQuery(con, "SELECT relation_name, row_count FROM file_summary")
     expect_setequal(summary$relation_name, source_relations)
     expect_equal(setNames(as.numeric(summary$row_count), summary$relation_name)[source_relations],
@@ -46,7 +49,7 @@ test_that("both examples produce persistent core rows and honest summaries", {
     findings <- DBI::dbGetQuery(con, "SELECT source_path, message FROM diagnostic")
     expect_equal(nrow(findings), 1L)
     expect_true(is.na(findings$source_path))
-    expect_match(findings$message, "not yet extracted")
+    expect_match(findings$message, "SHA-256 provenance is not yet collected")
     expect_true(is.na(DBI::dbGetQuery(con, "SELECT sha256 FROM source_file")$sha256))
     DBI::dbDisconnect(con)
   }
@@ -102,7 +105,7 @@ test_that("unequal location arrays keep the unmatched position", {
   expect_equal(findings$diagnostic_id, 1:2)
   expect_true(all(is.na(findings$source_path)))
   expect_match(findings$message[[1L]], "unmatched positions")
-  expect_match(findings$message[[2L]], "not yet extracted")
+  expect_match(findings$message[[2L]], "SHA-256 provenance is not yet collected")
 })
 
 test_that("an extra address also survives positional pairing", {
@@ -231,8 +234,6 @@ test_that("detailed source positions, sibling arrays, and price forms survive", 
   expect_equal(as.numeric(charges$gross_charge[[1L]]), 1800)
   expect_true(is.na(charges$gross_charge[[2L]]))
   expect_equal(charges$setting[[2L]], "inpatient")
-  expect_true(all(is.na(DBI::dbGetQuery(con,
-    "SELECT billing_class FROM charge")$billing_class)))
   payers <- DBI::dbGetQuery(con, "SELECT service_id, charge_id, payer_id,
     standard_charge_dollar, standard_charge_percentage,
     standard_charge_algorithm, allowed_amount_count

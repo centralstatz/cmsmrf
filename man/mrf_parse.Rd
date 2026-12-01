@@ -20,19 +20,19 @@ Invisibly, the normalized output database path when the operation
 completes, including when individual attempted files failed.
 }
 \description{
-Create the documented 16-table database and populate the current Stage 3
-source subset from one or more local Hospital Price Transparency JSON v3
+Create the documented 16-table database and populate the approved
+source-derived model from one or more local Hospital Price Transparency JSON v3
 files in the supplied order.
-This is a working development-stage extraction path, not the complete
-v0.0.1 extraction scope or a CMS compliance assessment.
+This is a working development-stage extraction path, not a CMS compliance
+assessment. SHA-256 provenance and final diagnostic policy remain in development.
 }
 \details{
 The database has all 16 relations and columns in the
-\link[=cmsmrf-model]{data model}. Extraction currently populates core file,
-location, NPI, service, optional drug, service-code, charge, and payer-charge
-fields. Other model fields and four source relations remain unimplemented.
-A file-wide diagnostic explains this limit; empty tables and \code{NULL} columns
-do not establish that the source omitted unimplemented information.
+\link[=cmsmrf-model]{data model}. Extraction populates the approved source fields
+and relations, including contract provisions, modifier definitions and
+references, notes, billing class, and historical allowed-amount statistics.
+A temporary file-wide development diagnostic records that SHA-256
+provenance and final diagnostic reconciliation remain pending.
 One \code{database_metadata} row describes the operation. Each input receives
 its one-based position as \code{file_id}, even after an earlier failed attempt;
 repeated paths are separate attempts. \code{source_file} records each attempted

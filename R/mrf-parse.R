@@ -8,11 +8,11 @@ mrf_source_path <- function(path) {
 
 #' Extract HPT JSON sources into a DuckDB database
 #'
-#' Create the documented 16-table database and populate the current Stage 3
-#' source subset from one or more local Hospital Price Transparency JSON v3
+#' Create the documented 16-table database and populate the approved
+#' source-derived model from one or more local Hospital Price Transparency JSON v3
 #' files in the supplied order.
-#' This is a working development-stage extraction path, not the complete
-#' v0.0.1 extraction scope or a CMS compliance assessment.
+#' This is a working development-stage extraction path, not a CMS compliance
+#' assessment. SHA-256 provenance and final diagnostic policy remain in development.
 #'
 #' @param path Nonempty ordered character vector of local JSON file paths.
 #'   Each entry is an attempted file, including inaccessible or repeated paths.
@@ -22,11 +22,11 @@ mrf_source_path <- function(path) {
 #'
 #' @details
 #' The database has all 16 relations and columns in the
-#' [data model][cmsmrf-model]. Extraction currently populates core file,
-#' location, NPI, service, optional drug, service-code, charge, and payer-charge
-#' fields. Other model fields and four source relations remain unimplemented.
-#' A file-wide diagnostic explains this limit; empty tables and `NULL` columns
-#' do not establish that the source omitted unimplemented information.
+#' [data model][cmsmrf-model]. Extraction populates the approved source fields
+#' and relations, including contract provisions, modifier definitions and
+#' references, notes, billing class, and historical allowed-amount statistics.
+#' A temporary file-wide development diagnostic records that SHA-256
+#' provenance and final diagnostic reconciliation remain pending.
 #' One `database_metadata` row describes the operation. Each input receives
 #' its one-based position as `file_id`, even after an earlier failed attempt;
 #' repeated paths are separate attempts. `source_file` records each attempted
@@ -144,11 +144,9 @@ mrf_process_file <- function(con, path, file_id, total, quiet) {
     mrf_insert_core(con, source_path, file_size, file_id)
     mrf_add_summaries(con, file_id)
     mrf_add_diagnostic(con, file_id, paste(
-      "Stage 3 currently materializes core mrf_file, file_location,",
-      "file_npi, service, service_drug, service_code, charge, and",
-      "payer_charge fields. Other model fields and four source relations",
-      "are not yet extracted; empty relations and NULL values",
-      "do not prove source absence. SHA-256 is not yet collected."
+      "The approved HPT JSON v3 source fields and relations are materialized.",
+      "SHA-256 provenance is not yet collected, and final diagnostic policy",
+      "remains in development. Success does not certify CMS conformance."
     ))
     DBI::dbExecute(con, "
       UPDATE source_file SET status = 'success' WHERE file_id = ?",
