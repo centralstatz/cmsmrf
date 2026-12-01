@@ -28,7 +28,7 @@ remotes::install_github("centralstatz/cmsmrf")
 
 ## Current status
 
-The package is at development version `0.0.0.9000` and has not been released on CRAN. The currently implemented public function, `mrf_specification()`, returns the package's static reference to the CMS Hospital Price Transparency (HPT) JSON v3 schema and data dictionary:
+The package is at development version `0.0.0.9000` and has not been released on CRAN. `mrf_specification()` returns the package's static reference to the CMS Hospital Price Transparency (HPT) JSON v3 schema and data dictionary:
 
 ```r
 cmsmrf::mrf_specification()
@@ -36,17 +36,30 @@ cmsmrf::mrf_specification()
 
 This reference identifies the specification used for package development. It does not assess whether an individual hospital file conforms to that specification.
 
+`mrf_parse()` now extracts a documented core subset of one local HPT JSON v3 file into a persistent DuckDB database. For example:
+
+```r
+path <- system.file("examples", "hospital-basic.json", package = "cmsmrf")
+database <- tempfile(fileext = ".duckdb")
+cmsmrf::mrf_parse(path, database, quiet = TRUE)
+con <- DBI::dbConnect(duckdb::duckdb(), dbdir = database, read_only = TRUE)
+DBI::dbGetQuery(con, "SELECT hospital_name FROM mrf_file")
+DBI::dbDisconnect(con)
+```
+
+This development-stage extraction fills core file, service, code, charge, and payer fields. Other model fields and relations are present but not yet extracted; empty tables and `NULL` values do not prove source absence. DuckDB may round unusually precise JSON numbers during decoding. A database diagnostic records these limits.
+
 ## Data model
 
-The planned database has 16 relations: 12 preserve source-disclosed hospital information, and four record database creation context, attempted files, per-file counts, and consequential processing findings. `source_file` identifies every attempted input; an `mrf_file` row represents its materialized JSON root. The diagram shows their relationships.
+The database has 16 relations: 12 preserve source-disclosed hospital information, and four record database creation context, attempted files, per-file counts, and consequential processing findings. `source_file` identifies every attempted input; an `mrf_file` row represents its materialized JSON root. The diagram shows their relationships.
 
 ![High-level HPT JSON relational model](vignettes/data-model.svg)
 
-The [HPT JSON Relational Data Model](https://centralstatz.github.io/cmsmrf/articles/data-model.html) vignette is the authoritative contract for grains, fields, keys, CMS source mappings, processing information, and interpretation limits. From an installed package, open it with `vignette("data-model", package = "cmsmrf")`. The model is documentation at this stage; MRF parsing and database creation are not yet available.
+The [HPT JSON Relational Data Model](https://centralstatz.github.io/cmsmrf/articles/data-model.html) vignette is the authoritative contract for grains, fields, keys, CMS source mappings, processing information, and interpretation limits. From an installed package, open it with `vignette("data-model", package = "cmsmrf")`. The implemented extraction currently populates only the core subset described above.
 
 ## Fictional example files
 
-Two independently authored HPT JSON v3 files are bundled for reading and future extraction examples. `hospital-basic.json` shows a small hospital disclosure; `hospital-detailed.json` adds repeated services, pricing forms, drugs, modifiers, and optional context. All hospital, payer, plan, and price information is fictional. Locate and open the raw files with standard R package file access:
+Two independently authored HPT JSON v3 files are bundled for reading and extraction examples. `hospital-basic.json` shows a small hospital disclosure; `hospital-detailed.json` adds repeated services, pricing forms, drugs, modifiers, and optional context. All hospital, payer, plan, and price information is fictional. Locate and open the raw files with standard R package file access:
 
 ```r
 system.file("examples", package = "cmsmrf")
@@ -54,10 +67,10 @@ system.file("examples", "hospital-basic.json", package = "cmsmrf")
 system.file("examples", "hospital-detailed.json", package = "cmsmrf")
 ```
 
-Package functions for inspecting or parsing these files are still planned.
+Both files can be extracted individually with `mrf_parse()`. File inspection and complete extraction remain planned.
 
 ## Planned initial release
 
-The intended **v0.0.1** release focuses on HPT files in the JSON v3 format. Planned capabilities include inspecting supported source files, explaining a source-aware relational model, and extracting one or more files into a persistent DuckDB database. Small fictional example MRFs and a documented workflow are also planned. These inspection and extraction capabilities are not yet available. CSV layouts, Transparency in Coverage files, and other CMS specification families are outside the initial release scope.
+The intended **v0.0.1** release focuses on HPT files in the JSON v3 format. The source-aware relational model, fictional examples, and an initial one-file extraction path are available. File inspection, complete extraction, multi-file processing, and the final public workflow remain planned. CSV layouts, Transparency in Coverage files, and other CMS specification families are outside the initial release scope.
 
 Development takes place in the [cmsmrf repository](https://github.com/centralstatz/cmsmrf). The [package website](https://centralstatz.github.io/cmsmrf/) provides the current package reference, and issues can be reported in the [issue tracker](https://github.com/centralstatz/cmsmrf/issues).

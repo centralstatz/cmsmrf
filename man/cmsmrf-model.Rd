@@ -4,7 +4,7 @@
 \alias{cmsmrf-model}
 \title{HPT JSON relational data model}
 \description{
-The planned \code{cmsmrf} database represents published CMS Hospital Price
+The \code{cmsmrf} database represents published CMS Hospital Price
 Transparency (HPT) JSON v3 disclosures through source-aware relations.
 The model preserves separate service, code, charge, payer-term, and modifier
 grains, with compact file-scoped positional keys. It does not infer unique
@@ -19,12 +19,15 @@ identifies attempted inputs in one-based order; source records retain
 file-scoped positional keys. The vignette gives grains, columns, logical
 types, keys, JSON mappings, pricing meanings, and limitations against the
 pinned CMS schema and dictionary returned by \code{\link[=mrf_specification]{mrf_specification()}}. The
-model is documented; extraction and database creation are not implemented.
+\code{\link[=mrf_parse]{mrf_parse()}} now creates the complete database structure from one local
+JSON v3 source and populates the initial file, service, code, charge, and
+payer fields. Other source fields and relations remain for later increments;
+empty output is not proof of source absence at this development stage.
 
 Open the full contract from an installed package with
 \code{vignette("data-model", package = "cmsmrf")}, or read it on the
 \href{https://centralstatz.github.io/cmsmrf/articles/data-model.html}{package website}.
 }
 \seealso{
-\code{\link[=mrf_specification]{mrf_specification()}}
+\code{\link[=mrf_specification]{mrf_specification()}}, \code{\link[=mrf_parse]{mrf_parse()}}
 }
