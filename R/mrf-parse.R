@@ -22,7 +22,7 @@ mrf_file_sha256 <- function(path) {
 #' source-derived model from one or more local Hospital Price Transparency JSON v3
 #' files in the supplied order.
 #' This is a working development-stage extraction path, not a CMS compliance
-#' assessment. Broader operational review remains in development.
+#' assessment. Integrated verification remains in development.
 #'
 #' @param path Nonempty ordered character vector of local JSON file paths.
 #'   Each entry is an attempted file, including inaccessible or repeated paths.
@@ -62,6 +62,10 @@ mrf_file_sha256 <- function(path) {
 #' database path even if some or all attempted files failed. Inspect
 #' `source_file` and `diagnostic` for individual outcomes. Database-level
 #' failures that prevent safe continuation still raise an error.
+#' The projected DuckDB JSON reader sets its object-size bound from the source
+#' byte size and refuses a bound above 4,294,967,295 bytes. This guard does not
+#' establish that every smaller file can be processed; memory and disk needs
+#' depend on its structure and the operating environment.
 #'
 #' Reopen a completed result with `DBI::dbConnect(duckdb::duckdb(),
 #' dbdir = output, read_only = TRUE)` and disconnect it with
@@ -174,8 +178,10 @@ mrf_process_file <- function(con, path, file_id, total, quiet) {
            conditionMessage(rollback_err), call. = FALSE)
     })
     reason <- strsplit(conditionMessage(err), "\n", fixed = TRUE)[[1L]][[1L]]
+    # The path may have changed since extraction began; formatting the finding
+    # must not require it to resolve again.
     if (file.exists(path)) {
-      reason <- gsub(normalizePath(path, mustWork = TRUE), file_name,
+      reason <- gsub(normalizePath(path, mustWork = FALSE), file_name,
                      reason, fixed = TRUE)
     }
     reason <- gsub(path, file_name, reason, fixed = TRUE)

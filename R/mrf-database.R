@@ -204,8 +204,8 @@ mrf_add_diagnostic <- function(con, file_id, message) {
 }
 
 mrf_add_summaries <- function(con, file_id) {
-  # A zero here is an actual materialized row count, not a claim of source
-  # absence. The file-wide coverage diagnostic explains the current limits.
+  # Count rows actually materialized in each approved source relation. Zero
+  # does not by itself certify source completeness or CMS conformance.
   relations <- c(
     "mrf_file", "file_location", "file_npi", "contract_provision",
     "service", "service_drug", "service_code", "charge",

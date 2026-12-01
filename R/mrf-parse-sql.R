@@ -56,9 +56,9 @@ mrf_root_context <- function(con, reader, inspection = FALSE) {
 mrf_insert_core <- function(con, path, file_size_bytes, file_id) {
   reader <- mrf_json_reader(con, path, file_size_bytes)
 
-  # This is a baseline guard, not the fuller inspection and irregular-source
-  # policy planned for later increments. A declared different version cannot
-  # silently enter this v3 extraction path.
+  # The supported source structure is the extraction input contract. This
+  # narrow version gate keeps a declared different version out of the v3 path;
+  # it does not assess the source against other CMS requirements.
   root <- mrf_root_context(con, reader)
   if (nrow(root) != 1L || is.na(root$version[[1L]]) ||
       root$version[[1L]] != mrf_specification()$schema_version) {

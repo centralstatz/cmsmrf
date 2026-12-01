@@ -133,8 +133,10 @@ system.file("examples", "hospital-detailed.json", package = "cmsmrf")
 ```
 
 Both files can be inspected with `mrf_inspect()` and extracted
-individually or together with `mrf_parse()`. Broader operational review
-remains planned.
+individually or together with `mrf_parse()`. Large sources may need
+substantial memory and disk space; successful extraction of two
+realistic single-root files does not establish support for arbitrary
+larger files.
 
 ## Planned initial release
 
@@ -142,7 +144,7 @@ The intended **v0.0.1** release focuses on HPT files in the JSON v3
 format. The source-aware relational model, fictional examples,
 lightweight inspection, and one-file or multi-file extraction across the
 approved source model, with file-byte fingerprints and consequential
-diagnostics, are available. Operational review and the final public
+diagnostics, are available. Integrated verification and the final public
 workflow remain planned. CSV layouts, Transparency in Coverage files,
 and other CMS specification families are outside the initial release
 scope.

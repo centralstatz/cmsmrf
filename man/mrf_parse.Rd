@@ -24,7 +24,7 @@ Create the documented 16-table database and populate the approved
 source-derived model from one or more local Hospital Price Transparency JSON v3
 files in the supplied order.
 This is a working development-stage extraction path, not a CMS compliance
-assessment. Broader operational review remains in development.
+assessment. Integrated verification remains in development.
 }
 \details{
 The database has all 16 relations and columns in the
@@ -58,6 +58,10 @@ Earlier completed files remain available. A completed operation returns its
 database path even if some or all attempted files failed. Inspect
 \code{source_file} and \code{diagnostic} for individual outcomes. Database-level
 failures that prevent safe continuation still raise an error.
+The projected DuckDB JSON reader sets its object-size bound from the source
+byte size and refuses a bound above 4,294,967,295 bytes. This guard does not
+establish that every smaller file can be processed; memory and disk needs
+depend on its structure and the operating environment.
 
 Reopen a completed result with \code{DBI::dbConnect(duckdb::duckdb(), dbdir = output, read_only = TRUE)} and disconnect it with
 \code{DBI::dbDisconnect()}. The database does not depend on the original R
