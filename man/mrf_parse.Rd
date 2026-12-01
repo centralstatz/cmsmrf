@@ -33,11 +33,11 @@ The \code{source_file} row records the attempted filename, byte size, and
 terminal status; SHA-256 collection is not yet implemented. Successful
 files have 12 \code{file_summary} rows containing actual materialized counts.
 
-Projected numeric text is cast into \code{DECIMAL(38,18)} in fixed notation;
-values outside that range fail extraction. DuckDB's JSON decoding may round
-unusually precise source literals before projection, so exact lexical
-fidelity for all JSON numbers is not yet established. On a processing
-failure after database creation,
+Numeric fields use ordinary \code{DOUBLE} conversion. A present value that
+cannot be converted to a finite number is stored as \code{NULL}, with a
+source-positioned diagnostic; other usable information is retained.
+Missing optional values do not generate conversion diagnostics. On a
+genuine processing failure after database creation,
 the database is retained with a \code{failed} source row and diagnostic, but no
 apparently complete source rows or successful-file summaries. The function
 signals an error containing the output path.

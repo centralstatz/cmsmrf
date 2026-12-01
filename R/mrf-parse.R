@@ -20,11 +20,11 @@
 #' terminal status; SHA-256 collection is not yet implemented. Successful
 #' files have 12 `file_summary` rows containing actual materialized counts.
 #'
-#' Projected numeric text is cast into `DECIMAL(38,18)` in fixed notation;
-#' values outside that range fail extraction. DuckDB's JSON decoding may round
-#' unusually precise source literals before projection, so exact lexical
-#' fidelity for all JSON numbers is not yet established. On a processing
-#' failure after database creation,
+#' Numeric fields use ordinary `DOUBLE` conversion. A present value that
+#' cannot be converted to a finite number is stored as `NULL`, with a
+#' source-positioned diagnostic; other usable information is retained.
+#' Missing optional values do not generate conversion diagnostics. On a
+#' genuine processing failure after database creation,
 #' the database is retained with a `failed` source row and diagnostic, but no
 #' apparently complete source rows or successful-file summaries. The function
 #' signals an error containing the output path.
@@ -97,8 +97,7 @@ mrf_parse <- function(path, output, quiet = FALSE) {
       "Increment 3.1 materializes only core mrf_file, service,",
       "service_code, charge, and payer_charge fields. Other model fields",
       "and relations are not yet extracted; empty relations and NULL values",
-      "do not prove source absence. High-precision JSON numbers may be",
-      "rounded by DuckDB decoding. SHA-256 is not yet collected."
+      "do not prove source absence. SHA-256 is not yet collected."
     ))
     DBI::dbExecute(con, "UPDATE source_file SET status = 'success' WHERE file_id = 1")
     DBI::dbCommit(con)
@@ -116,5 +115,5 @@ mrf_parse <- function(path, output, quiet = FALSE) {
   })
 
   if (!quiet) message("Extraction complete: ", output_path)
-  invisible(output_path)
+  invisible(normalizePath(output_path, mustWork = TRUE))
 }

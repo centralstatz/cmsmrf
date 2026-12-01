@@ -34,6 +34,8 @@ Preserve the distinctions, context, and relationships necessary to understand an
 
 Communicate information loss, unsupported structures, nonconforming values, and processing failures explicitly through appropriate diagnostics. Distinguish source nonconformance from package limitations and extraction failures.
 
+Prefer ordinary parsing and type conversion for expected source fields over restrictive validation. A recoverable value conversion problem should retain other usable source information and be recorded as a finding; it should not automatically terminate extraction. Reserve file-level failure for conditions that prevent meaningful processing or safe database creation.
+
 Do not introduce unsupported analytical assumptions into source-faithful representations. In particular, do not equate a source record or repeated billing code with a unique interchangeable real-world service, treat missing values as zero, turn unlike pricing methodologies into comparable dollar amounts without a defensible basis, or invent relationships between records.
 
 ### Transparency and interpretability

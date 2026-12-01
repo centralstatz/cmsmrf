@@ -40,8 +40,10 @@ test_that("both examples produce persistent core rows and honest summaries", {
     expect_equal(DBI::dbGetQuery(con, "SELECT file_id, status, file_name FROM source_file")$file_id, 1)
     expect_equal(DBI::dbGetQuery(con, "SELECT status FROM source_file")$status, "success")
     expect_equal(DBI::dbGetQuery(con, "SELECT count(*) AS n FROM database_metadata")$n, 1)
-    expect_match(DBI::dbGetQuery(con, "SELECT message FROM diagnostic")$message,
-                 "not yet extracted")
+    findings <- DBI::dbGetQuery(con, "SELECT source_path, message FROM diagnostic")
+    expect_equal(nrow(findings), 1L)
+    expect_true(is.na(findings$source_path))
+    expect_match(findings$message, "not yet extracted")
     expect_true(is.na(DBI::dbGetQuery(con, "SELECT sha256 FROM source_file")$sha256))
     DBI::dbDisconnect(con)
   }
@@ -107,8 +109,24 @@ test_that("schema has physical types, columns and key constraints", {
     "standard_charge_percentage", "standard_charge_algorithm",
     "median_amount", "percentile_10_amount", "percentile_90_amount",
     "allowed_amount_count", "additional_payer_notes"))
-  expect_equal(columns$column_type[columns$column_name == "standard_charge_dollar"],
-               "DECIMAL(38,18)")
+  numeric_columns <- list(
+    service_drug = "drug_unit",
+    charge = c("gross_charge", "discounted_cash", "minimum", "maximum"),
+    payer_charge = c("standard_charge_dollar", "standard_charge_percentage",
+                     "median_amount", "percentile_10_amount",
+                     "percentile_90_amount")
+  )
+  for (relation in names(numeric_columns)) {
+    types <- DBI::dbGetQuery(con, paste("DESCRIBE", relation))
+    expect_equal(types$column_type[match(numeric_columns[[relation]],
+                                         types$column_name)],
+                 rep("DOUBLE", length(numeric_columns[[relation]])))
+  }
+  expect_equal(columns$column_type[columns$column_name == "file_id"], "INTEGER")
+  expect_equal(DBI::dbGetQuery(con, "DESCRIBE source_file")$column_type[[3L]],
+               "BIGINT")
+  expect_equal(DBI::dbGetQuery(con, "DESCRIBE file_summary")$column_type[[3L]],
+               "BIGINT")
   expect_equal(DBI::dbGetQuery(con, "DESCRIBE database_metadata")$column_type[[1L]],
                "TIMESTAMP WITH TIME ZONE")
   expect_error(DBI::dbExecute(con, "INSERT INTO service (file_id, service_id)
@@ -117,15 +135,58 @@ test_that("schema has physical types, columns and key constraints", {
     (file_id, service_id, code_id) VALUES (1, 99, 1)"), "[Cc]onstraint")
 })
 
-test_that("failed parsing and failed casts leave no apparently successful rows", {
-  malformed <- test_path("fixtures", "malformed-json.json")
-  invalid_decimal <- tempfile(fileext = ".json")
+test_that("recoverable numeric issues retain records and have source paths", {
+  source <- tempfile(fileext = ".json")
   content <- readLines(example_path("basic"), warn = FALSE)
   content <- sub('"gross_charge": 82[.]0',
-                 '"gross_charge": "not-a-number"', content)
-  expect_true(any(grepl('"gross_charge": "not-a-number"', content)))
-  writeLines(content, invalid_decimal)
-  for (path in c(malformed, invalid_decimal)) {
+                 '"gross_charge": "N/A"', content)
+  content <- sub('"discounted_cash": 58[.]0',
+                 '"discounted_cash": "Infinity"', content)
+  content <- sub('"gross_charge": 240[.]0',
+                 '"gross_charge": 2.4e2', content)
+  content <- sub('"standard_charge_dollar": 52[.]0',
+                 '"standard_charge_dollar": "52.5"', content)
+  content <- sub('"standard_charge_dollar": 142[.]0',
+                 '"standard_charge_dollar": "bad-dollar"', content)
+  expect_true(any(grepl('"standard_charge_dollar": "bad-dollar"', content)))
+  writeLines(content, source)
+  output <- tempfile(fileext = ".duckdb")
+  mrf_parse(source, output, quiet = TRUE)
+  con <- open_result(output)
+  on.exit(DBI::dbDisconnect(con))
+  expect_equal(DBI::dbGetQuery(con, "SELECT status FROM source_file")$status,
+               "success")
+  charge <- DBI::dbGetQuery(con, "SELECT service_id, gross_charge,
+    discounted_cash, minimum FROM charge ORDER BY service_id")
+  expect_equal(charge$service_id, 1:2)
+  expect_true(is.na(charge$gross_charge[[1L]]))
+  expect_true(is.na(charge$discounted_cash[[1L]]))
+  expect_equal(charge$minimum[[1L]], 52)
+  expect_equal(charge$gross_charge[[2L]], 240)
+  payer <- DBI::dbGetQuery(con, "SELECT payer_name,
+    standard_charge_dollar FROM payer_charge ORDER BY service_id")
+  expect_equal(payer$payer_name[[1L]], "Fictional Cedar Health")
+  expect_equal(payer$standard_charge_dollar[[1L]], 52.5)
+  expect_true(is.na(payer$standard_charge_dollar[[2L]]))
+  findings <- DBI::dbGetQuery(con, "SELECT diagnostic_id, source_path, message
+    FROM diagnostic ORDER BY diagnostic_id")
+  expect_equal(findings$diagnostic_id, 1:4)
+  expect_setequal(na.omit(findings$source_path), c(
+    "standard_charge_information[1].standard_charges[1].gross_charge",
+    "standard_charge_information[1].standard_charges[1].discounted_cash",
+    paste0("standard_charge_information[2].standard_charges[1].",
+           "payers_information[1].standard_charge_dollar")))
+  expect_true(all(grepl("stored as NULL", findings$message[1:3], fixed = TRUE)))
+  expect_true(is.na(findings$source_path[[4L]]))
+  expect_equal(DBI::dbGetQuery(con, "SELECT row_count FROM file_summary
+    WHERE relation_name = 'charge'")$row_count, 2)
+  expect_equal(DBI::dbGetQuery(con, "SELECT row_count FROM file_summary
+    WHERE relation_name = 'payer_charge'")$row_count, 2)
+})
+
+test_that("genuine processing failures leave no apparently successful rows", {
+  for (path in c(test_path("fixtures", "malformed-json.json"),
+                 test_path("fixtures", "unsupported-declared-version.json"))) {
     output <- tempfile(fileext = ".duckdb")
     expect_error(mrf_parse(path, output, quiet = TRUE), "database retained")
     con <- open_result(output)
@@ -151,4 +212,17 @@ test_that("existing output is protected and feedback can be suppressed", {
   output2 <- tempfile(fileext = ".duckdb")
   expect_message(mrf_parse(example_path("basic"), output2),
                  "Extracting")
+})
+
+test_that("a completed database reopens without the source file", {
+  source <- tempfile(fileext = ".json")
+  file.copy(example_path("basic"), source)
+  output <- tempfile(fileext = ".duckdb")
+  result <- mrf_parse(source, output, quiet = TRUE)
+  expect_identical(result, normalizePath(output))
+  unlink(source)
+  con <- open_result(output)
+  on.exit(DBI::dbDisconnect(con))
+  expect_equal(DBI::dbGetQuery(con, "SELECT hospital_name FROM mrf_file")$hospital_name,
+               "Fictional Willowmere Community Hospital")
 })

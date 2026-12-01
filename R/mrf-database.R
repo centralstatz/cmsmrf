@@ -88,7 +88,7 @@ mrf_create_tables <- function(con) {
     CREATE TABLE service_drug (
       file_id INTEGER NOT NULL,
       service_id INTEGER NOT NULL,
-      drug_unit DECIMAL(38,18),
+      drug_unit DOUBLE,
       drug_type VARCHAR,
       PRIMARY KEY (file_id, service_id),
       FOREIGN KEY (file_id, service_id) REFERENCES service(file_id, service_id)
@@ -109,10 +109,10 @@ mrf_create_tables <- function(con) {
       service_id INTEGER NOT NULL,
       charge_id INTEGER NOT NULL,
       setting VARCHAR,
-      gross_charge DECIMAL(38,18),
-      discounted_cash DECIMAL(38,18),
-      minimum DECIMAL(38,18),
-      maximum DECIMAL(38,18),
+      gross_charge DOUBLE,
+      discounted_cash DOUBLE,
+      minimum DOUBLE,
+      maximum DOUBLE,
       additional_generic_notes VARCHAR,
       billing_class VARCHAR,
       PRIMARY KEY (file_id, service_id, charge_id),
@@ -149,12 +149,12 @@ mrf_create_tables <- function(con) {
       payer_name VARCHAR,
       plan_name VARCHAR,
       methodology VARCHAR,
-      standard_charge_dollar DECIMAL(38,18),
-      standard_charge_percentage DECIMAL(38,18),
+      standard_charge_dollar DOUBLE,
+      standard_charge_percentage DOUBLE,
       standard_charge_algorithm VARCHAR,
-      median_amount DECIMAL(38,18),
-      percentile_10_amount DECIMAL(38,18),
-      percentile_90_amount DECIMAL(38,18),
+      median_amount DOUBLE,
+      percentile_10_amount DOUBLE,
+      percentile_90_amount DOUBLE,
       allowed_amount_count VARCHAR,
       additional_payer_notes VARCHAR,
       PRIMARY KEY (file_id, service_id, charge_id, payer_id),
@@ -194,11 +194,12 @@ mrf_insert_metadata <- function(con) {
   invisible(NULL)
 }
 
-mrf_add_diagnostic <- function(con, message, diagnostic_id = 1L) {
+mrf_add_diagnostic <- function(con, message) {
   DBI::dbExecute(con, "
     INSERT INTO diagnostic (file_id, diagnostic_id, source_path, message)
-    VALUES (1, ?, NULL, ?)",
-    params = list(diagnostic_id, message))
+    SELECT 1, COALESCE(MAX(diagnostic_id), 0) + 1, NULL, ?
+    FROM diagnostic WHERE file_id = 1",
+    params = list(message))
   invisible(NULL)
 }
 

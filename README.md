@@ -61,10 +61,12 @@ DBI::dbDisconnect(con)
 ```
 
 This development-stage extraction fills core file, service, code,
-charge, and payer fields. Other model fields and relations are present
-but not yet extracted; empty tables and `NULL` values do not prove
-source absence. DuckDB may round unusually precise JSON numbers during
-decoding. A database diagnostic records these limits.
+charge, and payer fields. Numeric values use ordinary double-precision
+conversion; an unconvertible value becomes `NULL` with a field-level
+diagnostic while other usable information remains available. Other model
+fields and relations are present but not yet extracted; empty tables and
+`NULL` values do not prove source absence. A database diagnostic records
+this coverage limit.
 
 ## Data model
 

@@ -70,25 +70,11 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
       "'STRUCT(code_information STRUCT(code VARCHAR, type VARCHAR)[])[]'"
     ))))
 
-  # The projected numeric strings enter a narrow decimal helper. It rejects
-  # values outside the physical range, including exponent notation. DuckDB's
-  # JSON decoder may already have rounded unusually precise source literals.
-  DBI::dbExecute(con, "
-    CREATE TEMP MACRO mrf_decimal(value, field) AS
-      CASE
-        WHEN value IS NULL THEN NULL
-        WHEN regexp_full_match(
-          value, '^-?(0|[1-9][0-9]{0,19})([.][0-9]{1,18})?$'
-        ) AND TRY_CAST(value AS DECIMAL(38,18)) IS NOT NULL
-          THEN CAST(value AS DECIMAL(38,18))
-        ELSE error('Unrepresentable decimal in ' || field || ': ' || value)
-      END")
-
+  # Stage only the narrow charge grain inside DuckDB. The same projected
+  # values feed both materialization and conversion findings without another
+  # read of the source JSON or a transfer of records into R.
   DBI::dbExecute(con, sprintf("
-    INSERT INTO charge (
-      file_id, service_id, charge_id, setting,
-      gross_charge, discounted_cash, minimum, maximum
-    )
+    CREATE TEMP TABLE mrf_charge_input AS
     WITH services AS (
       SELECT generate_subscripts(standard_charge_information, 1) AS service_id,
              unnest(standard_charge_information) AS s
@@ -99,11 +85,15 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
              unnest(s.standard_charges) AS c
       FROM services
     )
-    SELECT 1, service_id, charge_id, c.setting,
-           mrf_decimal(c.gross_charge, 'charge.gross_charge'),
-           mrf_decimal(c.discounted_cash, 'charge.discounted_cash'),
-           mrf_decimal(c.minimum, 'charge.minimum'),
-           mrf_decimal(c.maximum, 'charge.maximum')
+    SELECT service_id, charge_id, c.setting,
+           c.gross_charge AS gross_raw,
+           TRY_CAST(c.gross_charge AS DOUBLE) AS gross_value,
+           c.discounted_cash AS cash_raw,
+           TRY_CAST(c.discounted_cash AS DOUBLE) AS cash_value,
+           c.minimum AS minimum_raw,
+           TRY_CAST(c.minimum AS DOUBLE) AS minimum_value,
+           c.maximum AS maximum_raw,
+           TRY_CAST(c.maximum AS DOUBLE) AS maximum_value
     FROM charges", reader(paste0(
       "standard_charge_information:",
       "'STRUCT(standard_charges STRUCT(",
@@ -111,13 +101,46 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
       "minimum VARCHAR, maximum VARCHAR)[])[]'"
     ))))
 
-  DBI::dbExecute(con, sprintf("
-    INSERT INTO payer_charge (
-      file_id, service_id, charge_id, payer_id,
-      payer_name, plan_name, methodology,
-      standard_charge_dollar, standard_charge_percentage,
-      standard_charge_algorithm, allowed_amount_count
+  DBI::dbExecute(con, "
+    INSERT INTO charge (
+      file_id, service_id, charge_id, setting,
+      gross_charge, discounted_cash, minimum, maximum
     )
+    SELECT 1, service_id, charge_id, setting,
+           CASE WHEN isfinite(gross_value) THEN gross_value END,
+           CASE WHEN isfinite(cash_value) THEN cash_value END,
+           CASE WHEN isfinite(minimum_value) THEN minimum_value END,
+           CASE WHEN isfinite(maximum_value) THEN maximum_value END
+    FROM mrf_charge_input")
+
+  # Missing values generate no finding. Failed or non-finite conversions
+  # retain the containing charge and receive one source-positioned finding.
+  DBI::dbExecute(con, "
+    INSERT INTO diagnostic (file_id, diagnostic_id, source_path, message)
+    WITH invalid AS (
+      SELECT service_id, charge_id, field, raw
+      FROM (
+        SELECT service_id, charge_id,
+               unnest(['gross_charge', 'discounted_cash', 'minimum', 'maximum']) AS field,
+               unnest([gross_raw, cash_raw, minimum_raw, maximum_raw]) AS raw,
+               unnest([gross_value, cash_value, minimum_value, maximum_value]) AS converted
+        FROM mrf_charge_input
+      )
+      WHERE raw IS NOT NULL AND (converted IS NULL OR NOT isfinite(converted))
+    )
+    SELECT 1,
+           row_number() OVER (ORDER BY service_id, charge_id, field),
+           'standard_charge_information[' || service_id ||
+             '].standard_charges[' || charge_id || '].' || field,
+           'Could not convert source value to a finite numeric value; stored as NULL. Value: ' ||
+             left(raw, 80)
+    FROM invalid")
+  DBI::dbExecute(con, "DROP TABLE mrf_charge_input")
+
+  # Payer terms are a separate source grain. Keep each negotiated form in its
+  # own column and preserve the dictionary's count as source text.
+  DBI::dbExecute(con, sprintf("
+    CREATE TEMP TABLE mrf_payer_input AS
     WITH services AS (
       SELECT generate_subscripts(standard_charge_information, 1) AS service_id,
              unnest(standard_charge_information) AS s
@@ -133,11 +156,13 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
              unnest(c.payers_information) AS p
       FROM charges
     )
-    SELECT 1, service_id, charge_id, payer_id,
+    SELECT service_id, charge_id, payer_id,
            p.payer_name, p.plan_name, p.methodology,
-           mrf_decimal(p.standard_charge_dollar, 'payer_charge.standard_charge_dollar'),
-           mrf_decimal(p.standard_charge_percentage, 'payer_charge.standard_charge_percentage'),
-           p.standard_charge_algorithm, p.count
+           p.standard_charge_dollar AS dollar_raw,
+           TRY_CAST(p.standard_charge_dollar AS DOUBLE) AS dollar_value,
+           p.standard_charge_percentage AS percentage_raw,
+           TRY_CAST(p.standard_charge_percentage AS DOUBLE) AS percentage_value,
+           p.standard_charge_algorithm, p.count AS allowed_amount_count
     FROM payers", reader(paste0(
       "standard_charge_information:",
       "'STRUCT(standard_charges STRUCT(payers_information STRUCT(",
@@ -145,5 +170,43 @@ mrf_insert_core <- function(con, path, file_size_bytes) {
       "standard_charge_dollar VARCHAR, standard_charge_percentage VARCHAR,",
       "standard_charge_algorithm VARCHAR, count VARCHAR)[])[])[]'"
     ))))
+
+  DBI::dbExecute(con, "
+    INSERT INTO payer_charge (
+      file_id, service_id, charge_id, payer_id,
+      payer_name, plan_name, methodology,
+      standard_charge_dollar, standard_charge_percentage,
+      standard_charge_algorithm, allowed_amount_count
+    )
+    SELECT 1, service_id, charge_id, payer_id,
+           payer_name, plan_name, methodology,
+           CASE WHEN isfinite(dollar_value) THEN dollar_value END,
+           CASE WHEN isfinite(percentage_value) THEN percentage_value END,
+           standard_charge_algorithm, allowed_amount_count
+    FROM mrf_payer_input")
+
+  DBI::dbExecute(con, "
+    INSERT INTO diagnostic (file_id, diagnostic_id, source_path, message)
+    WITH invalid AS (
+      SELECT service_id, charge_id, payer_id, field, raw
+      FROM (
+        SELECT service_id, charge_id, payer_id,
+               unnest(['standard_charge_dollar', 'standard_charge_percentage']) AS field,
+               unnest([dollar_raw, percentage_raw]) AS raw,
+               unnest([dollar_value, percentage_value]) AS converted
+        FROM mrf_payer_input
+      )
+      WHERE raw IS NOT NULL AND (converted IS NULL OR NOT isfinite(converted))
+    )
+    SELECT 1,
+           row_number() OVER (ORDER BY service_id, charge_id, payer_id, field) +
+             COALESCE((SELECT MAX(diagnostic_id) FROM diagnostic WHERE file_id = 1), 0),
+           'standard_charge_information[' || service_id ||
+             '].standard_charges[' || charge_id ||
+             '].payers_information[' || payer_id || '].' || field,
+           'Could not convert source value to a finite numeric value; stored as NULL. Value: ' ||
+             left(raw, 80)
+    FROM invalid")
+  DBI::dbExecute(con, "DROP TABLE mrf_payer_input")
   invisible(NULL)
 }
