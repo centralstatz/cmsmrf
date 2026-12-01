@@ -1,10 +1,10 @@
 # Extract HPT JSON sources into a DuckDB database
 
-Create the documented 16-table database and populate the current Stage 3
-source subset from one or more local Hospital Price Transparency JSON v3
-files in the supplied order. This is a working development-stage
-extraction path, not the complete v0.0.1 extraction scope or a CMS
-compliance assessment.
+Create the documented 16-table database and populate the approved
+source-derived model from one or more local Hospital Price Transparency
+JSON v3 files in the supplied order. This is a working development-stage
+extraction path, not a CMS compliance assessment. SHA-256 provenance and
+final diagnostic policy remain in development.
 
 ## Usage
 
@@ -37,18 +37,18 @@ completes, including when individual attempted files failed.
 
 The database has all 16 relations and columns in the [data
 model](https://centralstatz.github.io/cmsmrf/reference/cmsmrf-model.md).
-Extraction currently populates core file, location, NPI, service,
-optional drug, service-code, charge, and payer-charge fields. Other
-model fields and four source relations remain unimplemented. A file-wide
-diagnostic explains this limit; empty tables and `NULL` columns do not
-establish that the source omitted unimplemented information. One
-`database_metadata` row describes the operation. Each input receives its
-one-based position as `file_id`, even after an earlier failed attempt;
-repeated paths are separate attempts. `source_file` records each
-attempted filename, available byte size, and terminal status. SHA-256
-collection is not yet implemented. Every successful file has 12
-`file_summary` rows with actual materialized counts, including zeros.
-Failed files have no summaries.
+Extraction populates the approved source fields and relations, including
+contract provisions, modifier definitions and references, notes, billing
+class, and historical allowed-amount statistics. A temporary file-wide
+development diagnostic records that SHA-256 provenance and final
+diagnostic reconciliation remain pending. One `database_metadata` row
+describes the operation. Each input receives its one-based position as
+`file_id`, even after an earlier failed attempt; repeated paths are
+separate attempts. `source_file` records each attempted filename,
+available byte size, and terminal status. SHA-256 collection is not yet
+implemented. Every successful file has 12 `file_summary` rows with
+actual materialized counts, including zeros. Failed files have no
+summaries.
 
 Numeric fields use ordinary `DOUBLE` conversion. A present value that
 cannot be converted to a finite number is stored as `NULL`, with a

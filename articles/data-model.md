@@ -11,15 +11,15 @@ outcomes, materialized row counts, and processing findings.
 reports a small source overview, while
 [`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
 creates the complete database structure for one or more ordered local
-sources and populates core fields in eight source relations; complete
-extraction remains in development.
+sources and populates all approved source fields and relations. SHA-256
+provenance and final diagnostic and operational behavior remain in
+development.
 
 Two small, independently authored fictional JSON files are bundled at
 `system.file("examples", package = "cmsmrf")`: `hospital-basic.json`
 introduces the nesting, while `hospital-detailed.json` exercises all 12
 source-derived relations. Both can be inspected individually and
-processed individually or together, with extraction’s documented
-partial-coverage limitation; full extraction remains planned.
+processed individually or together through the same extraction path.
 
 The source reference is the CMS [JSON schema
 V3.0.0](https://raw.githubusercontent.com/CMSgov/hospital-price-transparency/6855f04377ec6e87f88798cd618a27a826eebd2a/Machine-readable%20file/documentation/JSON/schemas/V3.0.0_Hospital_price_transparency_schema.json)
@@ -191,17 +191,17 @@ key nor a deduplication instruction; two attempted inputs with the same
 filename or digest still have distinct `file_id` values. Hashing
 mechanics and cost remain open. For the current extraction function,
 `sha256` is `NULL`; hashing remains for later implementation. `success`
-means the extraction operation completed for the currently supported
-subset, possibly with recoverable conversion findings; `failed` means
-meaningful extraction did not complete. Neither status certifies
-compliance or complete field coverage. Each file is processed in its own
+means the approved extraction operation completed, possibly with
+recoverable conversion or unresolved-relationship findings; `failed`
+means meaningful extraction did not complete. Neither status certifies
+compliance or perfect source values. Each file is processed in its own
 transaction; a failed attempt retains its `source_file` row and failure
 diagnostic, but leaves no source-derived rows or successful-file
 summaries. Previously successful files remain available, and later
 inputs continue when the database remains usable. An operation with only
 failed inputs still returns an inspectable database path. Database-level
-failures that prevent safe continuation raise an R error; broader
-recovery policy remains for implementation.
+failures that prevent safe continuation raise an R error; the
+established operational policy will be reviewed in later work.
 
 ### `file_summary`
 
@@ -248,16 +248,19 @@ This differs from the generic `[]` source paths in the definitions
 below. `source_path` is `NULL` for file-wide findings or when no
 specific location can reasonably be determined. The current extractor
 records failed numeric conversions at their field paths while retaining
-the affected records, plus one file-wide coverage finding per successful
-file. Failed files retain a file-wide failure explanation after
-rollback; intermediate findings from an unsuccessful transaction need
-not survive. Diagnostic IDs restart within each file. An empty
-`diagnostic` relation means only that no findings were recorded; it does
-**not** certify CMS schema or dictionary conformance, regulatory
-compliance, exhaustive checking, or analytical accuracy. This model does
-not define severity, codes, categories, timestamps, occurrence counts,
-or a validation engine. Which circumstances merit findings is left to
-processing experience.
+the affected records. It records one finding per unresolved modifier
+code and reason within a file, with a representative reference path and
+occurrence count; the original references remain in `charge_modifier`.
+The temporary file-wide development finding now states that SHA-256 and
+final diagnostic reconciliation remain pending. Failed files retain a
+file-wide failure explanation after rollback; intermediate findings from
+an unsuccessful transaction need not survive. Diagnostic IDs restart
+within each file. An empty `diagnostic` relation means only that no
+findings were recorded; it does **not** certify CMS schema or dictionary
+conformance, regulatory compliance, exhaustive checking, or analytical
+accuracy. This model does not define severity, codes, categories,
+timestamps, occurrence counts, or a validation engine. Final diagnostic
+policy remains for a later increment.
 
 ## File and hospital context
 
@@ -283,9 +286,9 @@ when no root can be materialized.
 
 Licensure and attestation are one-to-one root objects and are
 represented as columns here. Their CMS-required fields are source
-expectations; later work will decide how to report absent or irregular
-objects. `financial_aid_policy` is defined by the dictionary but is not
-a named property in the pinned schema.
+expectations, not a separate validation checklist; values that can be
+projected remain nullable if absent. `financial_aid_policy` is defined
+by the dictionary but is not a named property in the pinned schema.
 
 ### `file_location`
 
@@ -377,12 +380,11 @@ path:** `standard_charge_information[].drug_information`. **PK and FK:**
 | `drug_type` | TEXT | `type` | CMS-required within object | Schema-listed unit type |
 
 **Keep this relation separate.** Its row distinguishes a supplied but
-irregular drug object from an absent object; flattening these fields
+imperfect drug object from an absent object; flattening these fields
 into `service` would lose that distinction. The schema conditionally
 requires drug information when a service has an NDC code. A present unit
 that cannot be converted to a finite number becomes `NULL` with a
-field-path diagnostic while the drug row remains; broader
-irregular-source handling is later work.
+field-path diagnostic while the drug row remains.
 
 ### `service_code`
 
@@ -454,10 +456,13 @@ being copied into each payer term.
 
 `modifier_id` may reference (`file_id`, `modifier_id`) in `modifier`
 **only** when exactly one root modifier object in the file reports that
-code. It stays `NULL` if no definition matches or several match. A
-resolved definition does not calculate an adjustment or prove that its
-optional setting applies. The source schema does not enforce uniqueness
-of root modifier codes.
+code. It stays `NULL` if no definition matches or several match. The
+current extractor retains every original reference and records a concise
+file-scoped finding for each unresolved code and reason, with a
+representative source path; repeated equivalent references do not
+produce duplicate findings. A resolved definition does not calculate an
+adjustment or prove that its optional setting applies. The source schema
+does not enforce uniqueness of root modifier codes.
 
 ### `payer_charge`
 
@@ -560,27 +565,25 @@ The dictionary permits hospital-created attributes beyond its named
 fields. This contract includes its named optional
 `financial_aid_policy`, `general_contract_provisions`, and
 `billing_class`, but does not claim to interpret all extensions. The
-schema leaves these three attributes unenumerated. Source versions
-outside the supported reference, malformed or partly usable files,
-unequal location/address arrays, ambiguous modifier codes, and absent or
-unexpected fields require later processing and diagnostic decisions.
-Those decisions must preserve useful disclosed information without
-silently repairing or reinterpreting it.
+schema leaves these three attributes unenumerated. The supported CMS
+structure is the input contract; unknown fields outside this model can
+ordinarily be ignored, while an unprocessable source structure receives
+an ordinary extraction failure. Unequal location/address arrays retain
+unmatched positions, and missing or ambiguous modifier definitions leave
+the original reference unlinked with a finding. No comprehensive
+structural validation or repair is implied.
 
 The current extractor creates all 16 relations with physical DuckDB
-types and keys for one or many inputs, but populates only core fields in
-`mrf_file`, `file_location`, `file_npi`, `service`, `service_drug`,
-`service_code`, `charge`, and `payer_charge`. `contract_provision`,
-`charge_modifier`, `modifier`, and `modifier_payer` remain typed but
-unpopulated.
+types and keys for one or many inputs and populates every approved
+source field and relation when supplied. An empty optional relation or
+`NULL` optional value may reflect source absence; a conversion finding
+identifies a present numeric value that could not be stored as a finite
+`DOUBLE`. Historical median and percentile allowed amounts remain
+separate from negotiated price forms, and `allowed_amount_count` remains
+source text.
 [`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
 reports source facts independently of extraction; `file_summary` counts
 rows actually materialized for each successful file, including zero
-counts for typed empty relations. A file-wide diagnostic explains that
-unpopulated relations and `NULL` fields do not establish source absence.
-For currently extracted numeric fields, an unconvertible or non-finite
-present value becomes `NULL` with a field-path diagnostic; the
-extraction can still succeed. The logical contract and shared diagram
-remain the authority for the complete intended database. Remaining
-extraction coverage, SHA-256 provenance, and broader irregular-source
-policies remain for later development.
+counts. The logical contract and shared diagram remain the authority for
+the intended database. SHA-256 provenance, final diagnostic
+reconciliation, and operational review remain for later development.

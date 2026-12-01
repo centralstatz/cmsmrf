@@ -9,8 +9,9 @@ documented in
 [`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
 reports a small source overview, and
 [`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
-provides partial extraction from one or more ordered local files into a
-persistent DuckDB database. Complete extraction remains in development.
+extracts the approved HPT JSON v3 source model from one or more ordered
+local files into a persistent DuckDB database. Provenance and
+operational behavior remain in development.
 
 ## See also
 

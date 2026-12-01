@@ -78,15 +78,15 @@ package-generated creation context, attempted-file outcomes,
 materialized row counts, and processing findings.
 <code><a href="../reference/mrf_inspect.html">mrf_inspect()</a></code> reports a small source overview, while
 <code><a href="../reference/mrf_parse.html">mrf_parse()</a></code> creates the complete database structure for one
-or more ordered local sources and populates core fields in eight source
-relations; complete extraction remains in development.</p>
+or more ordered local sources and populates all approved source fields
+and relations. SHA-256 provenance and final diagnostic and operational
+behavior remain in development.</p>
 <p>Two small, independently authored fictional JSON files are bundled at
 <code>system.file("examples", package = "cmsmrf")</code>:
 <code>hospital-basic.json</code> introduces the nesting, while
 <code>hospital-detailed.json</code> exercises all 12 source-derived
 relations. Both can be inspected individually and processed individually
-or together, with extraction’s documented partial-coverage limitation;
-full extraction remains planned.</p>
+or together through the same extraction path.</p>
 <p>The source reference is the CMS <a href="https://raw.githubusercontent.com/CMSgov/hospital-price-transparency/6855f04377ec6e87f88798cd618a27a826eebd2a/Machine-readable%20file/documentation/JSON/schemas/V3.0.0_Hospital_price_transparency_schema.json" class="external-link">JSON
 schema V3.0.0</a> and <a href="https://raw.githubusercontent.com/CMSgov/hospital-price-transparency/6855f04377ec6e87f88798cd618a27a826eebd2a/Machine-readable%20file/documentation/JSON/README.md" class="external-link">JSON
 data dictionary v3.0</a>, both at CMS repository commit
@@ -460,18 +460,18 @@ key nor a deduplication instruction; two attempted inputs with the same
 filename or digest still have distinct <code>file_id</code> values.
 Hashing mechanics and cost remain open. For the current extraction
 function, <code>sha256</code> is <code>NULL</code>; hashing remains for
-later implementation. <code>success</code> means the extraction
-operation completed for the currently supported subset, possibly with
-recoverable conversion findings; <code>failed</code> means meaningful
+later implementation. <code>success</code> means the approved extraction
+operation completed, possibly with recoverable conversion or
+unresolved-relationship findings; <code>failed</code> means meaningful
 extraction did not complete. Neither status certifies compliance or
-complete field coverage. Each file is processed in its own transaction;
-a failed attempt retains its <code>source_file</code> row and failure
+perfect source values. Each file is processed in its own transaction; a
+failed attempt retains its <code>source_file</code> row and failure
 diagnostic, but leaves no source-derived rows or successful-file
 summaries. Previously successful files remain available, and later
 inputs continue when the database remains usable. An operation with only
 failed inputs still returns an inspectable database path. Database-level
-failures that prevent safe continuation raise an R error; broader
-recovery policy remains for implementation.</p>
+failures that prevent safe continuation raise an R error; the
+established operational policy will be reviewed in later work.</p>
 </div>
 <div class="section level3">
 <h3 id="file_summary">
@@ -601,8 +601,12 @@ This differs from the generic <code>[]</code> source paths in the
 definitions below. <code>source_path</code> is <code>NULL</code> for
 file-wide findings or when no specific location can reasonably be
 determined. The current extractor records failed numeric conversions at
-their field paths while retaining the affected records, plus one
-file-wide coverage finding per successful file. Failed files retain a
+their field paths while retaining the affected records. It records one
+finding per unresolved modifier code and reason within a file, with a
+representative reference path and occurrence count; the original
+references remain in <code>charge_modifier</code>. The temporary
+file-wide development finding now states that SHA-256 and final
+diagnostic reconciliation remain pending. Failed files retain a
 file-wide failure explanation after rollback; intermediate findings from
 an unsuccessful transaction need not survive. Diagnostic IDs restart
 within each file. An empty <code>diagnostic</code> relation means only
@@ -610,8 +614,7 @@ that no findings were recorded; it does <strong>not</strong> certify CMS
 schema or dictionary conformance, regulatory compliance, exhaustive
 checking, or analytical accuracy. This model does not define severity,
 codes, categories, timestamps, occurrence counts, or a validation
-engine. Which circumstances merit findings is left to processing
-experience.</p>
+engine. Final diagnostic policy remains for a later increment.</p>
 </div>
 </div>
 <div class="section level2">
@@ -717,9 +720,10 @@ exists for the attempt even when no root can be materialized.</p>
 </table>
 <p>Licensure and attestation are one-to-one root objects and are
 represented as columns here. Their CMS-required fields are source
-expectations; later work will decide how to report absent or irregular
-objects. <code>financial_aid_policy</code> is defined by the dictionary
-but is not a named property in the pinned schema.</p>
+expectations, not a separate validation checklist; values that can be
+projected remain nullable if absent. <code>financial_aid_policy</code>
+is defined by the dictionary but is not a named property in the pinned
+schema.</p>
 </div>
 <div class="section level3">
 <h3 id="file_location">
@@ -1016,12 +1020,12 @@ and FK:</strong> (<code>file_id</code>, <code>service_id</code>) →
 </tbody>
 </table>
 <p><strong>Keep this relation separate.</strong> Its row distinguishes a
-supplied but irregular drug object from an absent object; flattening
+supplied but imperfect drug object from an absent object; flattening
 these fields into <code>service</code> would lose that distinction. The
 schema conditionally requires drug information when a service has an NDC
 code. A present unit that cannot be converted to a finite number becomes
 <code>NULL</code> with a field-path diagnostic while the drug row
-remains; broader irregular-source handling is later work.</p>
+remains.</p>
 </div>
 <div class="section level3">
 <h3 id="service_code">
@@ -1280,10 +1284,13 @@ a charge. <strong>Source path:</strong>
 <p><code>modifier_id</code> may reference (<code>file_id</code>,
 <code>modifier_id</code>) in <code>modifier</code> <strong>only</strong>
 when exactly one root modifier object in the file reports that code. It
-stays <code>NULL</code> if no definition matches or several match. A
-resolved definition does not calculate an adjustment or prove that its
-optional setting applies. The source schema does not enforce uniqueness
-of root modifier codes.</p>
+stays <code>NULL</code> if no definition matches or several match. The
+current extractor retains every original reference and records a concise
+file-scoped finding for each unresolved code and reason, with a
+representative source path; repeated equivalent references do not
+produce duplicate findings. A resolved definition does not calculate an
+adjustment or prove that its optional setting applies. The source schema
+does not enforce uniqueness of root modifier codes.</p>
 </div>
 <div class="section level3">
 <h3 id="payer_charge">
@@ -1605,31 +1612,28 @@ fields. This contract includes its named optional
 <code>financial_aid_policy</code>,
 <code>general_contract_provisions</code>, and
 <code>billing_class</code>, but does not claim to interpret all
-extensions. The schema leaves these three attributes unenumerated.
-Source versions outside the supported reference, malformed or partly
-usable files, unequal location/address arrays, ambiguous modifier codes,
-and absent or unexpected fields require later processing and diagnostic
-decisions. Those decisions must preserve useful disclosed information
-without silently repairing or reinterpreting it.</p>
+extensions. The schema leaves these three attributes unenumerated. The
+supported CMS structure is the input contract; unknown fields outside
+this model can ordinarily be ignored, while an unprocessable source
+structure receives an ordinary extraction failure. Unequal
+location/address arrays retain unmatched positions, and missing or
+ambiguous modifier definitions leave the original reference unlinked
+with a finding. No comprehensive structural validation or repair is
+implied.</p>
 <p>The current extractor creates all 16 relations with physical DuckDB
-types and keys for one or many inputs, but populates only core fields in
-<code>mrf_file</code>, <code>file_location</code>,
-<code>file_npi</code>, <code>service</code>, <code>service_drug</code>,
-<code>service_code</code>, <code>charge</code>, and
-<code>payer_charge</code>. <code>contract_provision</code>,
-<code>charge_modifier</code>, <code>modifier</code>, and
-<code>modifier_payer</code> remain typed but unpopulated.
+types and keys for one or many inputs and populates every approved
+source field and relation when supplied. An empty optional relation or
+<code>NULL</code> optional value may reflect source absence; a
+conversion finding identifies a present numeric value that could not be
+stored as a finite <code>DOUBLE</code>. Historical median and percentile
+allowed amounts remain separate from negotiated price forms, and
+<code>allowed_amount_count</code> remains source text.
 <code><a href="../reference/mrf_inspect.html">mrf_inspect()</a></code> reports source facts independently of
 extraction; <code>file_summary</code> counts rows actually materialized
-for each successful file, including zero counts for typed empty
-relations. A file-wide diagnostic explains that unpopulated relations
-and <code>NULL</code> fields do not establish source absence. For
-currently extracted numeric fields, an unconvertible or non-finite
-present value becomes <code>NULL</code> with a field-path diagnostic;
-the extraction can still succeed. The logical contract and shared
-diagram remain the authority for the complete intended database.
-Remaining extraction coverage, SHA-256 provenance, and broader
-irregular-source policies remain for later development.</p>
+for each successful file, including zero counts. The logical contract
+and shared diagram remain the authority for the intended database.
+SHA-256 provenance, final diagnostic reconciliation, and operational
+review remain for later development.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>
