@@ -80,8 +80,9 @@ materialized row counts, and processing findings.
 <code><a href="../reference/mrf_parse.html">mrf_parse()</a></code> creates the complete database structure for one
 or more ordered local sources, populates all approved source fields and
 relations, records obtainable file-byte SHA-256 fingerprints, and
-retains consequential processing findings. Integrated package
-verification and the final public workflow remain in development.</p>
+retains consequential processing findings. The extraction engine has
+completed Stage 4 integrated verification; the final public workflow and
+release work remain in development.</p>
 <p>Two small, independently authored fictional JSON files are bundled at
 <code>system.file("examples", package = "cmsmrf")</code>:
 <code>hospital-basic.json</code> introduces the nesting, while
@@ -267,9 +268,10 @@ only row populations change. A completed database has one metadata row
 and one <code>source_file</code> row per attempted input. The pinned
 schema requires nonempty <code>standard_charge_information[]</code>,
 <code>code_information[]</code>, and <code>standard_charges[]</code>,
-and nonempty optional arrays when supplied. Broader irregular-structure
-handling and distinctions between explicit JSON <code>null</code> and
-omission remain for later processing work.</p>
+and nonempty optional arrays when supplied. The extractor assumes the
+supported source structure; it does not repair fundamentally irregular
+input or distinguish explicit JSON <code>null</code> from omission in
+the relational output.</p>
 </div>
 <div class="section level2">
 <h2 id="package-generated-processing-information">Package-generated processing information<a class="anchor" aria-label="anchor" href="#package-generated-processing-information"></a>
@@ -475,10 +477,8 @@ Each file is processed in its own transaction; a failed attempt retains
 its <code>source_file</code> row and failure diagnostic, but leaves no
 source-derived rows or successful-file summaries. Previously successful
 files remain available, and later inputs continue when the database
-remains usable. An operation with only failed inputs still returns an
-inspectable database path. Database-level failures that prevent safe
-continuation raise an R error; the established operational policy will
-be reviewed in later work.</p>
+remains usable. Database-level failures that prevent safe continuation
+raise an R error.</p>
 </div>
 <div class="section level3">
 <h3 id="file_summary">
@@ -1650,9 +1650,9 @@ every smaller root is processable. A bounded local exercise processed
 two single-root sources of about 161 MB and 212 MB together; memory and
 disk requirements depend on source structure and environment, and
 substantially larger or differently shaped sources remain unexamined.
-Local sources are assumed unchanged during hashing and parsing.
-Integrated package verification and final workflow documentation remain
-for later stages.</p>
+Local sources are assumed unchanged during hashing and parsing. Final
+public workflow documentation and release verification remain for later
+stages.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

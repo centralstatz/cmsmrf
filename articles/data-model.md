@@ -13,8 +13,9 @@ reports a small source overview, while
 creates the complete database structure for one or more ordered local
 sources, populates all approved source fields and relations, records
 obtainable file-byte SHA-256 fingerprints, and retains consequential
-processing findings. Integrated package verification and the final
-public workflow remain in development.
+processing findings. The extraction engine has completed Stage 4
+integrated verification; the final public workflow and release work
+remain in development.
 
 Two small, independently authored fictional JSON files are bundled at
 `system.file("examples", package = "cmsmrf")`: `hospital-basic.json`
@@ -130,9 +131,10 @@ use the same structure, types, keys, and missingness rules; only row
 populations change. A completed database has one metadata row and one
 `source_file` row per attempted input. The pinned schema requires
 nonempty `standard_charge_information[]`, `code_information[]`, and
-`standard_charges[]`, and nonempty optional arrays when supplied.
-Broader irregular-structure handling and distinctions between explicit
-JSON `null` and omission remain for later processing work.
+`standard_charges[]`, and nonempty optional arrays when supplied. The
+extractor assumes the supported source structure; it does not repair
+fundamentally irregular input or distinguish explicit JSON `null` from
+omission in the relational output.
 
 ## Package-generated processing information
 
@@ -205,10 +207,8 @@ values. Each file is processed in its own transaction; a failed attempt
 retains its `source_file` row and failure diagnostic, but leaves no
 source-derived rows or successful-file summaries. Previously successful
 files remain available, and later inputs continue when the database
-remains usable. An operation with only failed inputs still returns an
-inspectable database path. Database-level failures that prevent safe
-continuation raise an R error; the established operational policy will
-be reviewed in later work.
+remains usable. Database-level failures that prevent safe continuation
+raise an R error.
 
 ### `file_summary`
 
@@ -605,6 +605,6 @@ root is processable. A bounded local exercise processed two single-root
 sources of about 161 MB and 212 MB together; memory and disk
 requirements depend on source structure and environment, and
 substantially larger or differently shaped sources remain unexamined.
-Local sources are assumed unchanged during hashing and parsing.
-Integrated package verification and final workflow documentation remain
-for later stages.
+Local sources are assumed unchanged during hashing and parsing. Final
+public workflow documentation and release verification remain for later
+stages.

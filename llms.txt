@@ -142,12 +142,12 @@ for arbitrary larger files.
 
 The intended **v0.0.1** release focuses on HPT files in the JSON v3
 format. The source-aware relational model, fictional examples,
-lightweight inspection, and one-file or multi-file extraction across the
-approved source model, with file-byte fingerprints and consequential
-diagnostics, are available. Integrated verification and the final public
-workflow remain planned. CSV layouts, Transparency in Coverage files,
-and other CMS specification families are outside the initial release
-scope.
+lightweight inspection, and verified one-file or multi-file extraction
+across the approved source model, with file-byte fingerprints and
+consequential diagnostics, are available. The final public workflow and
+release work remain planned. CSV layouts, Transparency in Coverage
+files, and other CMS specification families are outside the initial
+release scope.
 
 Development takes place in the [cmsmrf
 repository](https://github.com/centralstatz/cmsmrf). The [package
