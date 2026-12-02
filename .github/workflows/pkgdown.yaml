@@ -16,7 +16,6 @@ jobs:
       group: pkgdown-${{ github.event_name != 'pull_request' || github.run_id }}
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-      DUCKDB_R_HOME: ${{ runner.temp }}/cmsmrf-duckdb
     permissions:
       contents: write
     steps:
@@ -27,20 +26,8 @@ jobs:
           use-public-rspm: true
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: any::pkgdown
+          extra-packages: any::pkgdown, local::.
           needs: website
-      - name: Provision DuckDB JSON extension
-        run: |
-          local({
-            con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
-            on.exit(DBI::dbDisconnect(con))
-            print(DBI::dbGetQuery(con, "SELECT version() AS duckdb_version"))
-            DBI::dbExecute(con, "INSTALL json")
-            DBI::dbExecute(con, "LOAD json")
-          })
-        shell: Rscript {0}
-      - name: Install cmsmrf
-        run: R CMD INSTALL .
       - name: Build site
         run: pkgdown::build_site_github_pages(new_process = FALSE, install = FALSE)
         shell: Rscript {0}

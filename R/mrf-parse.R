@@ -66,11 +66,6 @@ mrf_file_sha256 <- function(path) {
 #' byte size and refuses a bound above 4,294,967,295 bytes. This guard does not
 #' establish that every smaller file can be processed; memory and disk needs
 #' depend on its structure and the operating environment.
-#' Reading JSON requires DuckDB's JSON extension. DuckDB manages extension
-#' loading; if the extension is unavailable, install it once for your DuckDB
-#' version with `INSTALL json` in a DuckDB connection. See the Getting Started
-#' vignette for the setup procedure. A compatible installed extension allows
-#' local extraction without a network connection.
 #'
 #' Reopen a completed result with `DBI::dbConnect(duckdb::duckdb(),
 #' dbdir = output, read_only = TRUE)` and disconnect it with

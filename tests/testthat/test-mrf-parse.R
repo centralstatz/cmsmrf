@@ -14,7 +14,6 @@ open_result <- function(path) {
 }
 
 test_that("both examples produce persistent core rows and honest summaries", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   expected <- list(basic = c(1L, 2L, 2L, 2L, 2L),
                    detailed = c(1L, 4L, 7L, 5L, 7L))
   context_expected <- list(basic = c(1L, 1L, 0L),
@@ -56,7 +55,6 @@ test_that("both examples produce persistent core rows and honest summaries", {
 })
 
 test_that("locations, NPIs, and drug object preserve their source positions", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   output <- tempfile(fileext = ".duckdb")
   mrf_parse(example_path("detailed"), output, quiet = TRUE)
   con <- open_result(output)
@@ -84,7 +82,6 @@ test_that("locations, NPIs, and drug object preserve their source positions", {
 })
 
 test_that("unequal location arrays keep the unmatched position", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   path <- test_path("fixtures", "unequal-location-addresses.json")
   info <- mrf_inspect(path)
   expect_equal(info$location_name_count, 2L)
@@ -110,7 +107,6 @@ test_that("unequal location arrays keep the unmatched position", {
 })
 
 test_that("an extra address also survives positional pairing", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   content <- readLines(example_path("basic"), warn = FALSE)
   content <- sub('"101 Imaginary Way, Exampleville, IL 60000"',
                  paste0('"101 Imaginary Way, Exampleville, IL 60000", ',
@@ -132,7 +128,6 @@ test_that("an extra address also survives positional pairing", {
 })
 
 test_that("repeated NPI values remain separate occurrences", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   content <- readLines(example_path("detailed"), warn = FALSE)
   content <- sub('"1999999976"', '"1999999984"', content)
   source <- tempfile(fileext = ".json")
@@ -148,7 +143,6 @@ test_that("repeated NPI values remain separate occurrences", {
 })
 
 test_that("drug conversion findings coexist with charge and payer findings", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   content <- readLines(example_path("detailed"), warn = FALSE)
   content <- sub('"unit": 1,', '"unit": "bad-unit",', content)
   content <- sub('"gross_charge": 1800[.]0',
@@ -188,7 +182,6 @@ test_that("drug conversion findings coexist with charge and payer findings", {
 })
 
 test_that("a present drug object with missing unit remains a row", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   content <- readLines(example_path("detailed"), warn = FALSE)
   content <- content[!grepl('"unit": 1,', content)]
   source <- tempfile(fileext = ".json")
@@ -207,7 +200,6 @@ test_that("a present drug object with missing unit remains a row", {
 })
 
 test_that("detailed source positions, sibling arrays, and price forms survive", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   output <- tempfile(fileext = ".duckdb")
   mrf_parse(example_path("detailed"), output, quiet = TRUE)
   con <- open_result(output)
@@ -254,7 +246,6 @@ test_that("detailed source positions, sibling arrays, and price forms survive", 
 })
 
 test_that("schema has physical types, columns and key constraints", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   output <- tempfile(fileext = ".duckdb")
   mrf_parse(example_path("basic"), output, quiet = TRUE)
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = output)
@@ -293,7 +284,6 @@ test_that("schema has physical types, columns and key constraints", {
 })
 
 test_that("recoverable numeric issues retain records and have source paths", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   source <- tempfile(fileext = ".json")
   content <- readLines(example_path("basic"), warn = FALSE)
   content <- sub('"gross_charge": 82[.]0',
@@ -342,7 +332,6 @@ test_that("recoverable numeric issues retain records and have source paths", {
 })
 
 test_that("genuine processing failures leave no apparently successful rows", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   for (path in c(test_path("fixtures", "malformed-json.json"),
                  test_path("fixtures", "unsupported-declared-version.json"))) {
     output <- tempfile(fileext = ".duckdb")
@@ -360,17 +349,13 @@ test_that("genuine processing failures leave no apparently successful rows", {
   }
 })
 
-test_that("an existing output is protected before reading JSON", {
+test_that("existing output is protected and feedback can be suppressed", {
   output <- tempfile(fileext = ".duckdb")
   writeLines("keep", output)
   expect_error(mrf_parse(example_path("basic"), output, quiet = TRUE),
                "already exists")
   expect_equal(readLines(output), "keep")
-})
-
-test_that("feedback can be suppressed", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
-  output <- tempfile(fileext = ".duckdb")
+  unlink(output)
   expect_silent(mrf_parse(example_path("basic"), output, quiet = TRUE))
   output2 <- tempfile(fileext = ".duckdb")
   expect_message(mrf_parse(example_path("basic"), output2),
@@ -378,7 +363,6 @@ test_that("feedback can be suppressed", {
 })
 
 test_that("a completed database reopens without the source file", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   source <- tempfile(fileext = ".json")
   file.copy(example_path("basic"), source)
   output <- tempfile(fileext = ".duckdb")

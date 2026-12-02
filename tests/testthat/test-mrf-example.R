@@ -25,7 +25,6 @@ test_that("example selection rejects unsupported and inappropriate names", {
 })
 
 test_that("example paths compose with inspection and multi-file extraction", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   paths <- mrf_example()
   expect_equal(mrf_inspect(mrf_example("basic"))$service_count, 2L)
   expect_equal(mrf_inspect(mrf_example("detailed"))$service_count, 4L)

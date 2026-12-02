@@ -23,7 +23,7 @@
 #'   class or persistent database is created.
 #' @seealso [mrf_example()] for a bundled source to inspect, and [mrf_parse()]
 #'   for extraction into a database.
-#' @examplesIf cmsmrf:::mrf_json_available()
+#' @examples
 #' mrf_inspect(mrf_example("basic"))
 #' @export
 mrf_inspect <- function(path) {

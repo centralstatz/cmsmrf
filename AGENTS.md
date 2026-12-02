@@ -88,12 +88,6 @@ Maintain generated documentation and namespace configuration through their estab
 
 Follow the package versioning conventions described in R Packages (2e). Use development versions ending in `.9000` as appropriate. Do not advance to a release version until the approved release scope has been implemented, verified, documented, and explicitly approved for release.
 
-### CRAN distribution and functional integrity
-
-CRAN distribution is desirable, but it does not supersede the package's technical objectives. Adapt the verification environment to CRAN, not the software's functionality. CRAN submission must not compromise intended functionality, analytical capabilities, architecture, performance, or ordinary user experience. Users installing a release from CRAN should receive functionally equivalent software to users installing the corresponding GitHub release.
-
-When CRAN checks impose restrictions, prefer conventional, narrowly scoped accommodations in tests, example and vignette evaluation, and CI configuration. Mechanisms such as `testthat::skip_on_cran()` and conditional examples or vignette chunks are appropriate when they satisfy applicable CRAN policy without concealing genuine defects. Keep substantive verification active in controlled development and CI environments. Do not add runtime utilities, dependencies, configuration interfaces, or architectural changes solely to accommodate checks. If an applicable CRAN requirement would force a consequential compromise to ordinary functionality or performance, stop and seek explicit collaborative guidance. GitHub-only distribution remains an acceptable alternative if the requirements cannot be reconciled with the intended software.
-
 ## 4. Dependency policy
 
 Minimize unnecessary dependencies. Dependency discipline takes precedence over stylistic preferences.

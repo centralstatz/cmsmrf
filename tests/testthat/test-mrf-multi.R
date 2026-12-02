@@ -36,7 +36,6 @@ multi_rows <- function(con, relation, file_id) {
 }
 
 test_that("one-file and ordered multi-file databases have invariant schemas and rows", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   basic <- multi_example("basic")
   detailed <- multi_example("detailed")
   outputs <- vapply(seq_len(4), function(i) tempfile(fileext = ".duckdb"),
@@ -102,7 +101,6 @@ test_that("one-file and ordered multi-file databases have invariant schemas and 
 })
 
 test_that("repeated paths remain separate attempted occurrences", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   source <- multi_example("basic")
   output <- tempfile(fileext = ".duckdb")
   mrf_parse(c(source, source), output, quiet = TRUE)
@@ -120,7 +118,6 @@ test_that("repeated paths remain separate attempted occurrences", {
 })
 
 test_that("mixed file failures roll back only that file and later files continue", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   bad_structure <- tempfile(fileext = ".json")
   writeLines(paste0(
     '{"hospital_name":"Broken Fixture","last_updated_on":"2026-11-15",',
@@ -189,7 +186,6 @@ test_that("mixed file failures roll back only that file and later files continue
 })
 
 test_that("all failed inputs still produce an inspectable completed database", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   bad <- test_path("fixtures", "malformed-json.json")
   missing <- tempfile(fileext = ".json")
   output <- tempfile(fileext = ".duckdb")
@@ -212,8 +208,7 @@ test_that("all failed inputs still produce an inspectable completed database", {
                    normalizePath(single))
 })
 
-test_that("multi-file feedback is suppressible", {
-  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
+test_that("multi-file feedback is suppressible and inputs are validated", {
   basic <- multi_example("basic")
   missing <- tempfile(fileext = ".json")
   path <- c(basic, missing, basic)
@@ -236,10 +231,6 @@ test_that("multi-file feedback is suppressible", {
     "SELECT status FROM source_file ORDER BY file_id"),
     DBI::dbGetQuery(second,
       "SELECT status FROM source_file ORDER BY file_id"))
-})
-
-test_that("multi-file input arguments are validated before reading JSON", {
-  basic <- multi_example("basic")
   expect_error(mrf_parse(character(), tempfile(fileext = ".duckdb")),
                "nonempty character vector")
   expect_error(mrf_parse(c(basic, NA_character_),

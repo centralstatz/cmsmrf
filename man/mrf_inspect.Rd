@@ -32,9 +32,7 @@ unsupported version can be inspected, but \code{\link[=mrf_parse]{mrf_parse()}} 
 as supported v3 data. Unreadable JSON produces an error.
 }
 \examples{
-\dontshow{if (cmsmrf:::mrf_json_available()) withAutoprint(\{ # examplesIf}
 mrf_inspect(mrf_example("basic"))
-\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=mrf_example]{mrf_example()}} for a bundled source to inspect, and \code{\link[=mrf_parse]{mrf_parse()}}

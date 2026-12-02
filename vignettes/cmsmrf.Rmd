@@ -14,7 +14,6 @@ vignette: >
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
 library(cmsmrf)
-json_available <- cmsmrf:::mrf_json_available()
 ```
 
 # From hospital JSON to a database
@@ -30,16 +29,6 @@ reference[c("family", "format", "schema_version", "dictionary_version",
 ```
 
 The reference identifies the expected source structure; it does not establish that any particular file complies with CMS rules. The package does not acquire files, normalize services or payer identities, estimate patient bills, or turn every pricing method into a comparable dollar price.
-
-Inspection and extraction use DuckDB's JSON extension to read the source files. DuckDB manages extension availability and loading; `cmsmrf` does not install it. If your DuckDB installation does not already have a compatible JSON extension, install it once while connected to the internet:
-
-```r
-con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
-DBI::dbExecute(con, "INSTALL json")
-DBI::dbDisconnect(con)
-```
-
-DuckDB can then load the installed extension when needed, including while offline. A DuckDB upgrade may require a compatible extension to be obtained again. The executable inspection and extraction chunks in this guide run when the extension is available; otherwise, they remain visible without being evaluated during vignette builds.
 
 # Meet the two fictional sources
 
@@ -58,7 +47,7 @@ basename(mrf_example("detailed"))
 
 Inspection offers a small overview before you commit to extraction. It reports what the file declares, including its version and service count. Here the detailed file declares version `3.0.0`, has four service entries, and includes optional contract provisions and modifiers.
 
-```{r inspect, eval=isTRUE(get0("json_available"))}
+```{r inspect}
 basic <- mrf_inspect(mrf_example("basic"))
 detailed <- mrf_inspect(mrf_example("detailed"))
 basic[c("hospital_name", "last_updated_on", "declared_version",
@@ -72,7 +61,7 @@ detailed[c("hospital_name", "service_count", "has_contract_provisions",
 
 The next call processes both files, in the order returned by `mrf_example()`. The first attempt receives `file_id = 1`, and the second receives `file_id = 2`. Every supplied occurrence gets its own ID, even if a path is repeated or an attempt fails. We use a temporary output for this guide; for your own data, choose a new persistent filename in an existing directory. An existing output file is never overwritten.
 
-```{r extract, eval=isTRUE(get0("json_available"))}
+```{r extract}
 database <- tempfile(fileext = ".duckdb")
 created <- mrf_parse(path = paths, output = database, quiet = TRUE)
 identical(created, normalizePath(database))
@@ -84,7 +73,7 @@ The operation returns that path invisibly when it completes. `quiet = TRUE` hide
 
 The database is a file that can be reopened in a later R session or with a compatible DuckDB client. Read-only access prevents exploratory queries from changing it. The source JSON and the R object `created` are not needed to query a completed database.
 
-```{r connect, eval=isTRUE(get0("json_available"))}
+```{r connect}
 con <- suppressMessages(DBI::dbConnect(
   duckdb::duckdb(), dbdir = database, read_only = TRUE
 ))
@@ -93,7 +82,7 @@ sort(DBI::dbListTables(con))
 
 The 16 relations include four processing tables. `database_metadata` records package and specification context; `source_file` records each attempted input, its available byte fingerprint, and its terminal status; `file_summary` counts materialized rows in each of the 12 source-derived relations for successful files; and `diagnostic` holds consequential findings encountered during extraction.
 
-```{r outcomes, eval=isTRUE(get0("json_available"))}
+```{r outcomes}
 knitr::kable(DBI::dbGetQuery(con, "
   SELECT package_version, specification_format, schema_version, dictionary_version
   FROM database_metadata
@@ -128,7 +117,7 @@ cat("```json\n", paste(source_lines[first_service + 0:23], collapse = "\n"),
 
 The `service` row represents that one source service entry. Its `service_code` child represents the code occurrence. The package assigns `service_id = 1` from the first service's position in the basic file; CMS did not supply this as a real-world service identifier.
 
-```{r trace-code, eval=isTRUE(get0("json_available"))}
+```{r trace-code}
 knitr::kable(DBI::dbGetQuery(con, "
   SELECT s.file_id, s.service_id, s.description, sc.code, sc.code_type
   FROM service AS s
@@ -140,7 +129,7 @@ knitr::kable(DBI::dbGetQuery(con, "
 
 The charge and payer term are separate child records. Their join uses the complete parent key: `file_id`, `service_id`, and `charge_id`. The amounts below match the excerpt: gross `82`, discounted cash `58`, and negotiated dollar `52`.
 
-```{r trace-price, eval=isTRUE(get0("json_available"))}
+```{r trace-price}
 knitr::kable(DBI::dbGetQuery(con, "
   SELECT ch.charge_id, ch.gross_charge, ch.discounted_cash,
          p.payer_name, p.standard_charge_dollar
@@ -159,7 +148,7 @@ Each table has a *grain*: one row means one file, service occurrence, code occur
 
 The detailed file reports CPT code `70551` under two separate "Brain MRI without contrast" service entries. One has facility charges in outpatient and inpatient settings; the other has a professional charge. This query finds charges for services that have that code. `EXISTS` filters services without multiplying charge rows by their code entries.
 
-```{r code-query, eval=isTRUE(get0("json_available"))}
+```{r code-query}
 knitr::kable(DBI::dbGetQuery(con, "
   SELECT s.file_id, s.service_id, ch.charge_id,
          ch.setting, ch.billing_class, ch.gross_charge
@@ -181,7 +170,7 @@ The inpatient facility row has no reported gross charge. Its `NA` is missing inf
 
 The detailed source also shows why reported pricing forms need separate interpretation. Its first service's inpatient charge has a `70.5` percent term for one payer and an algorithm for another. Historical median allowed amounts appear alongside them; they are not negotiated dollar prices.
 
-```{r pricing-forms, eval=isTRUE(get0("json_available"))}
+```{r pricing-forms}
 knitr::kable(DBI::dbGetQuery(con, "
   SELECT payer_id, methodology,
          standard_charge_percentage AS percent,
@@ -210,7 +199,7 @@ The package does not download sources. See `?mrf_example` for a short executable
 
 Close the read-only connection after querying. We also delete this guide's temporary database; keep your own persistent output when you want to return to it.
 
-```{r cleanup, eval=isTRUE(get0("json_available"))}
+```{r cleanup}
 DBI::dbDisconnect(con)
 unlink(database)
 file.exists(database)

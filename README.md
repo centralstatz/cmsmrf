@@ -32,13 +32,6 @@ released on CRAN. Install it from GitHub:
 remotes::install_github("centralstatz/cmsmrf")
 ```
 
-Inspection and extraction require DuckDB’s JSON extension. DuckDB
-manages this extension; if it is not already available, connect to
-DuckDB and run `DBI::dbExecute(con, "INSTALL json")` once while online.
-See [Getting
-Started](https://cmsmrf.centralstatz.com/articles/cmsmrf.html) for the
-complete setup and offline-use guidance.
-
 The bundled fictional files provide a small starting point without
 downloading hospital data:
 

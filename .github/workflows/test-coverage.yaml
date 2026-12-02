@@ -12,8 +12,6 @@ permissions: read-all
 jobs:
   test-coverage:
     runs-on: ubuntu-latest
-    env:
-      DUCKDB_R_HOME: ${{ runner.temp }}/cmsmrf-duckdb
     permissions:
       contents: read
       id-token: write
@@ -26,16 +24,6 @@ jobs:
         with:
           extra-packages: any::covr, any::xml2
           needs: coverage
-      - name: Provision DuckDB JSON extension
-        run: |
-          local({
-            con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
-            on.exit(DBI::dbDisconnect(con))
-            print(DBI::dbGetQuery(con, "SELECT version() AS duckdb_version"))
-            DBI::dbExecute(con, "INSTALL json")
-            DBI::dbExecute(con, "LOAD json")
-          })
-        shell: Rscript {0}
       - name: Measure package coverage
         run: |
           coverage <- covr::package_coverage(quiet = FALSE)
