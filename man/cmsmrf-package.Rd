@@ -15,6 +15,8 @@ Transparency files. The complete logical relational contract is documented in
 ordered local files into a persistent DuckDB database with file-byte
 fingerprints and consequential processing findings. The initial public
 workflow and release remain in development.
+Start with \code{vignette("cmsmrf", package = "cmsmrf")} for a guided, executable
+introduction. See \link{cmsmrf-model} for the full relational contract.
 }
 \seealso{
 Useful links:

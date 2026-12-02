@@ -48,6 +48,9 @@ This reference identifies the specification used for package
 development. It does not assess whether an individual hospital file
 conforms to that specification.
 
+For an executable introduction using the bundled fictional files, open
+`vignette("cmsmrf", package = "cmsmrf")` after installation.
+
 `mrf_inspect()` reports a small source overview. `mrf_parse()` extracts
 the approved source fields and relations from one or more local HPT JSON
 v3 files, in the supplied order, into one persistent DuckDB database.

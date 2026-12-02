@@ -9,6 +9,8 @@
 #' ordered local files into a persistent DuckDB database with file-byte
 #' fingerprints and consequential processing findings. The initial public
 #' workflow and release remain in development.
+#' Start with `vignette("cmsmrf", package = "cmsmrf")` for a guided, executable
+#' introduction. See [cmsmrf-model] for the full relational contract.
 #'
 #' @keywords internal
 "_PACKAGE"
