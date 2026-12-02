@@ -78,3 +78,10 @@ disconnect it with
 [`DBI::dbDisconnect()`](https://dbi.r-dbi.org/reference/dbDisconnect.html).
 The database does not depend on the original R return value or source
 file after extraction.
+
+## See also
+
+[`mrf_example()`](https://centralstatz.github.io/cmsmrf/reference/mrf_example.md)
+for a complete executable bundled-source workflow, and [the data
+model](https://centralstatz.github.io/cmsmrf/reference/cmsmrf-model.md)
+for relation and field definitions.

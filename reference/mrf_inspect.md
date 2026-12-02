@@ -38,3 +38,61 @@ An unsupported version can be inspected, but
 [`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
 will not treat it as supported v3 data. Unreadable JSON produces an
 error.
+
+## See also
+
+[`mrf_example()`](https://centralstatz.github.io/cmsmrf/reference/mrf_example.md)
+for a bundled source to inspect, and
+[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+for extraction into a database.
+
+## Examples
+
+``` r
+mrf_inspect(mrf_example("basic"))
+#> $file_path
+#> [1] "/home/runner/work/_temp/Library/cmsmrf/examples/hospital-basic.json"
+#> 
+#> $file_name
+#> [1] "hospital-basic.json"
+#> 
+#> $file_size_bytes
+#> [1] 2775
+#> 
+#> $hospital_name
+#> [1] "Fictional Willowmere Community Hospital"
+#> 
+#> $declared_version
+#> [1] "3.0.0"
+#> 
+#> $supported_schema_version
+#> [1] "3.0.0"
+#> 
+#> $supported_version
+#> [1] TRUE
+#> 
+#> $last_updated_on
+#> [1] "2026-11-15"
+#> 
+#> $location_name_count
+#> [1] 1
+#> 
+#> $hospital_address_count
+#> [1] 1
+#> 
+#> $type_2_npi_count
+#> [1] 1
+#> 
+#> $service_count
+#> [1] 2
+#> 
+#> $has_financial_aid_policy
+#> [1] FALSE
+#> 
+#> $has_contract_provisions
+#> [1] FALSE
+#> 
+#> $has_modifiers
+#> [1] FALSE
+#> 
+```

@@ -40,6 +40,11 @@ neither a CMS publication date nor a regulatory applicability date.
 `repository_commit` identifies the examined CMS repository snapshot. The
 schema and dictionary URLs point to artifacts at that commit.
 
+## See also
+
+[`mrf_example()`](https://centralstatz.github.io/cmsmrf/reference/mrf_example.md)
+for fictional sources that use the supported format.
+
 ## Examples
 
 ``` r

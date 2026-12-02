@@ -4,6 +4,8 @@
 
 - [`cmsmrf-model`](https://centralstatz.github.io/cmsmrf/reference/cmsmrf-model.md)
   : HPT JSON relational data model
+- [`mrf_example()`](https://centralstatz.github.io/cmsmrf/reference/mrf_example.md)
+  : Locate bundled fictional HPT JSON examples
 - [`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
   : Inspect one HPT JSON source
 - [`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
