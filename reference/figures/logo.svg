@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="554" viewBox="0 0 480 554" role="img" aria-labelledby="title desc">
+  <title id="title">cmsmrf</title>
+  <desc id="desc">Forest-green hexagon with a walnut border, ivory medical cross, pine-green dollar motif, lowercase cmsmrf name, and copper accent.</desc>
+  <polygon points="240,12 447,126 447,428 240,542 33,428 33,126" fill="#604536"/>
+  <polygon points="240,33 429,137 429,417 240,521 51,417 51,137" fill="#183D2C"/>
+  <path d="M204 102H276V169H342V241H276V308H204V241H138V169H204Z" fill="#F7F5EE"/>
+  <text x="240" y="235" text-anchor="middle" fill="#35654A" font-family="Arial, Helvetica, sans-serif" font-size="106" font-weight="700">$</text>
+  <text x="240" y="416" text-anchor="middle" fill="#F7F5EE" font-family="Arial, Helvetica, sans-serif" font-size="61" font-weight="700">cmsmrf</text>
+  <path d="M192 442H288" fill="none" stroke="#B65D32" stroke-width="9" stroke-linecap="round"/>
+</svg>

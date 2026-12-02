@@ -14,16 +14,17 @@
 <link href="deps/bootstrap-5.3.8/bootstrap.min.css" rel="stylesheet">
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
-<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="CMS Healthcare Price Transparency Machine-Readable Files">
-<meta name="description" content="A developing R package for understanding and using healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Provides a static reference to the Hospital Price Transparency JSON v3 specification, documents a relational data model, offers lightweight source inspection, and extracts the approved source fields and relations from one or more files into a persistent DuckDB database with file-byte SHA-256 fingerprints and consequential processing findings. The initial public workflow and release remain in development.">
-<meta property="og:description" content="A developing R package for understanding and using healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Provides a static reference to the Hospital Price Transparency JSON v3 specification, documents a relational data model, offers lightweight source inspection, and extracts the approved source fields and relations from one or more files into a persistent DuckDB database with file-byte SHA-256 fingerprints and consequential processing findings. The initial public workflow and release remain in development.">
-<meta property="og:image" content="https://centralstatz.github.io/cmsmrf/logo.png">
+<script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><link href="extra.css" rel="stylesheet">
+<meta property="og:title" content="CMS Healthcare Price Transparency Machine-Readable Files">
+<meta name="description" content="A developing R package for understanding and using healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Provides a static reference to the Hospital Price Transparency JSON v3 specification, documents a relational data model, offers lightweight source inspection, and extracts the approved source fields and relations from one or more files into a persistent DuckDB database with file-byte SHA-256 fingerprints and consequential processing findings. The initial release remains in development.">
+<meta property="og:description" content="A developing R package for understanding and using healthcare price transparency machine-readable files specified by the Centers for Medicare &amp; Medicaid Services (CMS). Provides a static reference to the Hospital Price Transparency JSON v3 specification, documents a relational data model, offers lightweight source inspection, and extracts the approved source fields and relations from one or more files into a persistent DuckDB database with file-byte SHA-256 fingerprints and consequential processing findings. The initial release remains in development.">
+<meta property="og:image" content="https://cmsmrf.centralstatz.com/logo.svg">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
 
 
-    <nav class="navbar navbar-expand-lg fixed-top bg-light" data-bs-theme="light" aria-label="Site navigation"><div class="container">
+    <nav class="navbar navbar-expand-lg fixed-top bg-dark" data-bs-theme="dark" aria-label="Site navigation"><div class="container">
 
     <a class="navbar-brand me-2" href="index.html">cmsmrf</a>
 
@@ -37,14 +38,8 @@
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
 <li class="nav-item"><a class="nav-link" href="articles/cmsmrf.html">Get started</a></li>
-<li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-articles">
-<li><a class="dropdown-item" href="articles/aspirus.html">Exploring Hospital Price Disclosures at Three Aspirus Hospitals</a></li>
-    <li><a class="dropdown-item" href="articles/data-model.html">HPT JSON Relational Data Model</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="reference/index.html">Function reference</a></li>
+<li class="nav-item"><a class="nav-link" href="articles/index.html">Articles</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -58,79 +53,149 @@
   </div>
 </nav><div class="container template-home">
 <div class="row">
-  <main id="main" class="col-md-9"><div class="section level1">
+  <main id="main" class="col-md-9"><div class="cms-hero">
+<div class="cms-hero-copy">
+<p class="cms-eyebrow">
+Healthcare price transparency
+</p>
 <div class="page-header">
-<img src="logo.png" class="logo" alt=""><h1 id="cmsmrf-">cmsmrf <a class="anchor" aria-label="anchor" href="#cmsmrf-"></a>
+<img src="logo.svg" class="logo" alt=""><h1>
+cmsmrf
 </h1>
 </div>
-<p><code>cmsmrf</code> is an R package in early development at <a href="https://centralstatz.com/" class="external-link">CentralStatz Statistical &amp; Data Sciences LLC</a>. It is intended for analysts, researchers, data scientists, and developers who need to understand and use healthcare price transparency machine-readable files (MRFs) published under Centers for Medicare &amp; Medicaid Services (CMS) requirements.</p>
-<!-- badges: start -->
-<p><a href="https://cran.r-project.org/package=cmsmrf" class="external-link"><img src="https://www.r-pkg.org/badges/version/cmsmrf" alt="CRAN Status"></a> <img src="http://cranlogs.r-pkg.org/badges/grand-total/cmsmrf" alt="CRAN_Download_Counter"><a href="https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/centralstatz/cmsmrf/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R CMD check"></a> <a href="https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml" class="external-link"><img src="https://github.com/centralstatz/cmsmrf/actions/workflows/pkgdown.yaml/badge.svg" alt="pkgdown"></a> <a href="LICENSE.html"><img src="https://img.shields.io/badge/License-Apache%202.0-blue.svg" alt="License: Apache 2.0"></a> <a href="https://app.codecov.io/gh/centralstatz/readmit" class="external-link"><img src="https://codecov.io/gh/centralstatz/readmit/graph/badge.svg" alt="Codecov test coverage"></a> <!-- badges: end --></p>
-<div class="section level2">
-<h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
+<p class="cms-hero-statement">
+From machine-readable files to usable healthcare data.
+</p>
+<p class="cms-hero-detail">
+Inspect, extract, and explore CMS Hospital Price Transparency JSON disclosures using R and DuckDB.
+</p>
+<div class="cms-actions">
+<p><a class="cms-button cms-button-primary" href="articles/cmsmrf.html">Get started</a> <a class="cms-button cms-button-secondary" href="articles/aspirus.html">Explore real-world data</a></p>
+</div>
+</div>
+<div class="cms-hero-art">
+<p><img src="logo.svg" width="240" height="277" alt="cmsmrf hex logo: a medical cross with a dollar motif"></p>
+</div>
+</div>
+<div class="cms-home-section cms-workflow">
+<p class="cms-section-label">
+A practical path through published data
+</p>
+<h2>
+Inspect → Extract → Explore
 </h2>
-<p>Install the development version from GitHub with:</p>
-<div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"centralstatz/cmsmrf"</span><span class="op">)</span></span></code></pre></div>
+<p class="cms-section-intro">
+Hospital machine-readable files can be large and deeply nested. <code>cmsmrf</code> preserves their disclosed records and relationships in a database you can query with familiar tools.
+</p>
+<div class="cms-steps">
+<div class="cms-step">
+<span class="cms-step-number">01</span>
+<h3>
+Inspect
+</h3>
+<p>
+Understand a source file, its declared version, and its contents before extraction.
+</p>
 </div>
-<div class="section level2">
-<h2 id="current-status">Current status<a class="anchor" aria-label="anchor" href="#current-status"></a>
+<div class="cms-step">
+<span class="cms-step-number">02</span>
+<h3>
+Extract
+</h3>
+<p>
+Transform supported hospital JSON into a persistent relational DuckDB database.
+</p>
+</div>
+<div class="cms-step">
+<span class="cms-step-number">03</span>
+<h3>
+Explore
+</h3>
+<p>
+Query source records, processing outcomes, and pricing context in R or SQL.
+</p>
+</div>
+</div>
+<div class="cms-flow" aria-label="Published HPT JSON files become a relational DuckDB database for user-defined analysis">
+<p><span>Published HPT JSON</span><span class="cms-flow-arrow" aria-hidden="true">→</span><strong>cmsmrf</strong><span class="cms-flow-arrow" aria-hidden="true">→</span><span>Relational DuckDB</span><span class="cms-flow-arrow" aria-hidden="true">→</span><span>Your analysis</span></p>
+</div>
+</div>
+<div class="cms-home-section cms-resources">
+<p class="cms-section-label">
+Find your next step
+</p>
+<h2>
+Documentation for every stage
 </h2>
-<p>The package is at development version <code>0.0.0.9000</code> and has not been released on CRAN. <code><a href="reference/mrf_specification.html">mrf_specification()</a></code> returns the package’s static reference to the CMS Hospital Price Transparency (HPT) JSON v3 schema and data dictionary:</p>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">cmsmrf</span><span class="fu">::</span><span class="fu"><a href="reference/mrf_specification.html">mrf_specification</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
-<p>This reference identifies the specification used for package development. It does not assess whether an individual hospital file conforms to that specification.</p>
-<p>For an executable introduction using the bundled fictional files, open <code><a href="articles/cmsmrf.html">vignette("cmsmrf", package = "cmsmrf")</a></code> after installation.</p>
-<p><code><a href="reference/mrf_inspect.html">mrf_inspect()</a></code> reports a small source overview. <code><a href="reference/mrf_parse.html">mrf_parse()</a></code> extracts the approved source fields and relations from one or more local HPT JSON v3 files, in the supplied order, into one persistent DuckDB database. For example:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"hospital-basic.json"</span>, package <span class="op">=</span> <span class="st">"cmsmrf"</span><span class="op">)</span></span>
-<span><span class="va">inspection</span> <span class="op">&lt;-</span> <span class="fu">cmsmrf</span><span class="fu">::</span><span class="fu"><a href="reference/mrf_inspect.html">mrf_inspect</a></span><span class="op">(</span><span class="va">path</span><span class="op">)</span></span>
-<span><span class="va">inspection</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hospital_name"</span>, <span class="st">"service_count"</span>, <span class="st">"type_2_npi_count"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="va">paths</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"hospital-basic.json"</span>, <span class="st">"hospital-detailed.json"</span><span class="op">)</span>, package <span class="op">=</span> <span class="st">"cmsmrf"</span><span class="op">)</span></span>
-<span><span class="va">database</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tempfile.html" class="external-link">tempfile</a></span><span class="op">(</span>fileext <span class="op">=</span> <span class="st">".duckdb"</span><span class="op">)</span></span>
-<span><span class="fu">cmsmrf</span><span class="fu">::</span><span class="fu"><a href="reference/mrf_parse.html">mrf_parse</a></span><span class="op">(</span><span class="va">paths</span>, <span class="va">database</span>, quiet <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="va">con</span> <span class="op">&lt;-</span> <span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbConnect.html" class="external-link">dbConnect</a></span><span class="op">(</span><span class="fu">duckdb</span><span class="fu">::</span><span class="fu"><a href="https://r.duckdb.org/reference/duckdb.html" class="external-link">duckdb</a></span><span class="op">(</span><span class="op">)</span>, dbdir <span class="op">=</span> <span class="va">database</span>, read_only <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbGetQuery.html" class="external-link">dbGetQuery</a></span><span class="op">(</span><span class="va">con</span>, <span class="st">"SELECT file_id, file_name, sha256, status FROM source_file ORDER BY file_id"</span><span class="op">)</span></span>
-<span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbGetQuery.html" class="external-link">dbGetQuery</a></span><span class="op">(</span><span class="va">con</span>, <span class="st">"SELECT file_id, hospital_name FROM mrf_file ORDER BY file_id"</span><span class="op">)</span></span>
-<span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbGetQuery.html" class="external-link">dbGetQuery</a></span><span class="op">(</span><span class="va">con</span>, <span class="st">"SELECT file_id, provision_id, provisions FROM contract_provision"</span><span class="op">)</span></span>
-<span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbGetQuery.html" class="external-link">dbGetQuery</a></span><span class="op">(</span><span class="va">con</span>, <span class="st">"SELECT file_id, modifier_code, modifier_id FROM charge_modifier"</span><span class="op">)</span></span>
-<span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbGetQuery.html" class="external-link">dbGetQuery</a></span><span class="op">(</span><span class="va">con</span>, <span class="st">"SELECT file_id, relation_name, row_count FROM file_summary WHERE relation_name = 'service' ORDER BY file_id"</span><span class="op">)</span></span>
-<span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbGetQuery.html" class="external-link">dbGetQuery</a></span><span class="op">(</span><span class="va">con</span>, <span class="st">"SELECT file_id, diagnostic_id, message FROM diagnostic ORDER BY file_id, diagnostic_id"</span><span class="op">)</span></span>
-<span><span class="fu">DBI</span><span class="fu">::</span><span class="fu"><a href="https://dbi.r-dbi.org/reference/dbDisconnect.html" class="external-link">dbDisconnect</a></span><span class="op">(</span><span class="va">con</span><span class="op">)</span></span></code></pre></div>
-<p>Inspection describes source contents; the database reports rows actually extracted. Each input receives a one-based <code>file_id</code>, including failed and repeated inputs. The <code>sha256</code> column identifies the supplied file bytes when a fingerprint is obtainable, even if extraction later fails. It is not a record key, and identical fingerprints do not collapse repeated inputs. Files are assumed to remain unchanged during processing. Each file is processed in its own transaction: a failed attempt retains its <code>source_file</code> row and failure diagnostic, without partial source rows or summaries; later inputs continue when the database remains usable. A completed operation returns the database path even when every input fails. Extraction success means that the supported operations completed, not that the source conforms to CMS requirements. All 12 approved source relations and their documented fields have extraction paths, including optional contract provisions, modifier definitions and references, notes, and historical allowed-amount statistics. Numeric values use ordinary double-precision conversion; an unconvertible value becomes <code>NULL</code> with a field-level diagnostic while other usable information remains available. An unresolved modifier reference retains its original code and a <code>NULL</code> link, with a concise finding. If fingerprinting fails but extraction succeeds, <code>sha256</code> remains <code>NULL</code> and a provenance finding is recorded. A successful file can have no findings; an empty <code>diagnostic</code> relation does not certify CMS conformance. <code>file_summary</code> counts rows actually materialized per successful file, including zeros.</p>
+<div class="cms-resource-grid">
+<a class="cms-resource" href="articles/cmsmrf.html"><span class="cms-resource-kicker">Start here</span>
+<h3>
+Getting Started
+</h3>
+<p>
+Run the complete workflow with small, fictional files included in the package.
+</p>
+<span class="cms-resource-more">Read the guide →</span></a> <a class="cms-resource" href="articles/data-model.html"><span class="cms-resource-kicker">Understand the output</span>
+<h3>
+Data Model
+</h3>
+<p>
+Look up relation grains, columns, keys, source mappings, and interpretation limits.
+</p>
+<span class="cms-resource-more">Explore the model →</span></a> <a class="cms-resource" href="articles/aspirus.html"><span class="cms-resource-kicker">See real data</span>
+<h3>
+Aspirus Tutorial
+</h3>
+<p>
+Follow an applied exploration of three published hospital disclosures.
+</p>
+<span class="cms-resource-more">Read the article →</span></a> <a class="cms-resource" href="reference/index.html"><span class="cms-resource-kicker">Use the interface</span>
+<h3>
+Function Reference
+</h3>
+<p>
+Find the four public functions for reference, examples, inspection, and extraction.
+</p>
+<p><span class="cms-resource-more">Browse functions →</span></p></a>
 </div>
-<div class="section level2">
-<h2 id="data-model">Data model<a class="anchor" aria-label="anchor" href="#data-model"></a>
+</div>
+<div class="cms-home-section cms-start">
+<div>
+<p class="cms-section-label">
+Current development version
+</p>
+<h2>
+Install from GitHub
 </h2>
-<p>The database has 16 relations: 12 preserve source-disclosed hospital information, and four record database creation context, attempted files, per-file counts, and consequential processing findings. <code>source_file</code> identifies every attempted input; an <code>mrf_file</code> row represents its materialized JSON root. The diagram shows their relationships.</p>
-<figure><img src="articles/data-model.svg" alt="High-level HPT JSON relational model"><figcaption aria-hidden="true">
-High-level HPT JSON relational model
-</figcaption></figure><p>The <a href="https://centralstatz.github.io/cmsmrf/articles/data-model.html">HPT JSON Relational Data Model</a> vignette is the authoritative contract for grains, fields, keys, CMS source mappings, processing information, and interpretation limits. From an installed package, open it with <code><a href="articles/data-model.html">vignette("data-model", package = "cmsmrf")</a></code>.</p>
+<p>
+<code>cmsmrf</code> is at development version <strong>0.0.0.9000</strong>. The initial v0.0.1 release has not been published on CRAN.
+</p>
+<pre><code class="language-r"><span><span class="co"># install.packages("remotes")</span></span>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"centralstatz/cmsmrf"</span><span class="op">)</span></span></code></pre>
+<p>
+Then try <code><a href="reference/mrf_example.html">cmsmrf::mrf_example()</a></code> to find the bundled teaching files, or open the <a href="articles/cmsmrf.html">Getting Started guide</a>.
+</p>
 </div>
-<div class="section level2">
-<h2 id="fictional-example-files">Fictional example files<a class="anchor" aria-label="anchor" href="#fictional-example-files"></a>
-</h2>
-<p>Two independently authored HPT JSON v3 files are bundled for reading and extraction examples. <code>hospital-basic.json</code> shows a small hospital disclosure; <code>hospital-detailed.json</code> adds repeated services, pricing forms, drugs, modifiers, and optional context. All hospital, payer, plan, and price information is fictional. Locate and open the raw files with standard R package file access:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, package <span class="op">=</span> <span class="st">"cmsmrf"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"hospital-basic.json"</span>, package <span class="op">=</span> <span class="st">"cmsmrf"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"hospital-detailed.json"</span>, package <span class="op">=</span> <span class="st">"cmsmrf"</span><span class="op">)</span></span></code></pre></div>
-<p>Both files can be inspected with <code><a href="reference/mrf_inspect.html">mrf_inspect()</a></code> and extracted individually or together with <code><a href="reference/mrf_parse.html">mrf_parse()</a></code>. Large sources may need substantial memory and disk space; successful extraction of two realistic single-root files does not establish support for arbitrary larger files.</p>
-</div>
-<div class="section level2">
-<h2 id="planned-initial-release">Planned initial release<a class="anchor" aria-label="anchor" href="#planned-initial-release"></a>
-</h2>
-<p>The intended <strong>v0.0.1</strong> release focuses on HPT files in the JSON v3 format. The source-aware relational model, fictional examples, lightweight inspection, and verified one-file or multi-file extraction across the approved source model, with file-byte fingerprints and consequential diagnostics, are available. The final public workflow and release work remain planned. CSV layouts, Transparency in Coverage files, and other CMS specification families are outside the initial release scope.</p>
-<p>Development takes place in the <a href="https://github.com/centralstatz/cmsmrf" class="external-link">cmsmrf repository</a>. The <a href="https://centralstatz.github.io/cmsmrf/">package website</a> provides the current package reference, and issues can be reported in the <a href="https://github.com/centralstatz/cmsmrf/issues" class="external-link">issue tracker</a>.</p>
+<div class="cms-scope">
+<h3>
+Supported today
+</h3>
+<p>
+CMS Hospital Price Transparency <strong>JSON schema V3.0.0</strong>, informed by the pinned CMS data dictionary v3.0. Extracted records and processing information are stored in a persistent DuckDB database.
+</p>
+<p>
+The package supports data access and interpretation. It does not certify CMS compliance, normalize prices across services, or estimate a patient bill.
+</p>
+<p><a href="articles/data-model.html">Read the documented scope and model →</a></p>
 </div>
 </div>
+
   </main><aside class="col-md-3"></aside>
 </div>
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Alex Zajichek.</p>
+  <p>Developed by Alex Zajichek. <a href="https://centralstatz.com/" class="external-link">CentralStatz</a></p>
 </div>
 
 <div class="pkgdown-footer-right">

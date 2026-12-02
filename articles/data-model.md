@@ -7,9 +7,9 @@ the `cmsmrf` Hospital Price Transparency (HPT) JSON v3 database. It
 defines 16 relations: 12 describing information disclosed in source MRFs
 and four containing package-generated creation context, attempted-file
 outcomes, materialized row counts, and processing findings.
-[`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
+[`mrf_inspect()`](https://cmsmrf.centralstatz.com/reference/mrf_inspect.md)
 reports a small source overview, while
-[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+[`mrf_parse()`](https://cmsmrf.centralstatz.com/reference/mrf_parse.md)
 creates the complete database structure for one or more ordered local
 sources, populates all approved source fields and relations, records
 obtainable file-byte SHA-256 fingerprints, and retains consequential
@@ -18,7 +18,7 @@ integrated verification; the final public workflow and release work
 remain in development.
 
 For a guided first extraction, see [Getting Started with
-cmsmrf](https://centralstatz.github.io/cmsmrf/articles/cmsmrf.md). This
+cmsmrf](https://cmsmrf.centralstatz.com/articles/cmsmrf.md). This
 document remains the reference for complete relation and field
 definitions.
 
@@ -34,7 +34,7 @@ and [JSON data dictionary
 v3.0](https://raw.githubusercontent.com/CMSgov/hospital-price-transparency/6855f04377ec6e87f88798cd618a27a826eebd2a/Machine-readable%20file/documentation/JSON/README.md),
 both at CMS repository commit
 `6855f04377ec6e87f88798cd618a27a826eebd2a`.
-[`mrf_specification()`](https://centralstatz.github.io/cmsmrf/reference/mrf_specification.md)
+[`mrf_specification()`](https://cmsmrf.centralstatz.com/reference/mrf_specification.md)
 returns this reference. The schema defines JSON structure and some
 conditions; the dictionary explains meanings and additional conditions.
 Neither specifies the relational tables below. Table names, column
@@ -595,7 +595,7 @@ identifies a present numeric value that could not be stored as a finite
 `DOUBLE`. Historical median and percentile allowed amounts remain
 separate from negotiated price forms, and `allowed_amount_count` remains
 source text.
-[`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
+[`mrf_inspect()`](https://cmsmrf.centralstatz.com/reference/mrf_inspect.md)
 reports source facts independently of extraction; `file_summary` counts
 rows actually materialized for each successful file, including zero
 counts. `source_file.sha256` records obtainable file-byte fingerprints,

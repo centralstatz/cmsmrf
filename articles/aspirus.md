@@ -14,9 +14,9 @@ The selection is **Aspirus Wausau Hospital, Aspirus Eagle River
 Hospital, and Aspirus Divine Savior Hospital**. They are examples for
 this tutorial, not the full Aspirus collection or a representative
 sample of hospital prices. Start with [Getting Started with
-cmsmrf](https://centralstatz.github.io/cmsmrf/articles/cmsmrf.md) for
-the smaller fictional workflow and use the [data-model
-guide](https://centralstatz.github.io/cmsmrf/articles/data-model.md) for
+cmsmrf](https://cmsmrf.centralstatz.com/articles/cmsmrf.md) for the
+smaller fictional workflow and use the [data-model
+guide](https://cmsmrf.centralstatz.com/articles/data-model.md) for
 complete relation and field definitions. The package currently supports
 HPT JSON schema V3.0.0, informed by data dictionary v3.0:
 
@@ -107,7 +107,7 @@ The `mrf-url` values in `selected$url` came from the retrieved
 inventory. Its **18 entries and 18 distinct URLs** are publisher
 listings; we intentionally download only the three selected files. If an
 inventory repeats a URL, a reader may avoid a duplicate transfer, while
-[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+[`mrf_parse()`](https://cmsmrf.centralstatz.com/reference/mrf_parse.md)
 will still treat each path supplied to it as a separate input
 occurrence.
 
@@ -178,7 +178,7 @@ All three inspected sources declare version `3.0.0` and update date
 `2026-04-01`. We now put them into one persistent database. The order in
 `chosen_names` determines `file_id`: Wausau is 1, Eagle River 2, and
 Divine Savior 3.
-[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+[`mrf_parse()`](https://cmsmrf.centralstatz.com/reference/mrf_parse.md)
 will not overwrite an existing database, so the conditional below reuses
 a completed working database during article development. A reader
 starting with an empty working directory executes the same one-call
@@ -302,9 +302,9 @@ establish how many patients or covered services each hospital has. The
 empty `diagnostic` table means no implemented reactive finding was
 recorded for these files, not that the files are error-free or
 CMS-compliant. The [data-model
-guide](https://centralstatz.github.io/cmsmrf/articles/data-model.md)
-also explains location, NPI, drug, modifier, and other relation families
-that are not expanded here.
+guide](https://cmsmrf.centralstatz.com/articles/data-model.md) also
+explains location, NPI, drug, modifier, and other relation families that
+are not expanded here.
 
 ## Two ways to explore the disclosures
 
@@ -482,11 +482,11 @@ certificate.
 To adapt the workflow, select different `location-name` rows from
 `inventory`, download their `mrf-url` values, inspect each source, then
 pass their paths to
-[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+[`mrf_parse()`](https://cmsmrf.centralstatz.com/reference/mrf_parse.md)
 in the order you want reflected by `file_id`. Inspect `source_file` and
 `diagnostic` before analysis. Keep the persistent database in your
 chosen working directory for future queries. For complete field meanings
 and relationships, use the [data-model
-guide](https://centralstatz.github.io/cmsmrf/articles/data-model.md);
-for a smaller first run, use [Getting Started with
-cmsmrf](https://centralstatz.github.io/cmsmrf/articles/cmsmrf.md).
+guide](https://cmsmrf.centralstatz.com/articles/data-model.md); for a
+smaller first run, use [Getting Started with
+cmsmrf](https://cmsmrf.centralstatz.com/articles/cmsmrf.md).

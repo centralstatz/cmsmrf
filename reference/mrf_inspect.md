@@ -4,7 +4,7 @@ Read a small overview of one local Hospital Price Transparency JSON file
 without creating a database or extracting relational records. Inspection
 describes the source; it is not a CMS compliance assessment or a dry run
 of
-[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md).
+[`mrf_parse()`](https://cmsmrf.centralstatz.com/reference/mrf_parse.md).
 
 ## Usage
 
@@ -33,17 +33,17 @@ present. Counts describe source arrays, not materialized database rows.
 Availability flags indicate field presence after projection, not
 successful extraction or validation. `supported_version` compares the
 declared version with the package's current HPT JSON schema version from
-[`mrf_specification()`](https://centralstatz.github.io/cmsmrf/reference/mrf_specification.md).
+[`mrf_specification()`](https://cmsmrf.centralstatz.com/reference/mrf_specification.md).
 An unsupported version can be inspected, but
-[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+[`mrf_parse()`](https://cmsmrf.centralstatz.com/reference/mrf_parse.md)
 will not treat it as supported v3 data. Unreadable JSON produces an
 error.
 
 ## See also
 
-[`mrf_example()`](https://centralstatz.github.io/cmsmrf/reference/mrf_example.md)
+[`mrf_example()`](https://cmsmrf.centralstatz.com/reference/mrf_example.md)
 for a bundled source to inspect, and
-[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+[`mrf_parse()`](https://cmsmrf.centralstatz.com/reference/mrf_parse.md)
 for extraction into a database.
 
 ## Examples

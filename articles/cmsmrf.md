@@ -14,7 +14,7 @@ its place in the original file. You can query the database later with
 ordinary SQL and DBI, without loading the whole JSON file into R. The
 current package supports **HPT JSON schema V3.0.0**, informed by **data
 dictionary v3.0**.
-[`mrf_specification()`](https://centralstatz.github.io/cmsmrf/reference/mrf_specification.md)
+[`mrf_specification()`](https://cmsmrf.centralstatz.com/reference/mrf_specification.md)
 identifies the pinned CMS artifacts used to develop that support:
 
 ``` r
@@ -58,7 +58,7 @@ and algorithm terms, and historical allowed amounts. Their hospital,
 payer, plan, and price details are invented for teaching; they are not
 estimates of real prices or an exhaustive set of CMS structures.
 
-[`mrf_example()`](https://centralstatz.github.io/cmsmrf/reference/mrf_example.md)
+[`mrf_example()`](https://cmsmrf.centralstatz.com/reference/mrf_example.md)
 locates the installed files. Its paths can also be opened in your
 preferred text editor to see the original JSON.
 
@@ -128,10 +128,10 @@ detailed[c("hospital_name", "service_count", "has_contract_provisions",
 version the package recognizes; it is not a conformance result.
 Inspection creates no persistent database and is optional: you can pass
 paths directly to
-[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md).
+[`mrf_parse()`](https://cmsmrf.centralstatz.com/reference/mrf_parse.md).
 
 The next call processes both files, in the order returned by
-[`mrf_example()`](https://centralstatz.github.io/cmsmrf/reference/mrf_example.md).
+[`mrf_example()`](https://cmsmrf.centralstatz.com/reference/mrf_example.md).
 The first attempt receives `file_id = 1`, and the second receives
 `file_id = 2`. Every supplied occurrence gets its own ID, even if a path
 is repeated or an attempt fails. We use a temporary output for this
@@ -320,8 +320,8 @@ service only together with `file_id`. `charge_id` starts again within
 each service. These keys preserve source relationships; repeated
 descriptions or billing codes do not establish interchangeable
 real-world services. The [HPT JSON Relational Data
-Model](https://centralstatz.github.io/cmsmrf/articles/data-model.md)
-gives the complete relation, column, and key definitions.
+Model](https://cmsmrf.centralstatz.com/articles/data-model.md) gives the
+complete relation, column, and key definitions.
 
 ## Ask a source-aware question
 
@@ -395,8 +395,8 @@ know in advance. Historical allowed-amount statistics describe prior
 claims, not a future bill. Do not compare unlike forms as if they were
 the same price, or treat matching payer labels as resolved payer
 identities. Consult the [data-model
-guide](https://centralstatz.github.io/cmsmrf/articles/data-model.md) for
-field meanings, pricing distinctions, and limitations.
+guide](https://cmsmrf.centralstatz.com/articles/data-model.md) for field
+meanings, pricing distinctions, and limitations.
 
 ## Use your own supported files
 
@@ -413,11 +413,11 @@ mrf_parse(c("hospital-a.json", "hospital-b.json"),
 ```
 
 The package does not download sources. See
-[`?mrf_example`](https://centralstatz.github.io/cmsmrf/reference/mrf_example.md)
+[`?mrf_example`](https://cmsmrf.centralstatz.com/reference/mrf_example.md)
 for a short executable demonstration,
-[`?mrf_parse`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
+[`?mrf_parse`](https://cmsmrf.centralstatz.com/reference/mrf_parse.md)
 for extraction outcomes, and
-[`vignette("data-model", package = "cmsmrf")`](https://centralstatz.github.io/cmsmrf/articles/data-model.md)
+[`vignette("data-model", package = "cmsmrf")`](https://cmsmrf.centralstatz.com/articles/data-model.md)
 for the full relational contract.
 
 Close the read-only connection after querying. We also delete this

@@ -35,11 +35,11 @@ shows broader source structure: repeated service records, multiple codes
 and charges, drug information, modifiers, contract provisions,
 percentage and algorithm negotiated terms, and historical allowed-amount
 information. Use these paths directly with
-[`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
+[`mrf_inspect()`](https://cmsmrf.centralstatz.com/reference/mrf_inspect.md)
 and
-[`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md).
+[`mrf_parse()`](https://cmsmrf.centralstatz.com/reference/mrf_parse.md).
 The full relational contract is in [the data-model
-vignette](https://centralstatz.github.io/cmsmrf/reference/cmsmrf-model.md).
+vignette](https://cmsmrf.centralstatz.com/reference/cmsmrf-model.md).
 
 ## Examples
 
@@ -108,7 +108,7 @@ mrf_parse(paths, database, quiet = TRUE)
 # Reopen independently to inspect relations, records, and outcomes.
 con <- DBI::dbConnect(duckdb::duckdb(), dbdir = database, read_only = TRUE)
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/Rtmpf0ZR8c/duckdb
+#> ℹ /tmp/RtmpDxxzzi/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.

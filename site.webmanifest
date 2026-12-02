@@ -1,6 +1,6 @@
 {
-  "name": "",
-  "short_name": "",
+  "name": "cmsmrf - Hospital Price Transparency in R",
+  "short_name": "cmsmrf",
   "icons": [
     {
       "src": "/web-app-manifest-192x192.png",
@@ -15,7 +15,7 @@
       "purpose": "maskable"
     }
   ],
-  "theme_color": "#ffffff",
-  "background_color": "#ffffff",
+  "theme_color": "#183D2C",
+  "background_color": "#F7F5EE",
   "display": "standalone"
 }

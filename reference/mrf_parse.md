@@ -3,8 +3,8 @@
 Create the documented 16-table database and populate the approved
 source-derived model from one or more local Hospital Price Transparency
 JSON v3 files in the supplied order. Extraction completion does not
-establish CMS compliance. The package's initial public workflow and
-release remain in development.
+establish CMS compliance. The package's initial release remains in
+development.
 
 ## Usage
 
@@ -36,7 +36,7 @@ completes, including when individual attempted files failed.
 ## Details
 
 The database has all 16 relations and columns in the [data
-model](https://centralstatz.github.io/cmsmrf/reference/cmsmrf-model.md).
+model](https://cmsmrf.centralstatz.com/reference/cmsmrf-model.md).
 Extraction populates the approved source fields and relations, including
 contract provisions, modifier definitions and references, notes, billing
 class, and historical allowed-amount statistics. One `database_metadata`
@@ -81,7 +81,7 @@ file after extraction.
 
 ## See also
 
-[`mrf_example()`](https://centralstatz.github.io/cmsmrf/reference/mrf_example.md)
+[`mrf_example()`](https://cmsmrf.centralstatz.com/reference/mrf_example.md)
 for a complete executable bundled-source workflow, and [the data
-model](https://centralstatz.github.io/cmsmrf/reference/cmsmrf-model.md)
-for relation and field definitions.
+model](https://cmsmrf.centralstatz.com/reference/cmsmrf-model.md) for
+relation and field definitions.

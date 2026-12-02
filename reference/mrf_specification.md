@@ -42,7 +42,7 @@ schema and dictionary URLs point to artifacts at that commit.
 
 ## See also
 
-[`mrf_example()`](https://centralstatz.github.io/cmsmrf/reference/mrf_example.md)
+[`mrf_example()`](https://cmsmrf.centralstatz.com/reference/mrf_example.md)
 for fictional sources that use the supported format.
 
 ## Examples
