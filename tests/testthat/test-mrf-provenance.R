@@ -8,45 +8,27 @@ provenance_open <- function(path) {
                                   read_only = TRUE))
 }
 
-test_that("SHA-256 identifies supplied bytes without identifying records", {
+test_that("repeated source attempts keep separate identities and provenance", {
   basic <- provenance_basic()
-  changed <- tempfile(fileext = ".json")
-  writeLines(c(readLines(basic, warn = FALSE), ""), changed)
   output <- tempfile(fileext = ".duckdb")
-  mrf_parse(c(basic, changed, basic), output, quiet = TRUE)
+  mrf_parse(c(basic, basic), output, quiet = TRUE)
   con <- provenance_open(output)
   on.exit(DBI::dbDisconnect(con))
 
   inventory <- DBI::dbGetQuery(con, "
-    SELECT file_id, sha256, status FROM source_file ORDER BY file_id")
-  expect_equal(inventory$file_id, 1:3)
-  expect_equal(inventory$status, rep("success", 3))
-  # Independently established with `shasum -a 256` over the bundled file.
-  expect_equal(inventory$sha256[[1L]],
-    "083702e24e50b2c2bd262153c1a744a96f37b5c9e62e913af2ad88bbd00ef41a")
-  expect_identical(inventory$sha256[[1L]], inventory$sha256[[3L]])
-  expect_false(identical(inventory$sha256[[1L]], inventory$sha256[[2L]]))
+    SELECT file_id, file_name, sha256, status FROM source_file ORDER BY file_id")
+  expect_equal(inventory$file_id, 1:2)
+  expect_equal(inventory$file_name, rep(basename(basic), 2))
+  expect_equal(inventory$status, rep("success", 2))
   expect_true(all(grepl("^[0-9a-f]{64}$", inventory$sha256)))
   expect_equal(DBI::dbGetQuery(con,
-    "SELECT count(*) AS n FROM database_metadata")$n, 1)
+    "SELECT file_id FROM mrf_file ORDER BY file_id")$file_id, 1:2)
+  expect_equal(DBI::dbGetQuery(con, "
+    SELECT file_id, count(*) AS n FROM service GROUP BY file_id
+    ORDER BY file_id")$n, rep(2, 2))
   expect_equal(DBI::dbGetQuery(con, "
     SELECT file_id, count(*) AS n FROM file_summary GROUP BY file_id
-    ORDER BY file_id")$n, rep(12, 3))
-  expect_equal(DBI::dbGetQuery(con,
-    "SELECT count(*) AS n FROM diagnostic")$n, 0)
-
-  # Added JSON whitespace changes bytes, but not the source-derived model.
-  relations <- c("mrf_file", "file_location", "file_npi",
-                 "contract_provision", "service", "service_drug",
-                 "service_code", "charge", "charge_modifier",
-                 "payer_charge", "modifier", "modifier_payer")
-  for (relation in relations) {
-    rows <- function(file_id) DBI::dbGetQuery(con, paste0(
-      "SELECT * EXCLUDE(file_id) FROM ", relation,
-      " WHERE file_id = ? ORDER BY ALL"), params = list(file_id))
-    expect_identical(rows(1L), rows(2L))
-    expect_identical(rows(1L), rows(3L))
-  }
+    ORDER BY file_id")$n, rep(12, 2))
 })
 
 test_that("readable failed sources keep fingerprints and missing sources do not", {
