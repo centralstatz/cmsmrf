@@ -9,6 +9,7 @@ coverage_open <- function(path) {
 }
 
 test_that("the detailed source materializes remaining fields and relations", {
+  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   output <- tempfile(fileext = ".duckdb")
   mrf_parse(c(coverage_example("basic"), coverage_example("detailed")),
             output, quiet = TRUE)
@@ -95,6 +96,7 @@ test_that("the detailed source materializes remaining fields and relations", {
 })
 
 test_that("historical amounts use ordinary conversion with field paths", {
+  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   content <- readLines(coverage_example("detailed"), warn = FALSE)
   content <- sub('"10th_percentile": 1050[.]0',
                  '"10th_percentile": "1050.5"', content)
@@ -137,6 +139,7 @@ test_that("historical amounts use ordinary conversion with field paths", {
 })
 
 test_that("modifier references resolve only to a unique definition in the same file", {
+  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   ambiguous <- readLines(test_path("fixtures", "ambiguous-modifier-code.json"),
                          warn = FALSE)
   ambiguous <- sub('            "TC"$',
@@ -185,6 +188,7 @@ test_that("modifier references resolve only to a unique definition in the same f
 })
 
 test_that("a modifier extraction error rolls back that file before continuation", {
+  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   content <- readLines(coverage_example("basic"), warn = FALSE)
   version_line <- which(grepl('"version": "3.0.0"', content, fixed = TRUE))
   content <- append(content, '  "modifier_information": "not-an-array",',

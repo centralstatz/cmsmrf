@@ -25,6 +25,7 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
+      DUCKDB_R_HOME: ${{ runner.temp }}/cmsmrf-duckdb
     steps:
       - uses: actions/checkout@v6
       - uses: r-lib/actions/setup-r@v2
@@ -36,6 +37,16 @@ jobs:
         with:
           extra-packages: any::rcmdcheck
           needs: check
+      - name: Provision DuckDB JSON extension
+        run: |
+          local({
+            con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
+            on.exit(DBI::dbDisconnect(con))
+            print(DBI::dbGetQuery(con, "SELECT version() AS duckdb_version"))
+            DBI::dbExecute(con, "INSTALL json")
+            DBI::dbExecute(con, "LOAD json")
+          })
+        shell: Rscript {0}
       - uses: r-lib/actions/check-r-package@v2
         with:
           build_args: 'c("--no-manual")'

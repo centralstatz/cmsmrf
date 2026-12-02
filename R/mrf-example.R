@@ -28,6 +28,7 @@
 #' paths <- mrf_example()
 #' paths
 #' mrf_example("detailed")
+#' if (cmsmrf:::mrf_json_available()) {
 #' mrf_inspect(mrf_example("detailed"))
 #'
 #' # Extract both sources to a temporary, persistent DuckDB database.
@@ -49,6 +50,7 @@
 #' ))
 #' DBI::dbDisconnect(con)
 #' unlink(database)
+#' }
 #'
 #' @export
 mrf_example <- function(name = NULL) {

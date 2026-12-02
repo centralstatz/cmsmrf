@@ -9,6 +9,7 @@ provenance_open <- function(path) {
 }
 
 test_that("repeated source attempts keep separate identities and provenance", {
+  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   basic <- provenance_basic()
   output <- tempfile(fileext = ".duckdb")
   mrf_parse(c(basic, basic), output, quiet = TRUE)
@@ -32,6 +33,7 @@ test_that("repeated source attempts keep separate identities and provenance", {
 })
 
 test_that("readable failed sources keep fingerprints and missing sources do not", {
+  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   malformed <- test_path("fixtures", "malformed-json.json")
   unsupported <- test_path("fixtures", "unsupported-declared-version.json")
   missing <- tempfile(fileext = ".json")
@@ -67,6 +69,7 @@ test_that("readable failed sources keep fingerprints and missing sources do not"
 })
 
 test_that("an isolated unavailable fingerprint does not block extraction", {
+  skip_if_not(mrf_json_available(), "DuckDB JSON extension unavailable")
   testthat::local_mocked_bindings(
     mrf_file_sha256 = function(path) NA_character_
   )
