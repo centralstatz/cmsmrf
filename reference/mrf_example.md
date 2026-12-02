@@ -108,7 +108,7 @@ mrf_parse(paths, database, quiet = TRUE)
 # Reopen independently to inspect relations, records, and outcomes.
 con <- DBI::dbConnect(duckdb::duckdb(), dbdir = database, read_only = TRUE)
 #> duckdb keeps downloaded extensions and secrets in a temporary directory:
-#> ℹ /tmp/Rtmp7XGCyB/duckdb
+#> ℹ /tmp/Rtmpf0ZR8c/duckdb
 #> This is removed when the R session ends.
 #> • Extensions are re-downloaded each session.
 #> • Secrets are lost.
