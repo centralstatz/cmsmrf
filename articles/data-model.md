@@ -609,6 +609,5 @@ root is processable. A bounded local exercise processed two single-root
 sources of about 161 MB and 212 MB together; memory and disk
 requirements depend on source structure and environment, and
 substantially larger or differently shaped sources remain unexamined.
-Local sources are assumed unchanged during hashing and parsing. Final
-public workflow documentation and release verification remain for later
-stages.
+Local sources are assumed unchanged during hashing and parsing. The
+public workflow is documented; release verification remains in progress.
