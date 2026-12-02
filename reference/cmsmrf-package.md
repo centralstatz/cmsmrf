@@ -12,7 +12,11 @@ reports a small source overview, and
 extracts the approved HPT JSON v3 source model from one or more ordered
 local files into a persistent DuckDB database with file-byte
 fingerprints and consequential processing findings. The initial public
-workflow and release remain in development.
+workflow and release remain in development. Start with
+[`vignette("cmsmrf", package = "cmsmrf")`](https://centralstatz.github.io/cmsmrf/articles/cmsmrf.md)
+for a guided, executable introduction. See
+[cmsmrf-model](https://centralstatz.github.io/cmsmrf/reference/cmsmrf-model.md)
+for the full relational contract.
 
 ## See also
 

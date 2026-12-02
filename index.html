@@ -36,6 +36,7 @@
 
     <div id="navbar" class="collapse navbar-collapse ms-3">
       <ul class="navbar-nav me-auto">
+<li class="nav-item"><a class="nav-link" href="articles/cmsmrf.html">Get started</a></li>
 <li class="nav-item"><a class="nav-link" href="reference/index.html">Reference</a></li>
 <li class="nav-item dropdown">
   <button class="nav-link dropdown-toggle" type="button" id="dropdown-articles" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">Articles</button>
@@ -79,6 +80,7 @@
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu">cmsmrf</span><span class="fu">::</span><span class="fu"><a href="reference/mrf_specification.html">mrf_specification</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>This reference identifies the specification used for package development. It does not assess whether an individual hospital file conforms to that specification.</p>
+<p>For an executable introduction using the bundled fictional files, open <code><a href="articles/cmsmrf.html">vignette("cmsmrf", package = "cmsmrf")</a></code> after installation.</p>
 <p><code><a href="reference/mrf_inspect.html">mrf_inspect()</a></code> reports a small source overview. <code><a href="reference/mrf_parse.html">mrf_parse()</a></code> extracts the approved source fields and relations from one or more local HPT JSON v3 files, in the supplied order, into one persistent DuckDB database. For example:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">path</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/system.file.html" class="external-link">system.file</a></span><span class="op">(</span><span class="st">"examples"</span>, <span class="st">"hospital-basic.json"</span>, package <span class="op">=</span> <span class="st">"cmsmrf"</span><span class="op">)</span></span>

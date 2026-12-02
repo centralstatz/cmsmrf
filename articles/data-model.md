@@ -17,6 +17,11 @@ processing findings. The extraction engine has completed Stage 4
 integrated verification; the final public workflow and release work
 remain in development.
 
+For a guided first extraction, see [Getting Started with
+cmsmrf](https://centralstatz.github.io/cmsmrf/articles/cmsmrf.md). This
+document remains the reference for complete relation and field
+definitions.
+
 Two small, independently authored fictional JSON files are bundled at
 `system.file("examples", package = "cmsmrf")`: `hospital-basic.json`
 introduces the nesting, while `hospital-detailed.json` exercises all 12

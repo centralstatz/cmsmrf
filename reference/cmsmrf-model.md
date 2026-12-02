@@ -32,6 +32,8 @@ Open the full contract from an installed package with
 [`vignette("data-model", package = "cmsmrf")`](https://centralstatz.github.io/cmsmrf/articles/data-model.md),
 or read it on the [package
 website](https://centralstatz.github.io/cmsmrf/articles/data-model.html).
+For a guided first workflow, see
+[`vignette("cmsmrf", package = "cmsmrf")`](https://centralstatz.github.io/cmsmrf/articles/cmsmrf.md).
 
 ## See also
 

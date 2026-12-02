@@ -45,6 +45,10 @@ This reference identifies the specification used for package
 development. It does not assess whether an individual hospital file
 conforms to that specification.
 
+For an executable introduction using the bundled fictional files, open
+[`vignette("cmsmrf", package = "cmsmrf")`](https://centralstatz.github.io/cmsmrf/articles/cmsmrf.md)
+after installation.
+
 [`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
 reports a small source overview.
 [`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)

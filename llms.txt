@@ -45,6 +45,10 @@ This reference identifies the specification used for package
 development. It does not assess whether an individual hospital file
 conforms to that specification.
 
+For an executable introduction using the bundled fictional files, open
+[`vignette("cmsmrf", package = "cmsmrf")`](https://centralstatz.github.io/cmsmrf/articles/cmsmrf.md)
+after installation.
+
 [`mrf_inspect()`](https://centralstatz.github.io/cmsmrf/reference/mrf_inspect.md)
 reports a small source overview.
 [`mrf_parse()`](https://centralstatz.github.io/cmsmrf/reference/mrf_parse.md)
@@ -173,6 +177,12 @@ tracker](https://github.com/centralstatz/cmsmrf/issues).
 # Articles
 
 ### All vignettes
+
+- [Getting Started with
+  cmsmrf](https://centralstatz.github.io/cmsmrf/articles/cmsmrf.md):
+
+  Inspect fictional hospital MRFs, extract them to DuckDB, and begin
+  reading the results.
 
 - [HPT JSON Relational Data
   Model](https://centralstatz.github.io/cmsmrf/articles/data-model.md):
