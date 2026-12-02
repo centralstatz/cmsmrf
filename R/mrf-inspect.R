@@ -21,6 +21,10 @@
 #' @return A named list of small source facts. `file_size_bytes` and count
 #'   values are numeric; availability and support flags are logical. No custom
 #'   class or persistent database is created.
+#' @seealso [mrf_example()] for a bundled source to inspect, and [mrf_parse()]
+#'   for extraction into a database.
+#' @examples
+#' mrf_inspect(mrf_example("basic"))
 #' @export
 mrf_inspect <- function(path) {
   source_path <- mrf_source_path(path)

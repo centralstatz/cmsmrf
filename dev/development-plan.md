@@ -5,7 +5,7 @@
 - Plan status: **Approved**
 - Created: 2026-11-29
 - Approved: 2026-11-29
-- Last updated: 2026-12-01
+- Last updated: 2026-12-02
 - Governing architecture: [dev/architecture.md](architecture.md)
 - Architecture status: **Approved**
 - Target specification family: CMS Hospital Price Transparency (HPT)
@@ -17,11 +17,11 @@ This is the approved living roadmap for realizing the [v0.0.1 architecture](arch
 
 The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. Stage 1 completed the static specification reference, the 16-relation logical contract, and two representative fictional examples with focused internal fixtures. The model is authoritative in the package's `data-model` vignette, with a concise R help entry point and shared diagram. Stage 3 established lightweight inspection and partial one-file or multi-file extraction into a persistent DuckDB database. Increments 4.1–4.2 completed extraction paths for all approved source fields and relations, file-byte SHA-256 provenance, and reactive diagnostics. Increment 4.3 reviewed ordinary operation and measured the completed extractor on two realistic sources. Increment 4.4 verified the integrated extraction engine and closed Stage 4. The final public workflow and release work remain for later stages. The completed prerequisites are not future implementation stages.
 
-The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Stages 1–4 are **Complete** after their respective verification. Stage 2 confirmed the internal processing direction, Stage 3 implemented and verified the inspection and partial extraction foundation, and Stage 4 completed source fidelity, provenance, diagnostics, operational behavior, and integrated extraction verification. Stages 5–7 remain high level and **Pending**. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
+The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Stages 1–4 are **Complete** after their respective verification. Stage 2 confirmed the internal processing direction, Stage 3 implemented and verified the inspection and partial extraction foundation, and Stage 4 completed source fidelity, provenance, diagnostics, operational behavior, and integrated extraction verification. Stage 5 is **In progress** after Increment 5.1; Stages 6–7 remain **Pending**. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
 
 ## Progressive development workflow
 
-1. Elaborate only the next pending stage into proposed implementation increments, then collaboratively review and approve that detailed stage plan. Stages 1–4 have completed this planning step; the detailed Stage 5 plan below is proposed for review.
+1. Elaborate only the next pending stage into proposed implementation increments, then collaboratively review and approve that detailed stage plan. Stages 1–5 have completed this planning step; Stage 5 implementation is in progress.
 2. Undertake approved increments sequentially. Verify realized work, resolve consequential findings, and add dated entries to the development record as implementation and follow-up iterations occur.
 3. Update this plan's increment and stage statuses from actual verification evidence; retain the detailed findings and rationale in the development record.
 4. Verify the stage as a whole against its completion criteria and record its realized outcomes and consequential findings in a stage-level development record summary.
@@ -29,7 +29,7 @@ The approved stages below cover the complete anticipated path through implementa
 
 The overall trajectory is planned upfront; detailed work is planned progressively from actual model decisions, selected technologies, interfaces, performance evidence, and limitations. Future stage increments are intentionally absent. Update stage descriptions, dependencies, or the remaining sequence when findings justify it. Identify consequential changes to the approved architecture, release scope, or development direction for collaborative review before adopting them. Keep this document a current roadmap rather than a detailed activity log; Git preserves its history.
 
-The high-level plan and detailed Stage 1–4 plans were approved, and their increments are complete. The detailed Stage 5 plan is proposed for collaborative review; each increment will require separate implementation authorization after plan approval. No plan approval authorizes CRAN submission, Git commits or pushes, tagging, or GitHub publication. Later stages need their own detailed plans and reviews; Stage 7 also needs authorization for externally visible release actions when reached.
+The high-level plan and detailed Stage 1–5 plans were approved. Stages 1–4 and Increment 5.1 are complete; remaining Stage 5 increments require separate implementation authorization. No plan approval authorizes CRAN submission, Git commits or pushes, tagging, or GitHub publication. Later stages need their own detailed plans and reviews; Stage 7 also needs authorization for externally visible release actions when reached.
 
 ## Version lifecycle
 
@@ -224,7 +224,7 @@ The confirmed implementation route is R/DBI orchestration, `read_json()` with ex
 - **Dependencies:** Verified Stage 4 extraction engine, approved model and reference, bundled examples, observed interface needs, and source and resource facts to be established during Increment 5.3.
 - **Expected deliverables:** Four deliberate, documented public capabilities; a concise introductory workflow; the authoritative installed data-model guide; a reproducible website-only Aspirus article with actual computed results; aligned package metadata and website content; and a Stage 5 verification record. Large real-world sources and databases are working artifacts, not distributed deliverables.
 - **Completion criteria:** A new user can locate and inspect bundled sources, create and reopen an example DuckDB database, query it with complete source-relative keys, interpret its model, pricing forms, provenance, summaries, and findings, and reconcile selected source values with extracted records. The real-world article documents and has actually executed discovery from the published Aspirus inventory, acquisition of the complete applicable collection, inspection, extraction, independent database reopening, assessment, and a few meaningful grain-aware queries. Its rendered results are computed from that database and give sufficient dated source and processing context for readers to reproduce their own run, which may differ as publisher files change. The article is available on the website but absent from the installed package; ordinary package and website builds do not download or extract the Aspirus collection or require retained large working artifacts. README, DESCRIPTION, help, installed vignette, website navigation, badges, and public claims are coherent and verified. Permanent retention or delivery of the working Aspirus database is not required; Stage 6 still owns final release-readiness verification.
-- **Status:** Pending — detailed plan proposed 2026-12-01 for collaborative review; no Stage 5 increment authorized.
+- **Status:** In progress — detailed plan approved; Increment 5.1 complete 2026-12-02, Increments 5.2–5.5 pending separate authorization.
 
 #### Increment 5.1 — Finalize the public package interface
 
@@ -233,7 +233,7 @@ The confirmed implementation route is R/DBI orchestration, `read_json()` with ex
 - **Dependencies and prerequisites:** Completed Stage 4, existing installed examples and help, approval of this detailed plan, and separate increment authorization.
 - **Expected deliverables:** The documented four-function public interface, a minimal example accessor, and focused interface and installed-package examples.
 - **Verification and completion criteria:** Confirm names and examples match actual signatures and returns; both example paths resolve from an installed package, individual selection and invalid-name behavior are clear, and the ordinary example-access → inspect → parse → read-only query path works. Verify any changed public behavior directly without repeating unchanged Stage 4 extraction coverage.
-- **Status:** Pending — requires plan approval and separate increment authorization.
+- **Status:** Complete — 2026-12-02; see the [development record](development-record.md#increment-51--finalize-the-public-package-interface) for implementation and installed-package evidence.
 
 #### Increment 5.2 — Establish the introductory package workflow
 

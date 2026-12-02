@@ -38,3 +38,6 @@ reference$schema_version
 reference$schema_url
 
 }
+\seealso{
+\code{\link[=mrf_example]{mrf_example()}} for fictional sources that use the supported format.
+}

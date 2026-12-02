@@ -74,6 +74,8 @@ mrf_file_sha256 <- function(path) {
 #'
 #' @return Invisibly, the normalized output database path when the operation
 #'   completes, including when individual attempted files failed.
+#' @seealso [mrf_example()] for a complete executable bundled-source workflow,
+#'   and [the data model][cmsmrf-model] for relation and field definitions.
 #' @export
 mrf_parse <- function(path, output, quiet = FALSE) {
   if (!is.character(path) || length(path) < 1L || anyNA(path) ||

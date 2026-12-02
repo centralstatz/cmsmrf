@@ -67,3 +67,7 @@ Reopen a completed result with \code{DBI::dbConnect(duckdb::duckdb(), dbdir = ou
 \code{DBI::dbDisconnect()}. The database does not depend on the original R
 return value or source file after extraction.
 }
+\seealso{
+\code{\link[=mrf_example]{mrf_example()}} for a complete executable bundled-source workflow,
+and \link[=cmsmrf-model]{the data model} for relation and field definitions.
+}

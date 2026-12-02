@@ -31,3 +31,10 @@ package's current HPT JSON schema version from \code{\link[=mrf_specification]{m
 unsupported version can be inspected, but \code{\link[=mrf_parse]{mrf_parse()}} will not treat it
 as supported v3 data. Unreadable JSON produces an error.
 }
+\examples{
+mrf_inspect(mrf_example("basic"))
+}
+\seealso{
+\code{\link[=mrf_example]{mrf_example()}} for a bundled source to inspect, and \code{\link[=mrf_parse]{mrf_parse()}}
+for extraction into a database.
+}

@@ -21,6 +21,7 @@
 #' * `source_organization`: organization publishing the artifacts.
 #' * `repository_url` and `repository_commit`: source repository and snapshot.
 #' * `schema_url` and `dictionary_url`: commit-pinned artifact links.
+#' @seealso [mrf_example()] for fictional sources that use the supported format.
 #'
 #' @examples
 #' reference <- mrf_specification()
