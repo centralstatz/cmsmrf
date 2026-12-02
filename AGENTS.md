@@ -78,6 +78,8 @@ For the current behavior and configuration of a specific development tool, consu
 
 Follow applicable CRAN requirements and established R package conventions throughout development, rather than addressing them only before release.
 
+The package's intended functionality, usability, performance, and architecture take precedence over distribution through any particular repository. Where appropriate, adapt the verification environment to CRAN requirements rather than compromising ordinary package behavior. CRAN distribution is desirable, but GitHub-only distribution remains acceptable if CRAN requirements cannot be reconciled with the intended product. Reasonable changes to address demonstrated defects, confirmed requirements, or actual reviewer feedback remain appropriate.
+
 Use established package development infrastructure, including roxygen2 for documentation, testthat for testing, pkgdown for the package website, and automated package checks and code coverage workflows.
 
 Design public interfaces deliberately. Favor consistent naming, predictable behavior, clear documentation, informative errors and warnings, and appropriate tests. Export functions intentionally rather than exposing internal implementation details by default.
@@ -226,6 +228,8 @@ Do not commit, push, tag, or publish releases unless explicitly instructed.
 Verify changes using appropriate tests, package checks, documentation checks, and other relevant validation mechanisms.
 
 Keep verification meaningful and proportionate to the scope and risk of the change. During implementation increments, prioritize focused checks of changed functionality, relevant tests, documentation, and completion criteria. Run broader package checks when the change warrants them and during integrated stage and release verification; do not mechanically repeat expensive or unrelated checks for every small change. Use reasonable command and external-operation time limits, distinguish package defects from environment limitations, and avoid repeated retries of stalled or unrelated environmental work. Report actual results, including failures, skipped checks, limitations, and their implications.
+
+Distinguish demonstrated software defects and confirmed requirements from potential risks, unresolved questions, and speculative concerns. A potential concern alone does not establish a release blocker or justify corrective implementation. Match development and verification effort to the evidence, possible consequences, and current increment. Release-readiness review establishes reasonable preparation for submission, not guaranteed first-attempt CRAN acceptance; use the established submission and reviewer-feedback process to address concrete findings rather than trying to anticipate every objection.
 
 For specification-related functionality, use authoritative specification artifacts and appropriate test fixtures to assess correctness. Distinguish processing success, specification-informed structural issues, extraction completeness, relational integrity, and analytical limitations where relevant.
 
