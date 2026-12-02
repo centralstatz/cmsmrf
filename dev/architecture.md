@@ -118,7 +118,7 @@ DBI::dbListTables(con)             # includes data, summary, and diagnostic rela
 DBI::dbDisconnect(con)
 ```
 
-A user can reopen the database in a later session or compatible tool and query only needed records. Package documentation should give a few grain-aware SQL examples. Specialized package functions for exploring, aggregating, comparing, or reporting database contents are **outside** v0.0.1 unless a later release demonstrates a benefit over ordinary SQL and R. The example accessor is established; the introductory workflow presentation remains Stage 5 work; the table definitions are established in the authoritative model vignette.
+A user can reopen the database in a later session or compatible tool and query only needed records. Package documentation gives grain-aware SQL examples. Specialized package functions for exploring, aggregating, comparing, or reporting database contents are **outside** v0.0.1 unless a later release demonstrates a benefit over ordinary SQL and R. The example accessor and introductory workflow are established; the table definitions are in the authoritative model vignette.
 
 ## Fidelity, organization, and dependencies
 
