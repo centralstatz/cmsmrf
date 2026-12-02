@@ -13,9 +13,8 @@ reports a small source overview, while
 creates the complete database structure for one or more ordered local
 sources, populates all approved source fields and relations, records
 obtainable file-byte SHA-256 fingerprints, and retains consequential
-processing findings. The extraction engine has completed Stage 4
-integrated verification; the final public workflow and release work
-remain in development.
+processing findings. The extraction workflow and documentation are
+implemented; the initial package release remains in development.
 
 For a guided first extraction, see [Getting Started with
 cmsmrf](https://cmsmrf.centralstatz.com/articles/cmsmrf.md). This
