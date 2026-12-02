@@ -8,4 +8,5 @@
 ^README\.Rmd$
 ^docs$
 ^dev$
+^vignettes/articles$
 ^\.DS_Store$
