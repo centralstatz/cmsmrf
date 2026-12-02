@@ -29,7 +29,7 @@ extraction may have no findings, which does not establish CMS conformance.
 
 Open the full contract from an installed package with
 \code{vignette("data-model", package = "cmsmrf")}, or read it on the
-\href{https://centralstatz.github.io/cmsmrf/articles/data-model.html}{package website}.
+\href{https://cmsmrf.centralstatz.com/articles/data-model.html}{package website}.
 For a guided first workflow, see \code{vignette("cmsmrf", package = "cmsmrf")}.
 }
 \seealso{

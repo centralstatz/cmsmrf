@@ -8,8 +8,8 @@
 #' [mrf_parse()] extracts the approved HPT JSON v3 source model from one or more
 #' ordered local files into a persistent DuckDB database with file-byte
 #' fingerprints and consequential processing findings. The initial public
-#' workflow and release remain in development.
-#' Start with `vignette("cmsmrf", package = "cmsmrf")` for a guided, executable
+#' release remains in development. The official website is
+#' <https://cmsmrf.centralstatz.com/>. Start with `vignette("cmsmrf", package = "cmsmrf")` for a guided, executable
 #' introduction. See [cmsmrf-model] for the full relational contract.
 #'
 #' @keywords internal

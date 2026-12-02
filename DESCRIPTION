@@ -12,8 +12,8 @@ Description: A developing R package for understanding and using healthcare
     data model, offers lightweight source inspection, and extracts the
     approved source fields and relations from one or more files into a
     persistent DuckDB database with file-byte SHA-256 fingerprints and
-    consequential processing findings. The initial public workflow and
-    release remain in development.
+    consequential processing findings. The initial release remains in
+    development.
 License: Apache License (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
@@ -26,7 +26,7 @@ Suggests:
     rmarkdown,
     testthat (>= 3.0.0)
 Config/testthat/edition: 3
-URL: https://centralstatz.github.io/cmsmrf/,
+URL: https://cmsmrf.centralstatz.com/,
     https://github.com/centralstatz/cmsmrf
 BugReports: https://github.com/centralstatz/cmsmrf/issues
 Config/roxygen2/version: 8.1.1

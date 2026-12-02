@@ -14,14 +14,14 @@ Transparency files. The complete logical relational contract is documented in
 \code{\link[=mrf_parse]{mrf_parse()}} extracts the approved HPT JSON v3 source model from one or more
 ordered local files into a persistent DuckDB database with file-byte
 fingerprints and consequential processing findings. The initial public
-workflow and release remain in development.
-Start with \code{vignette("cmsmrf", package = "cmsmrf")} for a guided, executable
+release remains in development. The official website is
+\url{https://cmsmrf.centralstatz.com/}. Start with \code{vignette("cmsmrf", package = "cmsmrf")} for a guided, executable
 introduction. See \link{cmsmrf-model} for the full relational contract.
 }
 \seealso{
 Useful links:
 \itemize{
-  \item \url{https://centralstatz.github.io/cmsmrf/}
+  \item \url{https://cmsmrf.centralstatz.com/}
   \item \url{https://github.com/centralstatz/cmsmrf}
   \item Report bugs at \url{https://github.com/centralstatz/cmsmrf/issues}
 }

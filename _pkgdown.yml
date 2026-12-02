@@ -1,12 +1,47 @@
-url: https://centralstatz.github.io/cmsmrf/
+url: https://cmsmrf.centralstatz.com/
 title: cmsmrf
 home:
   sidebar: false
 template:
   bootstrap: 5
   bslib:
-    bg: "#0B1428"
-    fg: "#E9F0FA"
-    primary: "#75B7FF"
-    border-color: "#30415E"
-    navbar-bg: "#101D34"
+    bg: "#FFFFFF"
+    fg: "#282D28"
+    primary: "#35654A"
+    secondary: "#604536"
+    border-color: "#D8D3C7"
+    code-bg: "#F7F5EE"
+    code-color: "#183D2C"
+navbar:
+  bg: dark
+  type: dark
+  structure:
+    left: [intro, reference, articles]
+    right: [search, github]
+  components:
+    reference:
+      text: Function reference
+      href: reference/index.html
+reference:
+- title: Public workflow
+  desc: Identify the CMS reference, locate examples, inspect files, and create a persistent database.
+  contents:
+  - mrf_specification
+  - mrf_example
+  - mrf_inspect
+  - mrf_parse
+- title: Relational model
+  desc: Understand the documented source and processing relations.
+  contents:
+  - cmsmrf-model
+articles:
+- title: Guides and applications
+  contents:
+  - data-model
+  - articles/aspirus
+footer:
+  structure:
+    left: [developed_by, centralstatz]
+    right: built_with
+  components:
+    centralstatz: "[CentralStatz](https://centralstatz.com/)"
