@@ -41,11 +41,12 @@
 
 <div class="cms-home-section cms-start">
 <div>
-<p class="cms-section-label">Initial release in preparation</p>
+<p class="cms-section-label">Version 0.0.1 available</p>
 <h2>Install from GitHub</h2>
-<p>The initial <code>cmsmrf</code> v0.0.1 release is being prepared and has not been published on CRAN.</p>
+<p>Install the <a href="https://github.com/centralstatz/cmsmrf/releases/tag/v0.0.1">stable v0.0.1 GitHub release</a>:</p>
 <pre><code class="language-r"># install.packages("remotes")
-remotes::install_github("centralstatz/cmsmrf")</code></pre>
+remotes::install_github("centralstatz/cmsmrf", ref = "v0.0.1")</code></pre>
+<p>For the current development version, use <code>remotes::install_github("centralstatz/cmsmrf")</code>.</p>
 <p>Then try <code>cmsmrf::mrf_example()</code> to find the bundled teaching files, or open the <a href="articles/cmsmrf.html">Getting Started guide</a>.</p>
 </div>
 <div class="cms-scope">

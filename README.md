@@ -23,13 +23,17 @@ coverage](https://codecov.io/gh/centralstatz/cmsmrf/graph/badge.svg)](https://ap
 
 ## Install and try it
 
-The initial `0.0.1` release is being prepared and has **not** been
-published on CRAN. Install the current repository version from GitHub:
+The [stable `0.0.1`
+release](https://github.com/centralstatz/cmsmrf/releases/tag/v0.0.1) is
+available on GitHub. Install that tagged version:
 
 ``` r
 # install.packages("remotes")
-remotes::install_github("centralstatz/cmsmrf")
+remotes::install_github("centralstatz/cmsmrf", ref = "v0.0.1")
 ```
+
+For the current development version, use
+`remotes::install_github("centralstatz/cmsmrf")`.
 
 The bundled fictional files provide a small starting point without
 downloading hospital data:
