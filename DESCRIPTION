@@ -5,15 +5,14 @@ Authors@R: c(
     person("Alex", "Zajichek", email = "alex@centralstatz.com", role = c("aut", "cre")),
     person("CentralStatz Statistical & Data Sciences LLC", role = "cph")
     )
-Description: A developing R package for understanding and using healthcare
+Description: Helps downstream users understand and use healthcare
     price transparency machine-readable files specified by the Centers for
     Medicare & Medicaid Services (CMS). Provides a static reference to the
     Hospital Price Transparency JSON v3 specification, documents a relational
     data model, offers lightweight source inspection, and extracts the
     approved source fields and relations from one or more files into a
     persistent DuckDB database with file-byte SHA-256 fingerprints and
-    consequential processing findings. The initial release remains in
-    development.
+    consequential processing findings.
 License: Apache License (>= 2)
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)

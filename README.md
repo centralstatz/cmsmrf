@@ -4,12 +4,11 @@
 # cmsmrf <img src="man/figures/logo.png" align="right" height="106" alt="cmsmrf R package hex logo" />
 
 `cmsmrf` helps analysts and developers inspect and extract CMS Hospital
-Price Transparency machine-readable files. The current development
-version supports **HPT JSON schema V3.0.0**, informed by the pinned CMS
-data dictionary v3.0, and turns supported files into a persistent
-relational DuckDB database. It preserves source-relative records and
-processing outcomes so users can explore disclosed information with R
-and SQL.
+Price Transparency machine-readable files. It supports **HPT JSON schema
+V3.0.0**, informed by the pinned CMS data dictionary v3.0, and turns
+supported files into a persistent relational DuckDB database. It
+preserves source-relative records and processing outcomes so users can
+explore disclosed information with R and SQL.
 
 <!-- badges: start -->
 
@@ -24,8 +23,8 @@ coverage](https://codecov.io/gh/centralstatz/cmsmrf/graph/badge.svg)](https://ap
 
 ## Install and try it
 
-The package is at development version `0.0.0.9000` and has **not** been
-released on CRAN. Install it from GitHub:
+The initial `0.0.1` release is being prepared and has **not** been
+published on CRAN. Install the current repository version from GitHub:
 
 ``` r
 # install.packages("remotes")
@@ -80,4 +79,4 @@ in the [GitHub repository](https://github.com/centralstatz/cmsmrf);
 report problems through its [issue
 tracker](https://github.com/centralstatz/cmsmrf/issues). `cmsmrf` is
 developed by [CentralStatz Statistical & Data Sciences
-LLC](https://centralstatz.com/) and licensed under Apache 2.0.
+LLC](https://www.centralstatz.com/) and licensed under Apache 2.0.

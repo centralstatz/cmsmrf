@@ -41,9 +41,9 @@
 
 <div class="cms-home-section cms-start">
 <div>
-<p class="cms-section-label">Current development version</p>
+<p class="cms-section-label">Initial release in preparation</p>
 <h2>Install from GitHub</h2>
-<p><code>cmsmrf</code> is at development version <strong>0.0.0.9000</strong>. The initial v0.0.1 release has not been published on CRAN.</p>
+<p>The initial <code>cmsmrf</code> v0.0.1 release is being prepared and has not been published on CRAN.</p>
 <pre><code class="language-r"># install.packages("remotes")
 remotes::install_github("centralstatz/cmsmrf")</code></pre>
 <p>Then try <code>cmsmrf::mrf_example()</code> to find the bundled teaching files, or open the <a href="articles/cmsmrf.html">Getting Started guide</a>.</p>

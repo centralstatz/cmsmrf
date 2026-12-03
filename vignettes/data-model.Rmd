@@ -12,7 +12,7 @@ vignette: >
 
 # Scope and source
 
-This vignette is the **authoritative logical relational contract** for the `cmsmrf` Hospital Price Transparency (HPT) JSON v3 database. It defines 16 relations: 12 describing information disclosed in source MRFs and four containing package-generated creation context, attempted-file outcomes, materialized row counts, and processing findings. `mrf_inspect()` reports a small source overview, while `mrf_parse()` creates the complete database structure for one or more ordered local sources, populates all approved source fields and relations, records obtainable file-byte SHA-256 fingerprints, and retains consequential processing findings. The extraction workflow and documentation are implemented; the initial package release remains in development.
+This vignette is the **authoritative logical relational contract** for the `cmsmrf` Hospital Price Transparency (HPT) JSON v3 database. It defines 16 relations: 12 describing information disclosed in source MRFs and four containing package-generated creation context, attempted-file outcomes, materialized row counts, and processing findings. `mrf_inspect()` reports a small source overview, while `mrf_parse()` creates the complete database structure for one or more ordered local sources, populates all approved source fields and relations, records obtainable file-byte SHA-256 fingerprints, and retains consequential processing findings.
 
 For a guided first extraction, see [Getting Started with cmsmrf](cmsmrf.html). This document remains the reference for complete relation and field definitions.
 

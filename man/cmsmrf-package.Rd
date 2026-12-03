@@ -6,15 +6,14 @@
 \alias{cmsmrf-package}
 \title{cmsmrf: CMS Healthcare Price Transparency Machine-Readable Files}
 \description{
-\code{cmsmrf} is under development. Its intended purpose is to make CMS
-healthcare price transparency specifications and machine-readable files
-accessible within R. The first release will focus on Hospital Price
-Transparency files. The complete logical relational contract is documented in
+\code{cmsmrf} makes CMS healthcare price transparency specifications and
+machine-readable files accessible within R. Current support focuses on
+Hospital Price Transparency JSON v3 files. The complete logical relational
+contract is documented in
 \link{cmsmrf-model}. \code{\link[=mrf_inspect]{mrf_inspect()}} reports a small source overview, and
 \code{\link[=mrf_parse]{mrf_parse()}} extracts the approved HPT JSON v3 source model from one or more
 ordered local files into a persistent DuckDB database with file-byte
-fingerprints and consequential processing findings. The initial public
-release remains in development. The official website is
+fingerprints and consequential processing findings. The official website is
 \url{https://cmsmrf.centralstatz.com/}. Start with \code{vignette("cmsmrf", package = "cmsmrf")} for a guided, executable
 introduction. See \link{cmsmrf-model} for the full relational contract.
 }
