@@ -1,7 +1,7 @@
 # cmsmrf v0.0.1 Development Plan
 
 - Target package version: 0.0.1
-- Current package version: 0.0.1 (unpublished release candidate)
+- Current package version: 0.0.1.9000 (post-release development)
 - Plan status: **Approved**
 - Created: 2026-11-29
 - Approved: 2026-11-29
@@ -15,13 +15,13 @@
 
 This is the approved living roadmap for realizing the [v0.0.1 architecture](architecture.md). That document governs product scope and technical commitments; this plan sets the sequence of development and tracks intended work and its status. The [development record](development-record.md) captures realized work, decisions, findings, and verification. The [CMS specification ecosystem assessment](assessments/20261127-cms-specification-ecosystem.md) and [HPT structure assessment](assessments/20261127-hpt-specification-structure.md) provide the completed evidence base. The assessments are point-in-time records; the architecture, plan, and development record are maintained in place.
 
-The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package is at unpublished release-candidate version `0.0.1`. Stages 1–5 completed the pinned CMS reference, 16-relation contract, fictional examples, processing architecture, source-faithful extraction, public interface, installed guides, real-world Aspirus article, and integrated package and website workflow. The model is authoritative in the package's `data-model` vignette. Stage 6 release-readiness assessment and development-candidate verification are complete. Increment 7.1 has verified the corrected release-version source and is complete.
+The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The initial `0.0.1` GitHub release is published, and the repository is at development version `0.0.1.9000`. Stages 1–5 completed the pinned CMS reference, 16-relation contract, fictional examples, processing architecture, source-faithful extraction, public interface, installed guides, real-world Aspirus article, and integrated package and website workflow. The model is authoritative in the package's `data-model` vignette. Stage 6 release-readiness assessment and development-candidate verification and Increment 7.1 exact release-source verification are complete.
 
-The approved stages below cover implementation, release readiness, GitHub publication, and the return to development. Stages 1–6 are **Complete** after their respective verification. Increment 6.3 reconciled the candidate evidence, including the confirmed macOS rerun pass and the preceding Ubuntu pass for the same candidate commit. The DuckDB submission uncertainties are accepted considerations for optional CRAN distribution, not substantiated GitHub release blockers. The revised Stage 7 plan and release procedure are approved; Stage 7 is **In progress**. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
+The approved stages below cover implementation, release readiness, GitHub publication, and the return to development. Stages 1–7 are **Complete** after their respective verification. Increment 6.3 reconciled the candidate evidence, including the confirmed macOS rerun pass and the preceding Ubuntu pass for the same candidate commit. The DuckDB submission uncertainties remain considerations for optional CRAN distribution, not substantiated GitHub release blockers. Stage 7 published the verified `0.0.1` GitHub release, verified the website, and returned the repository to development. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
 
 ## Progressive development workflow
 
-1. Elaborate only the next pending stage into proposed implementation increments, then collaboratively review and approve that detailed stage plan. Stages 1–6 and the detailed Stage 7 plan have completed this planning step; Stages 1–6 are complete.
+1. Elaborate only the next pending stage into proposed implementation increments, then collaboratively review and approve that detailed stage plan. Stages 1–7 have completed this planning step and are complete.
 2. Undertake approved increments sequentially. Verify realized work, resolve consequential findings, and add dated entries to the development record as implementation and follow-up iterations occur.
 3. Update this plan's increment and stage statuses from actual verification evidence; retain the detailed findings and rationale in the development record.
 4. Verify the stage as a whole against its completion criteria and record its realized outcomes and consequential findings in a stage-level development record summary.
@@ -29,15 +29,15 @@ The approved stages below cover implementation, release readiness, GitHub public
 
 The overall trajectory is planned upfront; detailed work is planned progressively from actual model decisions, selected technologies, interfaces, performance evidence, and limitations. Future stage increments are intentionally absent. Update stage descriptions, dependencies, or the remaining sequence when findings justify it. Identify consequential changes to the approved architecture, release scope, or development direction for collaborative review before adopting them. Keep this document a current roadmap rather than a detailed activity log; Git preserves its history.
 
-The high-level plan and detailed Stage 1–7 plans are approved; Stages 1–6 are complete. The correction of the identified test defect, completion of Increment 7.1, GitHub release, and post-release development transition are authorized for this Stage 7 execution. CRAN submission is not planned or authorized. Future release actions require their own authorization.
+The high-level plan and detailed Stage 1–7 plans are approved and complete. The initial GitHub release and post-release development transition were authorized and executed. CRAN submission was not part of this release. Future release actions require their own authorization.
 
 ## Version lifecycle
 
 | Lifecycle state | Package version |
 | --- | --- |
 | Initial package development (completed) | `0.0.0.9000` |
-| Initial GitHub release (current unpublished candidate) | `0.0.1` |
-| Development after that release | `0.0.1.9000` |
+| Initial GitHub release (published) | `0.0.1` |
+| Development after that release (current) | `0.0.1.9000` |
 
 The versioned GitHub tag and release must identify the verified `0.0.1` package source. Later development commits advance `DESCRIPTION` to `0.0.1.9000` without altering that tag. The [release procedure](release-procedure.md) supplies the GitHub publication sequence and a separate optional CRAN pathway for a future distribution decision.
 
@@ -317,7 +317,7 @@ The confirmed implementation route is R/DBI orchestration, `read_json()` with ex
 - **Dependencies:** Completed Stage 6, accepted development candidate, approved detailed plan, and explicit authorization for release actions.
 - **Expected deliverables:** A reusable release procedure, verified `0.0.1` package source, published `v0.0.1` Git tag and release, accurate public release status, and synchronized `0.0.1.9000` development state.
 - **Completion criteria:** The GitHub tag and published release identify the verified `0.0.1` package source and approved NEWS notes; the public documentation and live website reflect actual availability; and the post-release version, NEWS, commits, and remote synchronization are verified. No CRAN publication is required or claimed.
-- **Status:** In progress — Increment 7.1 is complete with verified source `652d7a477813f1ec602a05901c9141b408a143dc`; Increment 7.2 remains pending publication.
+- **Status:** Complete — 2026-12-03; both increments are complete. The verified `v0.0.1` release, synchronized development state, successful pkgdown deployment, and live site are recorded in the [development record](development-record.md#stage-7-completion-summary--2026-12-03).
 
 #### Increment 7.1 — Prepare and verify the exact release source
 
@@ -335,7 +335,7 @@ The confirmed implementation route is R/DBI orchestration, `read_json()` with ex
 - **Dependencies and prerequisites:** Completed Increment 7.1 and authorized GitHub publication, version transition, commits, and pushes.
 - **Expected deliverables:** A published `v0.0.1` tag and release with approved notes, accurate public documentation and website, and reviewed `0.0.1.9000` development state committed and synchronized.
 - **Verification and completion criteria:** The GitHub release and tag identify the verified package inputs; release notes and public installation wording describe actual publication; the live website reflects the release; and the subsequent development version, NEWS heading, Git commits, and remote synchronization are consistent. Record outcomes and limitations before marking Stage 7 complete. Do not begin a new functional stage.
-- **Status:** Pending — follows verified Increment 7.1.
+- **Status:** Complete — 2026-12-03; the release/tag, public documentation, development version, successful pkgdown workflow, and live site were verified. See the [development record](development-record.md#increment-72--publish-the-github-release-and-return-to-development).
 
 ## Scope and open decisions
 
