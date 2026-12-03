@@ -189,7 +189,7 @@ knitr::kable(DBI::dbGetQuery(con, "
 
 | package_version | specification_format | schema_version | dictionary_version |
 |:----------------|:---------------------|:---------------|:-------------------|
-| 0.0.0.9000      | JSON                 | 3.0.0          | 3.0                |
+| 0.0.1           | JSON                 | 3.0.0          | 3.0                |
 
 ``` r
 

@@ -190,14 +190,22 @@ Follow applicable CRAN requirements and established R package
 conventions throughout development, rather than addressing them only
 before release.
 
-The package’s intended functionality, usability, performance, and
-architecture take precedence over distribution through any particular
-repository. Where appropriate, adapt the verification environment to
-CRAN requirements rather than compromising ordinary package behavior.
-CRAN distribution is desirable, but GitHub-only distribution remains
-acceptable if CRAN requirements cannot be reconciled with the intended
-product. Reasonable changes to address demonstrated defects, confirmed
-requirements, or actual reviewer feedback remain appropriate.
+The package’s intended functionality, usability, performance,
+maintainability, and architecture take precedence over distribution
+through any particular repository. Where appropriate, adapt the
+verification environment to CRAN requirements rather than compromising
+ordinary package behavior. CRAN submission is an optional distribution
+decision, not a prerequisite for a package release. Evaluate future CRAN
+requirements and actual reviewer feedback collaboratively in light of
+their implications and the value of CRAN distribution. Reasonable
+changes to address demonstrated defects, confirmed requirements, or
+actual reviewer feedback remain appropriate.
+
+Every completed package release should have a verified release-version
+source, appropriate release notes, and a corresponding versioned GitHub
+tag and release. Continue using CRAN-oriented package checks to inform
+package quality and release readiness, regardless of whether submission
+to CRAN is planned.
 
 Use established package development infrastructure, including roxygen2
 for documentation, testthat for testing, pkgdown for the package
@@ -445,10 +453,11 @@ from potential risks, unresolved questions, and speculative concerns. A
 potential concern alone does not establish a release blocker or justify
 corrective implementation. Match development and verification effort to
 the evidence, possible consequences, and current increment.
-Release-readiness review establishes reasonable preparation for
-submission, not guaranteed first-attempt CRAN acceptance; use the
-established submission and reviewer-feedback process to address concrete
-findings rather than trying to anticipate every objection.
+Release-readiness review establishes reasonable preparation for the
+intended distribution, not guaranteed first-attempt CRAN acceptance. If
+CRAN submission is pursued, use its submission and reviewer-feedback
+process to address concrete findings rather than trying to anticipate
+every objection.
 
 For specification-related functionality, use authoritative specification
 artifacts and appropriate test fixtures to assess correctness.

@@ -80,12 +80,12 @@ extraction.
 
 Browse functions →
 
-Current development version
+Initial release in preparation
 
 ## Install from GitHub
 
-`cmsmrf` is at development version **0.0.0.9000**. The initial v0.0.1
-release has not been published on CRAN.
+The initial `cmsmrf` v0.0.1 release is being prepared and has not been
+published on CRAN.
 
 ``` r
 # install.packages("remotes")
