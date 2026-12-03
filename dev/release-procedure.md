@@ -1,20 +1,18 @@
-# cmsmrf — CRAN and GitHub Release Procedure
+# cmsmrf — Package and GitHub Release Procedure
 
-This is the maintainer's reusable procedure for releasing `cmsmrf`. It follows
-the established [readmit procedure](https://github.com/centralstatz/readmit/blob/main/dev/release-procedure.md),
-adapted to the approved [Stage 7 plan](development-plan.md). The first planned
-CRAN release is `0.0.1` from development version `0.0.0.9000`; there is no
-earlier `cmsmrf` CRAN release. For later releases, choose the version increment
-and applicable update checks from the actual package and CRAN state.
+This is the maintainer's reusable procedure for releasing cmsmrf. It follows
+conventional R package tooling and adapts the established readmit procedure
+to a GitHub release as the standard publication endpoint. CRAN submission is
+an optional distribution pathway. The first planned GitHub release is 0.0.1
+from development version 0.0.0.9000.
 
 Run shell blocks from the repository root unless a step says otherwise, and R
-blocks with `cmsmrf` as the active project. Review current tool prompts and
+blocks with cmsmrf as the active project. Review current tool prompts and
 effects before acting. This procedure does not itself authorize a version
-change, commit, push, external check, CRAN submission or confirmation, tag, or
-GitHub release. Follow the separate authorizations and review points in Stage
-7. Functional integrity takes precedence over distribution through CRAN;
-respond to demonstrated defects or actual reviewer feedback with proportionate
-work, rather than changing the package for a possible objection.
+change, commit, push, external check, submission, tag, or publication. Follow
+the approved stage plan and any release-specific authorization. Preserve
+intended package functionality and quality; respond to demonstrated defects
+and actual feedback with proportionate work.
 
 ## 1. Finish release preparation (Increment 7.1)
 
@@ -27,21 +25,18 @@ work, rather than changing the package for a possible objection.
 - Review `DESCRIPTION` title, description, maintainer email, copyright holder,
   license, dependencies, URLs, and release-status wording. Review exported
   examples and return-value documentation, `README.Rmd`/`README.md`, installed
-  vignettes, and the pkgdown homepage. The current README and homepage describe
-  a development package; do not claim CRAN publication before it occurs.
-- For the first release, create initial release notes and concise submission
-  comments with conventional helpers, then edit them to describe the actual
-  package. Check that `cran-comments.md` is excluded by `.Rbuildignore` and
-  that `NEWS.md` belongs in the package source.
+  vignettes, and the pkgdown homepage. Review the current public status and do not claim a release or CRAN availability before either has occurred.
+- For the first release, create initial release notes with conventional tooling and edit them to describe the actual package. If CRAN submission is planned, also create concise submission comments. The existing `cran-comments.md` may be retained for a possible later submission; it remains excluded by `.Rbuildignore`, while `NEWS.md` belongs in the package source.
 
 ```r
 usethis::use_news_md()
+# Optional CRAN pathway:
 usethis::use_cran_comments()
 ```
 
-Use `cran-comments.md` for actual check environments, results, relevant notes,
-and the fact that this is a first submission. Fill final release-version
-results in step 4. Review URLs when preparing the release; regenerate the
+If pursuing CRAN, use `cran-comments.md` for actual check environments,
+results, relevant notes, and first-submission context. Fill final results
+from the release-version source check. Review URLs when preparing the release; regenerate the
 tracked README from its authoritative source if its content changes or source
 and output need reconciliation.
 
@@ -150,10 +145,10 @@ material according to `.Rbuildignore`. Confirm the checked version, release
 source SHA, and clean Git status. Use additional platform checks only where
 relevant to the release candidate or a concrete finding. Resolve actual
 check issues; if package inputs change, review and commit them and repeat the
-affected release-version build and checks. Update `cran-comments.md` with the
-actual results and any explained notes. The accepted DuckDB JSON-extension and
-thread-use concerns remain submission risks unless actual evidence calls for
-action.
+affected release-version build and checks. If retained, update `cran-comments.md`
+with the actual results and any explained notes. The accepted DuckDB JSON-extension and
+thread-use uncertainties remain documented limitations for any future CRAN
+submission unless actual evidence calls for action.
 
 ```sh
 tar -tzf "$check_dir/cmsmrf_${release_version}.tar.gz"
@@ -166,149 +161,139 @@ Changes confined to files excluded from the source archive, such as
 `cran-comments.md` or `dev/` records, do not require repeating package checks
 when the package inputs are unchanged. Check that fact through the diff and
 `.Rbuildignore`; record the release-source commit and any later excluded-only
-commits. The checked bundle and the archive later built by
-`devtools::submit_cran()` are separate builds from the reviewed source; they
-need not be byte-identical. Do not add a manifest or archive-preservation
-mechanism.
+commits. If the optional CRAN pathway is later used, `devtools::submit_cran()` makes
+a separate source build from the reviewed inputs; the two archives need not be
+byte-identical. Do not add a manifest or archive-preservation mechanism.
 
-## 5. Submit to CRAN and confirm (Increment 7.2)
+## 5. Publish the verified source on GitHub (Increment 7.2)
 
-After separate submission authorization, verify the final version, intended
-source SHA, clean status, and current submission comments. A later `HEAD` may
-differ from the checked release-source commit only through reviewed,
-build-excluded changes; verify package inputs remain equivalent before upload.
-Then use the conventional helper from the package project:
+This is the standard release pathway. After the exact release-version source
+passes its appropriate checks and publication is authorized, identify the
+intended release commit. Confirm the package version, leading NEWS heading,
+clean working tree, GitHub remote, and absence of an existing tag or release
+for that version. For a GitHub-only release, there must be no CRAN-SUBMISSION
+record. Record the checked source SHA.
 
-```sh
-git rev-parse HEAD
-git status --short --branch
-```
+If build-excluded administrative documents were committed after the check,
+review the diff from the checked SHA and confirm that every changed file is
+excluded by .Rbuildignore. The final HEAD can then identify the same verified
+package inputs. Record both SHAs and the reason they differ. Do not move HEAD
+past the intended tag target before calling the helper.
 
-```r
-devtools::submit_cran()
-```
+    git status --short --branch
+    git rev-parse HEAD
+    git tag --list 'v0.0.1'
 
-Review the helper's maintainer-email and upload prompts. It builds a fresh
-source bundle and uploads it; it does not replace step 4's verification. After
-a successful upload in a Git repository, inspect the automatically generated
-`CRAN-SUBMISSION` record for version, UTC submission time, and submitted `HEAD`
-SHA. Verify its SHA against the submitted commit and its package inputs
-against the checked source. Inspect any `.Rbuildignore` change that excludes
-the temporary record. Do not fabricate or commit `CRAN-SUBMISSION`; a later
-commit of the ignore entry is distinct from the submitted source commit.
+Without CRAN-SUBMISSION or CRAN-RELEASE, the documented
+usethis::use_github_release() behavior is to use the current HEAD SHA,
+DESCRIPTION version, and leading NEWS entry. It can push the current branch
+before publishing. Verify those inputs and the authorized remote action,
+then run from the package project:
 
-```sh
-cat CRAN-SUBMISSION
-git diff -- .Rbuildignore
-git status --short
-```
+    usethis::use_github_release()
 
-The maintainer follows the confirmation link in CRAN's email. Upload,
-confirmation, review, acceptance, and publication are separate events. Wait
-for CRAN's response; do not assume an external timeline or send a replacement
-while a submission remains pending.
+Verify that the public GitHub release is published rather than a draft, uses
+the intended versioned tag, contains the approved release notes, and targets
+the intended SHA. Verify the remote tag target as well as the local tag.
+GitHub's automatic source archives are repository snapshots; do not attach
+a CRAN-style source bundle without an actual need.
 
-## 6. Respond to actual CRAN feedback if needed (Increment 7.2)
+## 6. Reconcile public status and website (Increment 7.2)
+
+After publication, update release-status wording, installation guidance,
+badges and links in README.Rmd, then regenerate the tracked README.md from its
+source. Update pkgdown/index.md and other affected public materials as needed.
+Show the stable tagged release and distinguish ongoing development where
+useful. Do not claim CRAN availability unless it actually occurs.
+
+    devtools::build_readme()
+
+Review and commit the public-documentation changes. Push the authorized
+commit and verify that the existing pkgdown workflow deploys the intended
+website at https://cmsmrf.centralstatz.com/. Keep the release tag on the
+verified source commit, separate from later documentation and development
+commits. Do not redesign the website as part of routine release status work.
+
+## 7. Return to development (Increment 7.2)
+
+Once the GitHub release has succeeded, with DESCRIPTION still at the released
+three-component version, use the conventional helper:
+
+    usethis::use_dev_version()
+
+For a 0.0.1 release, expect 0.0.1.9000. The helper updates DESCRIPTION,
+adds a fresh development NEWS heading, and can offer to commit and optionally
+push. Review its actual effects and preserve the 0.0.1 notes. Commit and
+synchronize the intended development state with authorization. Verify the
+release tag still identifies the released source, the public documentation
+distinguishes stable and development installs, and the live site reflects the
+intended status. Record actual outcomes before marking the stage complete.
+
+| GitHub release | Tag | Next development version |
+| --- | --- | --- |
+| 0.0.1 | v0.0.1 | 0.0.1.9000 |
+
+## 8. Optional CRAN distribution pathway
+
+CRAN submission is a separate, collaboratively reviewed distribution
+decision. If planned for a future release, review current CRAN policy and
+existing CRAN check results, if any; assess reverse dependencies when
+applicable; and prepare concise cran-comments.md with actual source-check
+results. Keep this file excluded from the package archive. The exact
+release-version build and checks in step 4 still apply. Any additional CRAN
+checks should respond to concrete requirements or findings.
+
+With separate submission authorization and a clean, verified source, use:
+
+    devtools::submit_cran()
+
+Review the helper's maintainer-email and upload prompts. It makes a fresh
+source build for upload; this does not replace step 4's checks. After upload,
+inspect its automatically generated CRAN-SUBMISSION record for submitted
+version, UTC time, and HEAD SHA, and inspect any .Rbuildignore change. Do not
+fabricate or commit the temporary record. The maintainer confirms the
+submission email. Upload, confirmation, review, acceptance, and publication
+are distinct events; wait for actual CRAN results.
 
 If CRAN requests a correction or rejects the submission, review the actual
-message collaboratively before changing software or documentation. For a
-rejected submission, normally advance to a patch version unless CRAN directs
-otherwise or collaborative review selects another appropriate version:
+feedback collaboratively. Normally advance a rejected version with
+usethis::use_version("patch") unless CRAN directs otherwise or collaborative
+review selects another version. Reconcile NEWS and cran-comments.md, commit
+the corrected source, repeat proportionate checks of that exact source, and
+obtain authorization before resubmitting with devtools::submit_cran().
+The accepted version and source govern any matching GitHub publication and
+next development version.
 
-```r
-usethis::use_version("patch")
-```
+When the CRAN route precedes a GitHub release, reconcile CRAN publication and
+the final CRAN-SUBMISSION version/SHA before using
+usethis::use_github_release(). With that record present, the helper uses its
+submitted state and removes the record after successful publication. If the
+record is missing or inconsistent, investigate before proceeding: the helper
+can otherwise fall back to the current HEAD. A version already released on
+GitHub must not receive a duplicate release; any later CRAN distribution of
+that version requires a separate review of its existing tag and source.
 
-For example, a rejected `0.0.1` would normally be resubmitted as `0.0.2`.
-Review the helper's NEWS and Git effects. Arrange NEWS so the eventual
-published version has accurate notes; do not present rejected versions as
-accepted releases. Add a concise **Resubmission** section to
-`cran-comments.md` answering the actual feedback and recording new results.
-Review and commit the necessary correction and version, repeat proportionate
-checks of the exact revised source using step 4, and obtain authorization for
-resubmission. Then run `devtools::submit_cran()` again, have the maintainer
-confirm the new email, and inspect the new `CRAN-SUBMISSION` version and SHA.
-Repeat only if further concrete feedback requires it. The version and source
-CRAN ultimately publishes govern the GitHub release and next development
-version; a different target from `0.0.1` requires collaborative reconciliation
-of the approved Stage 7 target.
-
-## 7. Confirm publication, then publish on GitHub (Increment 7.3)
-
-Confirm actual CRAN publication of the accepted version before GitHub
-publication. Compare CRAN's version, final submission details, NEWS, and the
-accepted source commit. If `CRAN-SUBMISSION` is missing or inconsistent,
-investigate before calling the release helper: without that record,
-`usethis::use_github_release()` can use the current `HEAD`, which may identify
-a later commit. If the submitted SHA differs from the original checked-source
-SHA because of excluded-only documentation changes, verify that the submitted
-package inputs match the checked candidate.
-
-With publication and the GitHub action separately authorized, run:
-
-```r
-usethis::use_github_release()
-```
-
-The helper may push the branch, uses the final submission record for the tag,
-version, and NEWS-based release notes, and removes `CRAN-SUBMISSION` after a
-successful release. Verify the published GitHub release, `v<accepted version>`
-tag, and target commit against the accepted submission. For an accepted
-`0.0.1`, the tag is `v0.0.1`; if CRAN published a later version, obtain
-approval for the corresponding tag and release notes first. GitHub's automatic
-source archives are repository snapshots, not CRAN's built package archive;
-no manually attached CRAN tarball is required.
-
-Reconcile public release status only after publication: update CRAN/install
-wording and relevant badges in `README.Rmd`, regenerate `README.md` with
-`devtools::build_readme()`, and update `pkgdown/index.md` or other affected
-public pages as needed. Review any release-specific `DESCRIPTION` wording.
-Commit and synchronize authorized changes, then verify the live website and
-release links after the existing deployment workflow runs. Do not redesign
-the site for this release step.
-
-| CRAN publication | GitHub tag/release | Next development version |
-| --- | --- | --- |
-| `0.0.1` | `v0.0.1` | `0.0.1.9000` |
-| `0.0.2` after correction | `v0.0.2` | `0.0.2.9000` |
-
-## 8. Return to development (Increment 7.3)
-
-After the GitHub release, with `DESCRIPTION` still at the accepted
-three-component release version, use:
-
-```r
-usethis::use_dev_version()
-```
-
-For an accepted `0.0.1`, expect `0.0.1.9000`; for a later accepted version,
-derive `<accepted version>.9000`. The helper adds a new development NEWS
-heading and can offer to commit and optionally push. Inspect the actual
-version, NEWS, Git status and log, and verify the accepted release notes remain
-intact. Confirm `CRAN-SUBMISSION` was removed or resolve an exception.
-Review, commit, and synchronize the post-release development state with the
-authorized Git actions. The release tag stays on the accepted source commit,
-separate from later public-status and development commits. Record actual
-outcomes before marking Stage 7 complete; do not begin a new functional stage
-as part of this transition.
+No CRAN submission is planned for the cmsmrf 0.0.1 release. Retain its
+cran-comments.md as an excluded record of release-preparation checks without
+treating it as a submission or acceptance record.
 
 ## Completion check
 
-- The final CRAN version is published and its submitted source commit and
-  package inputs are identified.
-- The GitHub `v<accepted version>` release and tag identify that submitted
-  commit after publication; its NEWS notes describe the accepted release.
-- Public release wording and the website describe the actual published state.
-- The next development version is `<accepted version>.9000`, with consistent
-  NEWS, reviewed commit, and intended remote synchronization.
-- The temporary `CRAN-SUBMISSION` record is resolved, and actual results and
-  any limitations are recorded in the development record.
+- The published GitHub version has an identified, verified package source.
+- Its versioned tag and release target the intended source commit, and its
+  NEWS-based notes describe that version.
+- Public installation and status wording and the live website reflect the
+  actual GitHub release without unsupported CRAN claims.
+- The next development version, NEWS heading, commit, and remote
+  synchronization are consistent; the release tag remains on the release
+  source.
+- Actual verification and publication results and limitations are recorded
+  in the development record.
 
 ## References
 
-- [*R Packages (2e)*: Releasing to CRAN](https://r-pkgs.org/release.html)
-- [`usethis::use_version()` and `use_dev_version()`](https://usethis.r-lib.org/reference/use_version.html)
-- [`usethis::use_release_issue()`](https://usethis.r-lib.org/reference/use_release_issue.html)
-- [`usethis::use_github_release()`](https://usethis.r-lib.org/reference/use_github_release.html)
-- [`devtools::submit_cran()`](https://devtools.r-lib.org/reference/submit_cran.html)
-- [CRAN Repository Policy](https://cran.r-project.org/web/packages/policies.html)
+- R Packages (2e), release guidance: https://r-pkgs.org/release.html
+- usethis version management: https://usethis.r-lib.org/reference/use_version.html
+- usethis GitHub release: https://usethis.r-lib.org/reference/use_github_release.html
+- devtools CRAN submission, optional: https://devtools.r-lib.org/reference/submit_cran.html
+- CRAN Repository Policy, optional pathway: https://cran.r-project.org/web/packages/policies.html

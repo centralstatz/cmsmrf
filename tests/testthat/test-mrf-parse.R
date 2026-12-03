@@ -242,7 +242,8 @@ test_that("detailed source positions, sibling arrays, and price forms survive", 
   expect_equal(as.numeric(payers$standard_charge_percentage[[3L]]), 70.5)
   expect_equal(payers$allowed_amount_count[c(3, 4)], c("12", "1 through 10"))
   expect_equal(DBI::dbGetQuery(con, "SELECT package_version, schema_version
-    FROM database_metadata")$package_version, "0.0.0.9000")
+    FROM database_metadata")$package_version,
+    as.character(utils::packageVersion("cmsmrf")))
 })
 
 test_that("schema has physical types, columns and key constraints", {
