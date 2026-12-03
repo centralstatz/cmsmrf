@@ -12,13 +12,13 @@ Source:
 [`DESCRIPTION`](https://github.com/centralstatz/cmsmrf/blob/main/DESCRIPTION)
 
 Zajichek A (2026). *cmsmrf: CMS Healthcare Price Transparency
-Machine-Readable Files*. R package version 0.0.1,
+Machine-Readable Files*. R package version 0.0.1.9000,
 <https://cmsmrf.centralstatz.com/>.
 
     @Manual{,
       title = {cmsmrf: CMS Healthcare Price Transparency Machine-Readable Files},
       author = {Alex Zajichek},
       year = {2026},
-      note = {R package version 0.0.1},
+      note = {R package version 0.0.1.9000},
       url = {https://cmsmrf.centralstatz.com/},
     }

@@ -80,17 +80,20 @@ extraction.
 
 Browse functions →
 
-Initial release in preparation
+Version 0.0.1 available
 
 ## Install from GitHub
 
-The initial `cmsmrf` v0.0.1 release is being prepared and has not been
-published on CRAN.
+Install the [stable v0.0.1 GitHub
+release](https://github.com/centralstatz/cmsmrf/releases/tag/v0.0.1):
 
 ``` r
 # install.packages("remotes")
-remotes::install_github("centralstatz/cmsmrf")
+remotes::install_github("centralstatz/cmsmrf", ref = "v0.0.1")
 ```
+
+For the current development version, use
+`remotes::install_github(“centralstatz/cmsmrf”)`.
 
 Then try
 [`cmsmrf::mrf_example()`](https://cmsmrf.centralstatz.com/reference/mrf_example.md)

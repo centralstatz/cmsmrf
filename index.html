@@ -28,7 +28,7 @@
 
     <a class="navbar-brand me-2" href="index.html">cmsmrf</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.0.1.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -162,16 +162,19 @@ Find the four public functions for reference, examples, inspection, and extracti
 <div class="cms-home-section cms-start">
 <div>
 <p class="cms-section-label">
-Initial release in preparation
+Version 0.0.1 available
 </p>
 <h2>
 Install from GitHub
 </h2>
 <p>
-The initial <code>cmsmrf</code> v0.0.1 release is being prepared and has not been published on CRAN.
+Install the <a href="https://github.com/centralstatz/cmsmrf/releases/tag/v0.0.1" class="external-link">stable v0.0.1 GitHub release</a>:
 </p>
 <pre><code class="language-r"><span><span class="co"># install.packages("remotes")</span></span>
-<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"centralstatz/cmsmrf"</span><span class="op">)</span></span></code></pre>
+<span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"centralstatz/cmsmrf"</span>, ref <span class="op">=</span> <span class="st">"v0.0.1"</span><span class="op">)</span></span></code></pre>
+<p>
+For the current development version, use <code>remotes::install_github(“centralstatz/cmsmrf”)</code>.
+</p>
 <p>
 Then try <code><a href="reference/mrf_example.html">cmsmrf::mrf_example()</a></code> to find the bundled teaching files, or open the <a href="articles/cmsmrf.html">Getting Started guide</a>.
 </p>

@@ -609,4 +609,5 @@ sources of about 161 MB and 212 MB together; memory and disk
 requirements depend on source structure and environment, and
 substantially larger or differently shaped sources remain unexamined.
 Local sources are assumed unchanged during hashing and parsing. The
-public workflow is documented; release verification remains in progress.
+public workflow is documented, and the initial `0.0.1` GitHub release
+has passed release-version checks.
