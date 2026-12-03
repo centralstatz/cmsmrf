@@ -1,6 +1,6 @@
 Package: cmsmrf
 Title: CMS Healthcare Price Transparency Machine-Readable Files
-Version: 0.0.1
+Version: 0.0.1.9000
 Authors@R: c(
     person("Alex", "Zajichek", email = "alex@centralstatz.com", role = c("aut", "cre")),
     person("CentralStatz Statistical & Data Sciences LLC", role = "cph")
