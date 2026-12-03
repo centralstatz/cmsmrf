@@ -1,11 +1,11 @@
 # cmsmrf v0.0.1 Development Plan
 
 - Target package version: 0.0.1
-- Current package development version: 0.0.0.9000
+- Current package version: 0.0.1 (unpublished release candidate)
 - Plan status: **Approved**
 - Created: 2026-11-29
 - Approved: 2026-11-29
-- Last updated: 2026-12-02
+- Last updated: 2026-12-03
 - Governing architecture: [dev/architecture.md](architecture.md)
 - Architecture status: **Approved**
 - Target specification family: CMS Hospital Price Transparency (HPT)
@@ -15,7 +15,7 @@
 
 This is the approved living roadmap for realizing the [v0.0.1 architecture](architecture.md). That document governs product scope and technical commitments; this plan sets the sequence of development and tracks intended work and its status. The [development record](development-record.md) captures realized work, decisions, findings, and verification. The [CMS specification ecosystem assessment](assessments/20261127-cms-specification-ecosystem.md) and [HPT structure assessment](assessments/20261127-hpt-specification-structure.md) provide the completed evidence base. The assessments are point-in-time records; the architecture, plan, and development record are maintained in place.
 
-The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package remains at `0.0.0.9000`. Stages 1–5 completed the pinned CMS reference, 16-relation contract, fictional examples, processing architecture, source-faithful extraction, public interface, installed guides, real-world Aspirus article, and integrated package and website workflow. The model is authoritative in the package's `data-model` vignette. Stage 6 release-readiness assessment and development-candidate verification are complete; Increment 7.1 release preparation is in progress, with the version transition awaiting collaborative review and authorization.
+The R package foundation, development instructions, assessments, initial release scope, and target architecture are established. The package is at unpublished release-candidate version `0.0.1`. Stages 1–5 completed the pinned CMS reference, 16-relation contract, fictional examples, processing architecture, source-faithful extraction, public interface, installed guides, real-world Aspirus article, and integrated package and website workflow. The model is authoritative in the package's `data-model` vignette. Stage 6 release-readiness assessment and development-candidate verification are complete; Increment 7.1 release-version verification found a version-fixed test expectation that awaits collaborative review.
 
 The approved stages below cover the complete anticipated path through implementation, release readiness, CRAN and GitHub publication, and the return to development. Stages 1–6 are **Complete** after their respective verification. Increment 6.3 reconciled the candidate evidence, including the confirmed macOS rerun pass and the preceding Ubuntu pass for the same candidate commit. The DuckDB submission uncertainties are accepted risks, not substantiated release blockers. The detailed Stage 7 plan and release procedure are approved; Stage 7 is **In progress** through separately authorized Increment 7.1 preparation. A stage becomes **Complete** only after its stage-level criteria have been verified. Record consequential open issues in the current stage or update its scope; do not use status as a substitute for evidence.
 
@@ -29,14 +29,14 @@ The approved stages below cover the complete anticipated path through implementa
 
 The overall trajectory is planned upfront; detailed work is planned progressively from actual model decisions, selected technologies, interfaces, performance evidence, and limitations. Future stage increments are intentionally absent. Update stage descriptions, dependencies, or the remaining sequence when findings justify it. Identify consequential changes to the approved architecture, release scope, or development direction for collaborative review before adopting them. Keep this document a current roadmap rather than a detailed activity log; Git preserves its history.
 
-The high-level plan and detailed Stage 1–7 plans are approved; Stages 1–6 are complete. Increment 7.1 preparation is authorized only through the review of prepared release materials; its version change and commit require subsequent explicit authorization. Later increments require separate implementation authorization. Plan approval alone does not authorize version changes, Git commits or pushes, CRAN submission or confirmation, corrective implementation, tagging, GitHub publication, or advancing to a new development version. Routine work within an authorized increment need not receive separate approval when that authorization covers it.
+The high-level plan and detailed Stage 1–7 plans are approved; Stages 1–6 are complete. Increment 7.1 preparation and version transition were authorized; a consequential check finding now awaits collaborative review before corrective changes. Later increments require separate implementation authorization. Plan approval alone does not authorize Git pushes, CRAN submission or confirmation, corrective implementation, tagging, GitHub publication, or advancing to a new development version. Routine work within an authorized increment need not receive separate approval when that authorization covers it.
 
 ## Version lifecycle
 
 | Lifecycle state | Package version |
 | --- | --- |
-| Initial package development (current) | `0.0.0.9000` |
-| Initial CRAN and matching GitHub release (target) | `0.0.1` |
+| Initial package development (completed) | `0.0.0.9000` |
+| Initial CRAN and matching GitHub release (current unpublished candidate) | `0.0.1` |
 | Development after that release | `0.0.1.9000` |
 
 The release tag and GitHub release must identify the actual CRAN-accepted `0.0.1` source, while the later development commit advances `DESCRIPTION` to `0.0.1.9000` without altering that tag. The neighboring `readmit` package's `dev/release-procedure.md` supplies the established lifecycle convention: verify a development candidate; prepare and check the exact release-version source; submit and confirm it with CRAN; address actual review feedback; publish the matching GitHub tag and release only after acceptance; then derive and commit the next development version. Its release-specific commands, version increments, and package materials are not automatically applicable to `cmsmrf`.
@@ -317,7 +317,7 @@ The confirmed implementation route is R/DBI orchestration, `read_json()` with ex
 - **Dependencies:** Stage 6 completed and its development-version candidate reviewed; Stage 7 detailed plan and consequential external actions separately approved. CRAN review and acceptance depend on an external process with no presumed timeline.
 - **Expected deliverables:** A package-specific release procedure established when this stage is elaborated; a verified and CRAN-published `0.0.1` package; matching `v0.0.1` Git tag and GitHub release; accurate public release status; and a synchronized `0.0.1.9000` development state. Any temporary submission record is resolved according to the established procedure.
 - **Completion criteria:** CRAN has published the accepted `0.0.1` source; the GitHub release and tag identify that same version and source commit, after acceptance; the intended public documentation and website state are verified; and the post-release version, notes, commit, and synchronization are complete. Submission or email confirmation alone does not satisfy this stage. If CRAN requires a different accepted version, revisit the target and post-release versions through collaborative review before treating the stage as complete.
-- **Status:** In progress — the detailed Increments 7.1–7.3 and [release procedure](release-procedure.md) are approved; Increment 7.1 preparation has begun under limited authorization.
+- **Status:** In progress — Increment 7.1 has a committed `0.0.1` source; exact-source verification found a test failure pending collaborative review. Increments 7.2–7.3 remain pending.
 
 #### Increment 7.1 — Prepare and verify the exact release source
 
@@ -326,7 +326,7 @@ The confirmed implementation route is R/DBI orchestration, `read_json()` with ex
 - **Dependencies and prerequisites:** Completed and accepted Stage 6; collaborative approval of these detailed increments; separate authorization for release-version preparation and its Git commit.
 - **Expected deliverables:** Initial release notes and concise submission comments, accurate release-facing metadata and documentation, a clean committed `0.0.1` source with recorded SHA, and reviewed checks of that exact source under the dedicated procedure.
 - **Verification and completion criteria:** The committed source, version, NEWS, and submission comments agree; the archive contains the intended package and excludes development-only materials; the exact candidate passes appropriate release-version checks or any findings are resolved with proportionate renewed checks. Record actual results and limitations. The release source is ready for separate submission authorization, with no submission, tag, or public release claimed.
-- **Status:** In progress — release materials are being prepared for collaborative review; version transition, commit, and exact release-version verification await separate authorization.
+- **Status:** In progress — release source committed and built; the exact-source check returned 1 error and 1 new-submission note. Review of the version-fixed test expectation is required before corrective work and renewed verification.
 
 #### Increment 7.2 — Submit to CRAN and respond to review
 
